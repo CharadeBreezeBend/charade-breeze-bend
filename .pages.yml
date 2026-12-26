@@ -94,7 +94,7 @@ content:
         label: Grand titre
         type: text
         required: true
-        description: "Appuyez sur Entrée pour passer à la ligne. Exemple : Charade ↵ Breeze ↵ Bend."
+        description: "Écrivez le nom du groupe sur une seule ligne. Exemple : Charade Breeze Bend."
         options:
           maxlength: 80
       - name: lieu
@@ -305,7 +305,7 @@ content:
         label: Main title
         type: text
         required: true
-        description: "Press Enter to start a new line. Example: Charade ↵ Breeze ↵ Bend."
+        description: "Write the band name on one line. Example: Charade Breeze Bend."
         options:
           maxlength: 80
       - name: lieu
