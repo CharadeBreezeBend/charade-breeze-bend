@@ -1015,6 +1015,9 @@ html.lightbox-open { overflow: hidden; }
 .contact-main .contact-small { margin: 15px 0 0; font-size: 11.5px; line-height: 1.55; color: rgba(255, 255, 255, .4); }
 .contact-links { display: flex; flex-direction: column; margin-top: 15px; }
 .contact-links a { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .125); transition: padding-left .22s ease; }
+.contact-link-label { display: inline-flex; align-items: center; gap: 14px; flex: none; }
+.contact-link-icon { flex: none; width: 34px; height: 30px; object-fit: contain; opacity: .8; pointer-events: none; user-select: none; transition: opacity .22s ease, transform .22s ease; }
+.contact-links a:hover .contact-link-icon { opacity: .95; transform: scale(1.06); }
 .contact-links a:last-child { border-bottom: 1px solid rgba(255, 255, 255, .125); }
 .contact-link-name { flex: none; font-family: var(--display); font-weight: 700; font-size: clamp(21px, 1.9vw, 28px); line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #fff; transition: color .2s; }
 .contact-link-handle { font-size: 11.5px; font-weight: 500; line-height: 1.55; color: rgba(255, 255, 255, .46); text-align: right; overflow-wrap: anywhere; }
@@ -1052,6 +1055,8 @@ html.lightbox-open { overflow: hidden; }
   .lightbox-close { top: 13px; right: 14px; width: 42px; height: 42px; font-size: 27px; }
   .contact-main, .contact-aside { padding: 26px 23px 28px; border-radius: 13px; }
   .contact-links a { gap: 11px; }
+  .contact-link-label { gap: 10px; }
+  .contact-link-icon { width: 28px; height: 25px; }
   .contact-link-handle { font-size: 10.5px; }
 }
 
