@@ -894,12 +894,12 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   gap: clamp(26px, 3.7vw, 56px); padding: clamp(24px, 2.8vw, 36px) clamp(3px, 1vw, 15px);
   border-top: 1px solid rgba(255, 255, 255, .115);
 }
-.member-card.c1 { --aura: #ff5a52; --aura-alpha: .3; }
-.member-card.c2 { --aura: #ff9d42; --aura-alpha: .22; }
-.member-card.c3 { --aura: #ffec43; --aura-alpha: .13; }
-.member-card.c4 { --aura: #7cdb3b; --aura-alpha: .17; }
-.member-card.c5 { --aura: #28ccef; --aura-alpha: .25; }
-.member-card.c6 { --aura: #c27bd2; --aura-alpha: .24; }
+.member-card.c1 { --aura: #ff5a52; --aura-alpha: .26; }
+.member-card.c2 { --aura: #ff9d42; --aura-alpha: .19; }
+.member-card.c3 { --aura: #ffec43; --aura-alpha: .115; }
+.member-card.c4 { --aura: #7cdb3b; --aura-alpha: .15; }
+.member-card.c5 { --aura: #28ccef; --aura-alpha: .22; }
+.member-card.c6 { --aura: #c27bd2; --aura-alpha: .21; }
 .member-card:last-child { border-bottom: 1px solid rgba(255, 255, 255, .115); }
 .member-portrait {
   position: relative; isolation: isolate;
