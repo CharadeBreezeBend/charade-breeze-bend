@@ -14,7 +14,7 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 - **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment. En haut au centre du lecteur, le bouton « Voir les 19 chapitres » fait défiler directement jusqu’au programme.
 - **Agenda** : prochaines dates et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site).
 - **Portfolio** : 84 photographies de scène reprises du portfolio officiel, avec visionneuse plein écran.
-- **Le groupe** : présentation, fiches détaillées des cinq musiciens (photos, rôles, biographies) et histoire du groupe.
+- **Le groupe** : présentation, fiches détaillées des cinq musiciens (photos, rôles, biographies) et histoire du groupe. Sous le résumé, un cadre déroulant **« Lire le texte intégral écrit par Tristan »** révèle le récit original complet, en dix paragraphes et signé par le musicien ; il est fermé par défaut pour ne pas alourdir la page. La version anglaise propose la traduction de ce texte.
 - **Contact** : accès au formulaire officiel du groupe et aux réseaux, sans adresse e-mail publique inventée.
 
 Les icônes YouTube, Facebook et Instagram figurent aussi dans l’en-tête, à la suite de **Contact** ; sur mobile, elles se trouvent dans le menu déroulant.
@@ -45,7 +45,7 @@ Les textes, dates et photos se modifient dans **Pages CMS**, sans écrire de cod
 
 - **Agenda** : ajouter, modifier, masquer ou supprimer une date. Les concerts futurs s’affichent en tête ; les dates passées rejoignent automatiquement les archives.
 - **Page d’accueil** : modifier la petite ligne, le grand titre, la ligne de lieu et le texte.
-- **Le groupe** : modifier la présentation, l’histoire, les rôles et biographies des musiciens, remplacer leurs portraits.
+- **Le groupe** : modifier la présentation, le résumé et le **texte intégral de Tristan** (champ `histoire_complete`, paragraphes séparés par une ligne vide), les rôles et biographies des musiciens, remplacer leurs portraits.
 - **Portfolio** : ajouter ou retirer des photos et les glisser pour changer leur ordre.
 
 La configuration des formulaires se trouve dans `.pages.yml`. Les images ajoutées par le groupe sont déposées dans `assets/img/uploads/` ; les photos du portfolio sont dans `assets/portfolio/full/`.

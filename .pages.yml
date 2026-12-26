@@ -195,6 +195,12 @@ content:
         required: true
         options:
           maxlength: 1600
+      - name: histoire_complete
+        label: Texte intégral de Tristan
+        type: text
+        description: "Récit original complet affiché dans le cadre déroulant. Séparer les paragraphes par une ligne vide."
+        options:
+          maxlength: 6000
       - name: ancien_membre
         label: Mention de l’ancien membre
         type: string
@@ -401,6 +407,12 @@ content:
         required: true
         options:
           maxlength: 1600
+      - name: histoire_complete
+        label: Tristan’s full story (English)
+        type: text
+        description: "English translation of Tristan’s original account, shown in the expandable frame. Separate paragraphs with a blank line."
+        options:
+          maxlength: 6000
       - name: ancien_membre
         label: Former member note
         type: string

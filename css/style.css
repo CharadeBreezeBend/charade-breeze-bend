@@ -941,6 +941,17 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   background: rgba(255, 255, 255, .035); font-size: 12px; font-weight: 600; line-height: 1.45; color: rgba(255, 255, 255, .59);
 }
 .history-main .former-member::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+.history-full { margin-top: 20px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(255, 255, 255, .025); overflow: hidden; }
+.history-full summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 15px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: .035em; color: rgba(255, 255, 255, .74); transition: color .2s ease, background .2s ease; }
+.history-full summary::-webkit-details-marker { display: none; }
+.history-full summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 4px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s ease, margin .2s ease; }
+.history-full[open] summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+.history-full summary:hover, .history-full[open] summary { color: #fff; background: rgba(255, 255, 255, .045); }
+.history-full-panel { padding: 0 18px 20px; border-top: 1px solid rgba(255, 255, 255, .1); }
+.history-quote { margin: 0; padding-top: 18px; }
+.history-quote p { margin: 0; white-space: pre-line; font-size: clamp(14.5px, 1.06vw, 16.5px); line-height: 1.86; color: rgba(255, 255, 255, .74); }
+.history-quote .history-quote-note { margin-bottom: 15px; font-size: 11px; font-weight: 600; line-height: 1.6; letter-spacing: .045em; color: rgba(255, 255, 255, .46); }
+.history-quote-author { margin-top: 18px; font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1; letter-spacing: .055em; text-transform: uppercase; color: #fff; }
 .view-about .about-bottom { margin-top: clamp(44px, 4.7vw, 66px); }
 
 /* Portfolio */
