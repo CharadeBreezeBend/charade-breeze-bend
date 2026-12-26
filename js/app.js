@@ -251,7 +251,11 @@
 
   function applyGroupContent(content) {
     if (!content || typeof content !== 'object') return;
-    if (aboutTitle && typeof content.titre === 'string') aboutTitle.textContent = content.titre;
+    if (aboutTitle && typeof content.titre === 'string') {
+      const titleText = aboutTitle.firstChild;
+      if (titleText && titleText.nodeType === Node.TEXT_NODE) titleText.textContent = content.titre + ' ';
+      else aboutTitle.insertBefore(document.createTextNode(content.titre + ' '), aboutTitle.firstChild);
+    }
     if (aboutKicker && typeof content.kicker === 'string') aboutKicker.textContent = content.kicker;
     if (aboutLead && typeof content.accroche === 'string') aboutLead.textContent = content.accroche;
     if (aboutText && typeof content.presentation === 'string') aboutText.textContent = content.presentation;

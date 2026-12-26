@@ -1100,3 +1100,24 @@ html.lightbox-open { overflow: hidden; }
   .topline-programme-cta { min-height: 31px; padding: 0 14px; font-size: 9px; }
   .topline-programme-arrow { font-size: 11px; }
 }
+
+/* Petits symboles à trouver après les titres : prism, cochon, vache, poignée de main */
+.title-symbol {
+  display: inline-block; width: auto; height: .33em; margin-left: .16em;
+  vertical-align: -.015em; object-fit: contain; pointer-events: none; user-select: none;
+  opacity: .2; transition: opacity .3s ease, transform .35s ease;
+}
+.title-symbol-prisme { height: .36em; opacity: .28; }
+.title-symbol-cochon { height: .34em; }
+.title-symbol-vache { height: .31em; }
+.title-symbol-main { width: .34em; height: .34em; }
+h2:hover .title-symbol { opacity: .86; }
+h2:hover .title-symbol-prisme { transform: scale(1.08) rotate(-1deg); }
+h2:hover .title-symbol-cochon { transform: translateY(-.09em) rotate(-5deg); }
+h2:hover .title-symbol-vache { transform: rotate(-3deg) translateY(-.01em); }
+h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
+
+@media (max-width: 720px) {
+  /* Un peu plus compact sur mobile pour que le symbole reste accroché au titre. */
+  .page-head h2 { font-size: clamp(46px, 13.2vw, 72px); }
+}
