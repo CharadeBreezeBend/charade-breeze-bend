@@ -11,7 +11,7 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 ## Les pages
 
 - **Accueil** : grand titre au nom du groupe, prochaine date, accès au concert, à l’agenda et au portfolio. La vidéo d’ambiance montre les cinq musiciens.
-- **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment. Le libellé « Concert intégral · Live at Bel Ébat », en haut au centre du lecteur, fait défiler directement jusqu’au programme des chapitres.
+- **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment. En haut au centre du lecteur, le bouton « Voir les 19 chapitres » fait défiler directement jusqu’au programme.
 - **Agenda** : prochaines dates et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site).
 - **Portfolio** : 84 photographies de scène reprises du portfolio officiel, avec visionneuse plein écran.
 - **Le groupe** : présentation, fiches détaillées des cinq musiciens (photos, rôles, biographies) et histoire du groupe.
