@@ -28,6 +28,7 @@ Les textes anglais sont dans `content/en/accueil.json`, `content/en/agenda.json`
 ## Clins d’œil discrets
 
 - **À trouver après les titres** : un petit prisme après **Agenda**, un cochon après **Portfolio**, une vache après **Le groupe** et une poignée de main après **Contact**. Ils sont volontairement très discrets et s’éclairent au survol du titre. Le cochon et la vache sont détachés du logo officiel ; le prisme et la poignée de main sont redessinés en vectoriel dans `assets/img/symboles/`.
+- **Autour du grand logo de l’accueil** : douze points lumineux aux six couleurs du spectre tournent lentement autour du logo et scintillent en alternance, comme des projecteurs de scène. Ils sont intégrés dans le SVG `.home-logo-orbit` de `index.html` et `en/index.html`.
 - **The Wall** : un mur de briques en filigrane derrière la galerie Portfolio (`assets/img/bricks.svg`).
 - **Echoes** : de fines ondes sonores se propagent autour du bouton lecture d’un chapitre au survol.
 - **Shine On You Crazy Diamond** : un petit éclat lumineux scintille sur les deux chapitres du morceau.

@@ -1116,3 +1116,32 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   /* Un peu plus compact sur mobile pour que le symbole reste accroché au titre. */
   .page-head h2 { font-size: clamp(46px, 13.2vw, 72px); }
 }
+
+/* Points lumineux arc-en-ciel autour du grand logo de l’accueil */
+.home-logo-stage {
+  position: relative; display: grid; place-items: center;
+  width: min(100%, 475px); aspect-ratio: 1;
+}
+.home-logo { position: relative; z-index: 1; width: 100%; }
+.home-logo-orbit {
+  position: absolute; z-index: 0; left: 50%; top: 50%; width: 126%; height: auto;
+  aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
+}
+.orbit-rotor { transform-origin: 300px 300px; animation: orbit-spin 68s linear infinite; }
+.orbit-dot {
+  transform-box: fill-box; transform-origin: center;
+  animation: orbit-breath 4.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -.38s);
+}
+.orbit-halo { fill: currentColor; opacity: .46; filter: url(#logo-dot-glow); }
+.orbit-core { fill: currentColor; opacity: .96; }
+.orbit-shine { fill: #fff; opacity: .75; }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+@keyframes orbit-breath {
+  0%, 100% { opacity: .5; transform: scale(.8); }
+  46% { opacity: 1; transform: scale(1.1); }
+}
+
+@media (max-height: 760px) and (min-width: 881px) {
+  .home-logo-stage { width: min(100%, 400px); }
+}
