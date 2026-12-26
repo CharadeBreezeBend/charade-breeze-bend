@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://charadebreezebend.github.io/charade-breeze-bend/sitemap.xml

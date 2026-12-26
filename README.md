@@ -10,7 +10,7 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 
 ## Les pages
 
-- **Accueil** : grand titre au nom du groupe sur une seule ligne (« Charade Breeze Bend »), prochaine date, accès au concert, à l’agenda et au portfolio. La taille du titre s’adapte à la largeur disponible. La vidéo d’ambiance montre les cinq musiciens.
+- **Accueil** : grand titre au nom du groupe sur une seule ligne (« Charade Breeze Bend »), prochaine date, accès au concert, à l’agenda et au portfolio. La taille du titre s’adapte à la largeur disponible. La vidéo d’ambiance montre les cinq musiciens. Le bandeau bas indique « Un concert. Dix-neuf chapitres. A Pink Floyd Journey. », « Votre DVD interactif, en ligne » et « Live at Bel Ébat ».
 - **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment. En haut au centre du lecteur, le bouton « Voir les 19 chapitres » fait défiler directement jusqu’au programme.
 - **Agenda** : prochaines dates et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site).
 - **Portfolio** : 84 photographies de scène reprises du portfolio officiel, avec visionneuse plein écran.
@@ -59,6 +59,16 @@ La configuration des formulaires se trouve dans `.pages.yml`. Les images ajouté
 - Vidéo d’ambiance : `assets/video/menu-loop-quintette.mp4`, extraite du master 4K. Elle montre Tristan, Stella, Romain, Nicolas et Jean-Baptiste, puis un plan large du groupe. Le master 4K reste hors dépôt.
 - Photos des membres : `assets/img/membres/`.
 - Sources de la vidéo : `matieres/video/` et master local, non publiés.
+
+## Référencement et pages légales
+
+- Titres et descriptions localisés FR/EN, balises `robots`, `canonical`, liens `hreflang` fr/en/x-default.
+- Balises de partage Open Graph et Twitter Card avec image dédiée `assets/img/og-image.jpg` (1200×630).
+- Données structurées JSON-LD : `WebSite` et `MusicGroup` (membres, genre, année de création, réseaux officiels).
+- `robots.txt` et `sitemap.xml` à la racine du site ; les pages légales y figurent aussi.
+- Pages autonomes **Mentions légales & CGU** (`mentions-legales.html`) et **Legal notice & terms** (`en/legal-notice.html`), reliées dans le pied de page des pages de contenu.
+- Les informations d’identité juridique complètes de l’éditeur (structure, siège, téléphone, immatriculation) ne figuraient pas sur l’ancien site : un commentaire HTML dans chaque page légale indique au groupe ce qu’il reste à compléter s’il possède une structure juridique.
+- Le pied de page commun est raccourci à « Charade Breeze Bend — Pink Floyd Tribute Band ».
 
 ### Travailler en local
 

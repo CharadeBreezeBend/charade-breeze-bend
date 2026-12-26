@@ -494,6 +494,9 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
   transition: opacity .35s ease;
 }
 .site-footer:hover::before { opacity: .8; }
+.site-footer > span:first-child { margin-right: auto; }
+.footer-legal { color: rgba(255, 255, 255, .56); border-bottom: 1px solid rgba(255, 255, 255, .24); padding-bottom: 2px; transition: color .2s ease, border-color .2s ease; }
+.footer-legal:hover { color: #fff; border-color: #fff; }
 
 /* --------------------------------------------------------------------------
    LECTEUR
@@ -1163,4 +1166,50 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
 }
 @media (max-width: 880px) {
   .home-copy { transform: translateY(-8px); }
+}
+
+/* Pages autonomes : mentions légales et conditions générales d’utilisation */
+.legal-page { background: radial-gradient(circle at 82% 7%, rgba(139, 46, 140, .13), transparent 27%), #000; }
+.legal-main { width: min(100%, 980px); margin: 0 auto; padding: clamp(120px, 10vw, 156px) var(--pad) 30px; }
+.legal-main > .kicker { color: rgba(255, 255, 255, .62); }
+.legal-main h1 {
+  margin: 16px 0 10px -.025em; font-family: var(--display); font-weight: 800;
+  font-size: clamp(42px, 5.6vw, 78px); line-height: .94; letter-spacing: .03em;
+  text-transform: uppercase; color: #fff;
+}
+.legal-updated { margin: 0 0 clamp(28px, 3.6vw, 46px); font-size: 11px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: rgba(255, 255, 255, .42); }
+.legal-main h2 {
+  margin: clamp(31px, 3.4vw, 44px) 0 12px; font-family: var(--display); font-weight: 700;
+  font-size: clamp(25px, 2.5vw, 34px); line-height: 1.05; letter-spacing: .045em;
+  text-transform: uppercase; color: #fff;
+}
+.legal-main p, .legal-main li { font-size: clamp(14.5px, 1.05vw, 16px); line-height: 1.8; color: rgba(255, 255, 255, .7); }
+.legal-main p { margin: 0 0 13px; }
+.legal-main ul { margin: 4px 0 15px; padding-left: 21px; }
+.legal-main li { margin-bottom: 7px; padding-left: 3px; }
+.legal-main a:not(.btn):not(.back-link) { color: #fff; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .35); transition: text-decoration-color .2s; }
+.legal-main a:not(.btn):not(.back-link):hover { text-decoration-color: #fff; }
+.legal-box {
+  margin: 29px 0 8px; padding: 21px 25px 22px; border-left: 3px solid transparent;
+  border-radius: 12px; background: linear-gradient(105deg, #15141a, #0b0b0f) padding-box;
+  position: relative; overflow: hidden;
+}
+.legal-box::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--spectrum); }
+.legal-box p:last-child { margin-bottom: 0; }
+.legal-page .legal-header { position: fixed; }
+.legal-header .back-link { margin-left: auto; color: #fff; }
+.legal-footer { width: min(100%, 980px); margin: 52px auto 0; }
+.legal-page .back-link + .legal-lang { margin-left: 7px; }
+.legal-lang { display: inline-flex; align-items: center; min-height: 38px; color: rgba(255, 255, 255, .58); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid rgba(255, 255, 255, .25); transition: color .2s, border-color .2s; }
+.legal-lang:hover { color: #fff; border-color: #fff; }
+
+@media (max-width: 720px) {
+  .legal-main { padding-top: 101px; }
+  .legal-page .site-header .back-link { padding-inline: 12px; font-size: 10px; }
+  .legal-box { padding: 19px 19px 20px; }
+}
+
+/* À largeur intermédiaire, on garde les deux repères essentiels du bas d’accueil sans retour à la ligne. */
+@media (max-width: 1100px) {
+  .home-strip-mid { display: none !important; }
 }
