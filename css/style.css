@@ -240,7 +240,7 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 .home-copy { max-width: 720px; }
 .home-copy h1 {
   margin: clamp(16px, 2.4vh, 26px) 0 0 -.055em; padding: 0;
-  font-family: var(--display); font-weight: 800; font-size: clamp(34px, 3.85vw, 52px);
+  font-family: var(--display); font-weight: 800; font-size: clamp(34px, 4.4vw, 60px);
   line-height: 1; letter-spacing: 0; text-transform: uppercase; color: #fff;
   white-space: nowrap;
 }
@@ -689,7 +689,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   .home-art { width: min(100%, 245px); }
   .home-logo { width: min(100%, 235px); animation: none; }
   .home-copy { display: flex; flex-direction: column; align-items: center; }
-  .home-copy h1 { font-size: clamp(20px, 6.5vw, 44px); line-height: 1.05; }
+  .home-copy h1 { font-size: clamp(20px, 7.3vw, 46px); line-height: 1.05; }
   .home-copy .kicker { justify-content: center; font-size: 10px; letter-spacing: .13em; }
   .home-lead { text-align: center; }
   .home-actions, .home-links { justify-content: center; }
@@ -1155,4 +1155,12 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   .home-lead { margin-top: 12px; line-height: 1.42; }
   .home-actions { margin-top: clamp(16px, 2.3vh, 24px); }
   .home-links { margin-top: 12px; }
+}
+
+/* Le bloc de texte de l’accueil est légèrement remonté pour mieux s’équilibrer au logo. */
+@media (min-width: 881px) {
+  .home-copy { transform: translateY(-24px); }
+}
+@media (max-width: 880px) {
+  .home-copy { transform: translateY(-8px); }
 }
