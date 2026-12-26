@@ -4,6 +4,8 @@ Site officiel du groupe autour du concert **A Pink Floyd Journey — Live at Bel
 
 Adresse publique : <https://CharadeBreezeBend.github.io/charade-breeze-bend/>
 
+Espace d’édition : <https://app.pagescms.org/github/CharadeBreezeBend/charade-breeze-bend/main>
+
 ## Ce que l’on peut faire sur le site
 
 - **Lire le concert** : la vidéo YouTube officielle du groupe, sans réhébergement.
@@ -16,7 +18,7 @@ Adresse publique : <https://CharadeBreezeBend.github.io/charade-breeze-bend/>
 
 Les textes, les dates et les photos se modifient dans **Pages CMS**, sans ouvrir GitHub et sans écrire de code.
 
-1. Ouvrir <https://app.pagescms.org> et se connecter avec le compte GitHub du groupe.
+1. Ouvrir <https://app.pagescms.org/github/CharadeBreezeBend/charade-breeze-bend/main> et se connecter avec le compte GitHub du groupe (`CharadeBreezeBend`). Les membres invités par e-mail se connectent avec leur adresse, sans compte GitHub.
 2. Choisir le projet **charade-breeze-bend**.
 3. Dans le menu de gauche :
    - **Agenda** : ajouter une date, la modifier, la masquer ou la supprimer ;
