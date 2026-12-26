@@ -1,79 +1,54 @@
-# Charade Breeze Bend — DVD interactif
+# Charade Breeze Bend — site officiel
 
-Site officiel du groupe autour du concert **A Pink Floyd Journey — Live at Bel Ébat, Guyancourt**.
+Site du groupe **Charade Breeze Bend, Pink Floyd Tribute Band**, autour de son concert intégral filmé à La Ferme de Bel Ébat, Guyancourt.
 
 Adresse publique : <https://CharadeBreezeBend.github.io/charade-breeze-bend/>
 
-Espace d’édition : <https://app.pagescms.org/github/CharadeBreezeBend/charade-breeze-bend/main>
+Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBend/charade-breeze-bend/main>
 
-## Ce que l’on peut faire sur le site
+> **Version de travail locale.** Les évolutions décrites ci-dessous sont préparées sur la branche `refonte-locale` et ne sont pas encore publiées sur `main`.
 
-- **Lire le concert** : la vidéo YouTube officielle du groupe, sans réhébergement.
-- **Chapitres** : 19 chapitres illustrés, chacun ouvre la vidéo au bon moment.
-- **Agenda** : les prochaines dates du groupe. Elles sont modifiables sans code.
-- **Le groupe** : présentation, cinq portraits, liens officiels.
-- **Le livret** : livret-programme PDF à télécharger.
+## Les pages
 
-## Modifier le contenu (pour le groupe)
+- **Accueil** : grand titre au nom du groupe, prochaine date, accès au concert, à l’agenda et au portfolio. La vidéo d’ambiance montre les cinq musiciens.
+- **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment.
+- **Agenda** : prochaines dates et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site).
+- **Portfolio** : 84 photographies de scène reprises du portfolio officiel, avec visionneuse plein écran.
+- **Le groupe** : présentation, fiches détaillées des cinq musiciens (photos, rôles, biographies) et histoire du groupe.
+- **Contact** : accès au formulaire officiel du groupe et aux réseaux, sans adresse e-mail publique inventée.
 
-Les textes, les dates et les photos se modifient dans **Pages CMS**, sans ouvrir GitHub et sans écrire de code.
+Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne YouTube officielle et n’est pas réhébergée.
 
-1. Ouvrir <https://app.pagescms.org/github/CharadeBreezeBend/charade-breeze-bend/main> et se connecter avec le compte GitHub du groupe (`CharadeBreezeBend`). Les membres invités par e-mail se connectent avec leur adresse, sans compte GitHub.
-2. Choisir le projet **charade-breeze-bend**.
-3. Dans le menu de gauche :
-   - **Agenda** : ajouter une date, la modifier, la masquer ou la supprimer ;
-   - **Page d’accueil** : modifier le texte et le grand titre ;
-   - **Le groupe** : modifier la présentation et remplacer les portraits.
-4. Cliquer sur **Enregistrer**. GitHub Pages republie le site automatiquement au bout d’une minute environ.
+## Modifier le contenu
 
-Le petit guide illustré et le mémo de remise des comptes sont conservés par le responsable du groupe.
+Les textes, dates et photos se modifient dans **Pages CMS**, sans écrire de code. Les changements sont enregistrés dans GitHub puis publiés par GitHub Pages.
 
-### Ajouter une date
+- **Agenda** : ajouter, modifier, masquer ou supprimer une date. Les concerts futurs s’affichent en tête ; les dates passées rejoignent automatiquement les archives.
+- **Page d’accueil** : modifier la petite ligne, le grand titre, la ligne de lieu et le texte.
+- **Le groupe** : modifier la présentation, l’histoire, les rôles et biographies des musiciens, remplacer leurs portraits.
+- **Portfolio** : ajouter ou retirer des photos et les glisser pour changer leur ordre.
 
-Dans **Agenda**, cliquer sur **Ajouter une date**, puis remplir :
-
-| Champ | Obligatoire | Exemple |
-|---|---|---|
-| Date du concert | oui | 22/01/2027 |
-| Heure | non | 20:30 |
-| Salle | oui | PACIFIC ROCK |
-| Ville | oui | Cergy (95) |
-| Lien de billetterie | non | https://… |
-| Informations complémentaires | non | Entrée libre, première partie… |
-| Afficher cette date sur le site | oui par défaut | activé |
-| Affiche ou photo | non | image paysage |
-
-Les concerts à venir apparaissent automatiquement dans l’ordre sur la page Agenda et le prochain est aussi annoncé sur l’accueil. Les dates passées disparaissent seules de l’agenda public.
-
-### Remplacer une photo
-
-Dans **Le groupe**, ouvrir la fiche, cliquer sur **Replace / Remplacer** sous le portrait voulu, choisir une image (JPG, PNG ou WebP, 4 Mo maximum) puis enregistrer. Pour une nouvelle affiche, l’image se téléverse depuis le champ **Affiche ou photo** de l’Agenda.
+La configuration des formulaires se trouve dans `.pages.yml`. Les images ajoutées par le groupe sont déposées dans `assets/img/uploads/` ; les photos du portfolio sont dans `assets/portfolio/full/`.
 
 ## Technique
 
-- Site statique : HTML, CSS et JavaScript sans framework, polices et images locales.
-- Hébergement : **GitHub Pages**, branche `main`, dossier racine.
-- Édition : **Pages CMS** (`app.pagescms.org`) avec le fichier `.pages.yml` à la racine.
-- Données éditables : `content/accueil.json`, `content/agenda.json`, `content/groupe.json`.
-- Chapitres : `js/chapters.js` (horaires vérifiés sur la vidéo ; à ne modifier qu’en connaissance de cause).
-- Médiathèque : les nouvelles images sont déposées dans `assets/img/uploads/`.
+- Site statique HTML/CSS/JS, sans framework, polices et images locales.
+- Hébergement prévu : GitHub Pages, branche `main`, dossier racine.
+- Contenus : `content/accueil.json`, `content/agenda.json`, `content/groupe.json`, `content/portfolio.json`.
+- Chapitres : `js/chapters.js` (horaires vérifiés ; ne pas modifier sans nécessité).
+- Vidéo d’ambiance : `assets/video/menu-loop-quintette.mp4`, extraite du master 4K. Elle montre Tristan, Stella, Romain, Nicolas et Jean-Baptiste, puis un plan large du groupe. Le master 4K reste hors dépôt.
+- Photos des membres : `assets/img/membres/`.
+- Sources de la vidéo : `matieres/video/` et master local, non publiés.
 
 ### Travailler en local
-
-Ouvrir le dossier avec un serveur HTTP, par exemple :
 
 ```powershell
 python -m http.server 8765 --directory site
 ```
 
-puis ouvrir <http://localhost:8765>. Ne pas double-cliquer sur `index.html` : le lecteur YouTube et les fichiers de contenu nécessitent HTTP.
+Ouvrir <http://localhost:8765>. Ne pas double-cliquer sur `index.html` : le lecteur YouTube et les contenus JSON nécessitent HTTP.
 
-### Tester sans risque
+## Sources des contenus
 
-Une modification enregistrée dans Pages CMS crée un commit dans GitHub ; l’historique Git permet de revenir à une version précédente en cas d’erreur.
-
-## Crédits
-
-Conception et réalisation : projet de DVD interactif Charade Breeze Bend.  
-Logo, portraits, textes de présentation et vidéo : Charade Breeze Bend.  
+Biographies et histoire : page À propos de l’ancien site du groupe. Photographies : portfolio de l’ancien site. Dates passées : agenda de l’ancien site.  
 Polices : Dosis et Catamaran (SIL Open Font License).

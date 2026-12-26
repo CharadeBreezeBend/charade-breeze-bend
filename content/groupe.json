@@ -1,10 +1,42 @@
 {
   "titre": "Le groupe",
+  "kicker": "Which one’s Pink?",
   "accroche": "Formé en 2015 en région parisienne, Charade Breeze Bend, Pink Floyd Tribute Band, reprend les titres phares du groupe mythique des années 1970.",
   "presentation": "La passion commune du quintette pour cette musique iconique se transmet par une intense alchimie musicale qui amène les spectateurs à (re)plonger dans l’univers captivant des différents albums du groupe britannique.",
-  "portrait_1": "assets/img/membres/membre-1.jpg",
-  "portrait_2": "assets/img/membres/membre-2.jpg",
-  "portrait_3": "assets/img/membres/membre-3.jpg",
-  "portrait_4": "assets/img/membres/membre-4.jpg",
-  "portrait_5": "assets/img/membres/membre-5.jpg"
+  "membres": [
+    {
+      "nom": "Stella",
+      "role": "Chant / Guitare rythmique",
+      "portrait": "assets/img/membres/membre-1.jpg",
+      "bio": "Voix emblématique de Charade Breeze Bend, Stella apporte au répertoire du groupe une interprétation puissante et nuancée, capable de naviguer avec aisance dans les univers vocaux de David Gilmour et Roger Waters. Sa présence et sa sensibilité musicale donnent une dimension singulière aux compositions de Pink Floyd, entre finesse et intensité émotionnelle."
+    },
+    {
+      "nom": "Jean-Baptiste",
+      "role": "Batterie / Chant",
+      "portrait": "assets/img/membres/membre-2.jpg",
+      "bio": "À la batterie comme au chant, Jean-Baptiste constitue l’un des piliers de l’identité musicale du groupe. Son jeu assure la solidité rythmique et la dynamique des morceaux, tandis que sa voix vient enrichir les arrangements vocaux. Une double compétence qui contribue pleinement à la richesse et à la cohésion du projet."
+    },
+    {
+      "nom": "Tristan",
+      "role": "Guitare lead",
+      "portrait": "assets/img/membres/membre-3.jpg",
+      "bio": "Passionné par les textures sonores et les arrangements guitaristiques, Tristan explore avec exigence les multiples nuances de l’univers de Pink Floyd. Attentif au moindre détail, il façonne les parties de guitare qui donnent au répertoire toute sa profondeur, entre envolées mélodiques, atmosphères planantes et solos expressifs."
+    },
+    {
+      "nom": "Romain",
+      "role": "Claviers",
+      "portrait": "assets/img/membres/membre-4.jpg",
+      "bio": "Véritable architecte des ambiances sonores, Romain façonne les paysages musicaux qui caractérisent l’univers de Pink Floyd. Aux claviers, il travaille avec précision les textures, les nappes et les sonorités qui donnent aux morceaux leur dimension immersive. Son exigence technique et musicale contribue à restituer toute la richesse des arrangements originaux."
+    },
+    {
+      "nom": "Nicolas",
+      "role": "Basse",
+      "portrait": "assets/img/membres/membre-5.jpg",
+      "bio": "Fort d’une longue expérience musicale, Nicolas apporte au groupe une assise rythmique solide et une écoute particulièrement attentive aux équilibres d’ensemble. À la basse, il privilégie la précision, la musicalité et la cohésion avec la batterie, contribuant ainsi à la profondeur et au groove qui portent le répertoire de Charade Breeze Bend."
+    }
+  ],
+  "ancien_membre": "Gilles — bassiste du groupe de 2015 à 2022",
+  "histoire_kicker": "Set the controls…",
+  "histoire_titre": "L’histoire du groupe",
+  "histoire": "Tout commence en février 2014. Jean-Baptiste tient d’abord la basse dans une première version du groupe, avant de passer derrière les fûts puis de prendre aussi le chant. En 2015, Stella rejoint le groupe au chant et à la guitare rythmique, et Romain s’installe aux claviers. À la fin de l’été 2015, Gilles rejoint l’aventure à la basse : le quintette est au complet. Gilles restera bassiste jusqu’en 2022. Aujourd’hui, Nicolas assure la basse aux côtés de Stella, Jean-Baptiste, Tristan et Romain."
 }

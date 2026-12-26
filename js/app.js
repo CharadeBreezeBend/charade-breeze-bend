@@ -11,7 +11,7 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const ACCENTS = ['#ff5a52', '#ff9d42', '#ffec43', '#7cdb3b', '#28ccef', '#c27bd2'];
-  const ROUTES = ['accueil', 'chapitres', 'agenda', 'groupe', 'concert'];
+  const ROUTES = ['accueil', 'concert', 'agenda', 'portfolio', 'groupe', 'contact'];
   const YT_URL = 'https://www.youtube.com/watch?v=' + data.videoId;
 
   const body = document.body;
@@ -19,6 +19,8 @@
   const ambient = $('#ambient');
   const views = $$('.view');
   const navLinks = $$('.primary-nav a');
+  const navToggle = $('#nav-toggle');
+  const primaryNav = $('#primary-nav');
   const grid = $('#chapter-grid');
   const shell = $('#player-shell');
   const status = $('#player-status');
@@ -44,9 +46,20 @@
   const homeEvent = $('#home-event');
   const agendaList = $('#agenda-list');
   const aboutTitle = $('#about-title');
+  const aboutKicker = $('#about-kicker');
   const aboutLead = $('#about-lead');
   const aboutText = $('#about-text');
-  const portraitImages = $$('.portrait-row .medallion img');
+  const membersGrid = $('#members-grid');
+  const historyTitle = $('#history-title');
+  const historyKicker = $('#history-kicker');
+  const aboutHistory = $('#about-history');
+  const aboutFormer = $('#about-former');
+  const portfolioGrid = $('#portfolio-grid');
+  const portfolioKicker = $('#portfolio-kicker');
+  const portfolioCount = $('#portfolio-count');
+  const lightbox = $('#lightbox');
+  const lightboxImage = $('#lightbox-image');
+  const lightboxCaption = $('#lightbox-caption');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let currentRoute = '';
@@ -58,6 +71,8 @@
   let pendingPlay = false;
   let scrubbing = false;
   let ignoreChapterSyncUntil = 0;
+  let portfolioPhotos = [];
+  let lightboxIndex = 0;
 
   /* ---------------------------------------------------------------------
      OUTILS
@@ -129,61 +144,87 @@
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const events = rawEvents
+    const published = rawEvents
       .map((item) => ({ ...item, dateObj: localDate(item && item.date) }))
-      .filter((item) => item.dateObj && item.publie !== false && item.dateObj >= today)
-      .sort((a, b) => a.dateObj - b.dateObj);
+      .filter((item) => item.dateObj && item.publie !== false);
+    const events = published.filter((item) => item.dateObj >= today).sort((a, b) => a.dateObj - b.dateObj);
+    const past = published.filter((item) => item.dateObj < today).sort((a, b) => b.dateObj - a.dateObj);
 
     renderHomeEvent(events);
 
-    if (!events.length) {
-      agendaList.innerHTML =
-        '<div class="agenda-empty"><strong>Aucune date annoncée pour l’instant.</strong>' +
+    const upcomingHtml = events.length
+      ? events.map((ev, index) => {
+          const longDate = capitalize(ev.dateObj.toLocaleDateString('fr-FR', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+          }));
+          const dayNumber = String(ev.dateObj.getDate()).padStart(2, '0');
+          const monthName = ev.dateObj.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+          const year = ev.dateObj.getFullYear();
+          const eyebrow = index === 0 ? 'Prochaine date' : 'Concert';
+          const hasLink = typeof ev.lien === 'string' && /^https?:\/\//i.test(ev.lien.trim());
+          const hasImage = typeof ev.image === 'string' && ev.image.trim().length > 0;
+          const meta = [];
+          if (typeof ev.heure === 'string' && ev.heure.trim()) meta.push('<span>' + esc(ev.heure.trim()) + '</span>');
+          meta.push('<span>' + esc(ev.ville || '') + '</span>');
+          const side = (hasImage || hasLink)
+            ? '<div class="event-side">' +
+                (hasImage ? '<img class="event-image" src="' + esc(ev.image) + '" alt="Affiche du concert à ' + esc(ev.salle) + '" loading="lazy">' : '') +
+                (hasLink ? '<a class="btn btn-solid btn-small event-link" href="' + esc(ev.lien.trim()) + '" target="_blank" rel="noopener">Billetterie <span class="ext-arrow" aria-hidden="true">→</span></a>' : '') +
+              '</div>'
+            : '';
+          const description = typeof ev.description === 'string' && ev.description.trim()
+            ? '<p class="event-desc">' + esc(ev.description.trim()) + '</p>' : '';
+
+          return '<article class="event-card" aria-label="' + esc(longDate + ', ' + ev.salle + ', ' + ev.ville) + '">' +
+            '<div class="event-date" aria-hidden="true">' +
+              '<span class="event-day">' + dayNumber + '</span>' +
+              '<span class="event-month">' + esc(monthName) + '</span>' +
+              '<span class="event-year">' + year + '</span>' +
+            '</div>' +
+            '<div class="event-main">' +
+              '<span class="event-eyebrow">' + eyebrow + '</span>' +
+              '<h3 class="event-title">' + esc(ev.salle || 'Lieu à confirmer') + '</h3>' +
+              '<p class="event-meta">' + meta.join('') + '</p>' +
+              description +
+            '</div>' + side +
+          '</article>';
+        }).join('') + '<p class="agenda-footnote">D’autres rendez-vous seront ajoutés ici dès qu’ils seront confirmés.</p>'
+      : '<div class="agenda-empty"><strong>Aucune date annoncée pour l’instant.</strong>' +
         '<span>Le groupe prépare ses prochains rendez-vous. Revenez bientôt !</span></div>';
-      return;
+
+    let archiveHtml = '';
+    if (past.length) {
+      const byYear = new Map();
+      past.forEach((ev) => {
+        const year = ev.dateObj.getFullYear();
+        if (!byYear.has(year)) byYear.set(year, []);
+        byYear.get(year).push(ev);
+      });
+      archiveHtml = '<section class="agenda-archive" aria-labelledby="archive-title">' +
+        '<header class="agenda-archive-head">' +
+          '<p class="kicker"><span class="beam" aria-hidden="true"></span>Depuis les débuts</p>' +
+          '<h3 id="archive-title">Ils y étaient déjà</h3>' +
+          '<p>' + past.length + ' concerts déjà donnés, de Cergy à Paris, en passant par la scène de Bel Ébat.</p>' +
+        '</header>' +
+        Array.from(byYear.entries()).map(([year, list]) =>
+          '<div class="archive-year">' +
+            '<div class="archive-year-label" aria-hidden="true">' + year + '</div>' +
+            '<ul class="archive-list">' +
+              list.map((ev) => {
+                const day = String(ev.dateObj.getDate()).padStart(2, '0');
+                const month = ev.dateObj.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+                return '<li class="archive-item">' +
+                  '<span class="archive-date">' + day + ' ' + esc(month) + '</span>' +
+                  '<span class="archive-place"><b>' + esc(ev.salle) + '</b><span>' + esc(ev.ville) + '</span></span>' +
+                '</li>';
+              }).join('') +
+            '</ul>' +
+          '</div>'
+        ).join('') +
+      '</section>';
     }
 
-    agendaList.innerHTML = events.map((ev, index) => {
-      const longDate = capitalize(ev.dateObj.toLocaleDateString('fr-FR', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      }));
-      const dayNumber = String(ev.dateObj.getDate()).padStart(2, '0');
-      const monthName = ev.dateObj.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
-      const year = ev.dateObj.getFullYear();
-      const eyebrow = index === 0 ? 'Prochaine date' : 'Concert';
-      const hasLink = typeof ev.lien === 'string' && /^https?:\/\//i.test(ev.lien.trim());
-      const hasImage = typeof ev.image === 'string' && ev.image.trim().length > 0;
-      const meta = [];
-      if (typeof ev.heure === 'string' && ev.heure.trim()) meta.push('<span>' + esc(ev.heure.trim()) + '</span>');
-      meta.push('<span>' + esc(ev.ville || '') + '</span>');
-      const side = (hasImage || hasLink)
-        ? '<div class="event-side">' +
-            (hasImage ? '<img class="event-image" src="' + esc(ev.image) + '" alt="Affiche du concert à ' + esc(ev.salle) + '" loading="lazy">' : '') +
-            (hasLink ? '<a class="btn btn-solid btn-small event-link" href="' + esc(ev.lien.trim()) + '" target="_blank" rel="noopener">Billetterie <span class="ext-arrow" aria-hidden="true">→</span></a>' : '') +
-          '</div>'
-        : '';
-      const description = typeof ev.description === 'string' && ev.description.trim()
-        ? '<p class="event-desc">' + esc(ev.description.trim()) + '</p>' : '';
-
-      return '<article class="event-card" aria-label="' + esc(longDate + ', ' + ev.salle + ', ' + ev.ville) + '">' +
-        '<div class="event-date" aria-hidden="true">' +
-          '<span class="event-day">' + dayNumber + '</span>' +
-          '<span class="event-month">' + esc(monthName) + '</span>' +
-          '<span class="event-year">' + year + '</span>' +
-        '</div>' +
-        '<div class="event-main">' +
-          '<span class="event-eyebrow">' + eyebrow + '</span>' +
-          '<h3 class="event-title">' + esc(ev.salle || 'Lieu à confirmer') + '</h3>' +
-          '<p class="event-meta">' + meta.join('') + '</p>' +
-          description +
-        '</div>' + side +
-      '</article>';
-    }).join('');
-
-    const footnote = document.createElement('p');
-    footnote.className = 'agenda-footnote';
-    footnote.textContent = 'D’autres rendez-vous seront ajoutés ici dès qu’ils seront confirmés.';
-    agendaList.appendChild(footnote);
+    agendaList.innerHTML = upcomingHtml + archiveHtml;
   }
 
   function applyHomeContent(content) {
@@ -197,13 +238,81 @@
   function applyGroupContent(content) {
     if (!content || typeof content !== 'object') return;
     if (aboutTitle && typeof content.titre === 'string') aboutTitle.textContent = content.titre;
+    if (aboutKicker && typeof content.kicker === 'string') aboutKicker.textContent = content.kicker;
     if (aboutLead && typeof content.accroche === 'string') aboutLead.textContent = content.accroche;
     if (aboutText && typeof content.presentation === 'string') aboutText.textContent = content.presentation;
-    ['portrait_1', 'portrait_2', 'portrait_3', 'portrait_4', 'portrait_5'].forEach((key, index) => {
-      if (portraitImages[index] && typeof content[key] === 'string' && content[key].trim()) {
-        portraitImages[index].src = content[key];
-      }
-    });
+    if (historyTitle && typeof content.histoire_titre === 'string') historyTitle.textContent = content.histoire_titre;
+    if (historyKicker && typeof content.histoire_kicker === 'string') historyKicker.textContent = content.histoire_kicker;
+    if (aboutHistory && typeof content.histoire === 'string') aboutHistory.textContent = content.histoire;
+    if (aboutFormer && typeof content.ancien_membre === 'string') aboutFormer.textContent = content.ancien_membre;
+    if (membersGrid && Array.isArray(content.membres)) {
+      membersGrid.innerHTML = content.membres.map((member, index) =>
+        '<article class="member-card c' + ((index % 6) + 1) + '">' +
+          '<div class="member-portrait">' +
+            '<img src="' + esc(member.portrait || '') + '" alt="Portrait de ' + esc(member.nom || 'musicien') + '" loading="lazy" width="560" height="560">' +
+          '</div>' +
+          '<div class="member-info">' +
+            '<span class="member-index" aria-hidden="true">' + pad(index + 1) + '</span>' +
+            '<span class="member-role">' + esc(member.role || '') + '</span>' +
+            '<h3>' + esc(member.nom || '') + '</h3>' +
+            '<p>' + esc(member.bio || '') + '</p>' +
+          '</div>' +
+        '</article>'
+      ).join('');
+    }
+  }
+
+  /* ---------------------------------------------------------------------
+     PORTFOLIO ET VISIONNEUSE
+     --------------------------------------------------------------------- */
+  function renderPortfolio(content) {
+    if (!portfolioGrid) return;
+    if (!content || !Array.isArray(content.photos)) throw new Error('Format portfolio invalide');
+    portfolioPhotos = content.photos.filter((photo) => typeof photo === 'string' && photo.trim()).map((photo) => photo.trim());
+    if (portfolioKicker && typeof content.accroche === 'string') portfolioKicker.textContent = content.accroche;
+    if (!portfolioPhotos.length) {
+      portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>Les photos arrivent bientôt.</strong><span>Le portfolio sera complété prochainement.</span></div>';
+      if (portfolioCount) portfolioCount.textContent = '';
+      return;
+    }
+    portfolioGrid.innerHTML = portfolioPhotos.map((photo, index) =>
+      '<button class="portfolio-item" type="button" data-index="' + index + '" aria-label="Agrandir la photo ' + (index + 1) + ' sur ' + portfolioPhotos.length + '">' +
+        '<img src="' + esc(photo) + '" alt="Charade Breeze Bend en concert — photo ' + (index + 1) + '" loading="' + (index < 12 ? 'eager' : 'lazy') + '" decoding="async">' +
+      '</button>'
+    ).join('');
+    if (portfolioCount) portfolioCount.textContent = portfolioPhotos.length + ' photographies · cliquez pour agrandir';
+  }
+
+  function showLightboxPhoto(index) {
+    if (!portfolioPhotos.length) return;
+    lightboxIndex = (index + portfolioPhotos.length) % portfolioPhotos.length;
+    lightboxImage.src = portfolioPhotos[lightboxIndex];
+    lightboxImage.alt = 'Charade Breeze Bend en concert — photo ' + (lightboxIndex + 1);
+    lightboxCaption.textContent = pad(lightboxIndex + 1) + ' / ' + pad(portfolioPhotos.length);
+  }
+
+  function openLightbox(index) {
+    if (!lightbox || !portfolioPhotos.length || typeof lightbox.showModal !== 'function') return;
+    showLightboxPhoto(index);
+    document.documentElement.classList.add('lightbox-open');
+    lightbox.showModal();
+  }
+
+  function closeLightbox() {
+    if (lightbox && lightbox.open) lightbox.close();
+  }
+
+  function closeMobileNav() {
+    if (!navToggle || !primaryNav) return;
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.setAttribute('aria-label', 'Ouvrir le menu');
+    primaryNav.classList.remove('is-open');
+    header.classList.remove('nav-open');
+  }
+
+  function scrollToProgramme() {
+    const programme = $('#programme-concert');
+    if (programme) programme.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
   async function loadEditableContent() {
@@ -215,7 +324,8 @@
     const results = await Promise.allSettled([
       getJson('content/accueil.json'),
       getJson('content/agenda.json'),
-      getJson('content/groupe.json')
+      getJson('content/groupe.json'),
+      getJson('content/portfolio.json')
     ]);
     if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
     try {
@@ -228,6 +338,13 @@
       }
     }
     if (results[2].status === 'fulfilled') applyGroupContent(results[2].value);
+    try {
+      if (results[3].status === 'fulfilled') renderPortfolio(results[3].value);
+      else throw new Error('Portfolio indisponible');
+    } catch (error) {
+      console.error('Erreur de chargement du portfolio', error);
+      if (portfolioGrid) portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>Portfolio momentanément indisponible.</strong><span>Revenez dans quelques instants.</span></div>';
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -272,11 +389,12 @@
   }
 
   /* ---------------------------------------------------------------------
-     ROUTAGE PAR ANCRE (#accueil, #chapitres, #groupe, #concert/<slug>)
+     ROUTAGE PAR ANCRE (#accueil, #concert/<slug>, #agenda, #portfolio, #groupe, #contact)
      --------------------------------------------------------------------- */
   function parseHash() {
     const raw = location.hash.replace(/^#\/?/, '');
     if (!raw) return { route: 'accueil', chapter: null };
+    if (raw === 'chapitres' || raw === 'chapitres/') return { route: 'concert', chapter: null };
     const parts = raw.split('/');
     let route = decodeURIComponent(parts[0]);
     if (!ROUTES.includes(route)) route = 'accueil';
@@ -314,6 +432,8 @@
       else link.removeAttribute('aria-current');
     });
     header.classList.toggle('is-solid', currentRoute !== 'accueil' || window.scrollY > 18);
+    closeLightbox();
+    closeMobileNav();
 
     syncAmbient();
 
@@ -329,7 +449,7 @@
       }
     }
 
-    if (previousRoute !== currentRoute || !location.hash) window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }
 
   /* ---------------------------------------------------------------------
@@ -524,11 +644,13 @@
       const eyebrow = nextLink.querySelector('.jump-eyebrow');
       if (index < chapters.length - 1) {
         nextLink.href = '#concert/' + chapters[index + 1].slug;
+        nextLink.dataset.action = '';
         nextLink.setAttribute('aria-label', 'Chapitre suivant : ' + chapters[index + 1].title);
         if (eyebrow) eyebrow.textContent = 'Chapitre suivant';
         nextTitle.textContent = chapters[index + 1].title + ' →';
       } else {
-        nextLink.href = '#chapitres';
+        nextLink.href = '#concert';
+        nextLink.dataset.action = 'scroll-programme';
         nextLink.setAttribute('aria-label', 'Fin du concert — retour au programme');
         if (eyebrow) eyebrow.textContent = 'Fin du concert';
         nextTitle.textContent = 'Retour au programme →';
@@ -616,6 +738,68 @@
       toggleFullscreen();
     }
   });
+
+  /* Menu mobile */
+  if (navToggle && primaryNav) {
+    navToggle.addEventListener('click', () => {
+      const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+      navToggle.setAttribute('aria-expanded', String(!isOpen));
+      navToggle.setAttribute('aria-label', isOpen ? 'Ouvrir le menu' : 'Fermer le menu');
+      primaryNav.classList.toggle('is-open', !isOpen);
+      header.classList.toggle('nav-open', !isOpen);
+    });
+    document.addEventListener('click', (event) => {
+      if (primaryNav.classList.contains('is-open') && !header.contains(event.target)) closeMobileNav();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && primaryNav.classList.contains('is-open')) closeMobileNav();
+    });
+  }
+
+  /* Programme intégré : les deux liens défilent dans la même page. */
+  const chapterPrevLink = $('#chapter-prev-link');
+  if (chapterPrevLink) {
+    chapterPrevLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      scrollToProgramme();
+    });
+  }
+  if (nextLink) {
+    nextLink.addEventListener('click', (event) => {
+      if (nextLink.dataset.action !== 'scroll-programme') return;
+      event.preventDefault();
+      scrollToProgramme();
+    });
+  }
+  $$('[data-action="play-from-start"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (location.hash === '#concert/intro') window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    });
+  });
+
+  /* Portfolio : galerie et visionneuse plein écran. */
+  if (portfolioGrid) {
+    portfolioGrid.addEventListener('click', (event) => {
+      const item = event.target.closest('.portfolio-item');
+      if (item) openLightbox(Number(item.dataset.index));
+    });
+  }
+  if (lightbox) {
+    const closeButton = $('#lightbox-close');
+    const prevPhoto = $('#lightbox-prev');
+    const nextPhoto = $('#lightbox-next');
+    if (closeButton) closeButton.addEventListener('click', closeLightbox);
+    if (prevPhoto) prevPhoto.addEventListener('click', () => showLightboxPhoto(lightboxIndex - 1));
+    if (nextPhoto) nextPhoto.addEventListener('click', () => showLightboxPhoto(lightboxIndex + 1));
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    lightbox.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); showLightboxPhoto(lightboxIndex - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); showLightboxPhoto(lightboxIndex + 1); }
+    });
+    lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
+  }
 
   window.setInterval(() => {
     if (currentRoute !== 'concert' || !ytReady) return;

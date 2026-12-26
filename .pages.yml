@@ -4,9 +4,16 @@
 
 media:
   - name: photos
-    label: Photos du site
+    label: Images ajoutées par le groupe
     input: assets/img/uploads
     output: assets/img/uploads
+    categories: [image]
+    rename: safe
+    maxsize: 4MB
+  - name: portfolio
+    label: Photographies du portfolio
+    input: assets/portfolio/full
+    output: assets/portfolio/full
     categories: [image]
     rename: safe
     maxsize: 4MB
@@ -22,7 +29,7 @@ content:
         label: Date du concert
         type: date
         required: true
-        description: "Choisissez la date dans le calendrier. Les dates passées disparaissent automatiquement du site."
+        description: "Choisissez la date dans le calendrier. Les dates passées rejoignent automatiquement les archives du site."
         options:
           format: yyyy-MM-dd
       - name: heure
@@ -87,7 +94,7 @@ content:
         label: Grand titre
         type: text
         required: true
-        description: "Appuyez sur Entrée pour passer à la ligne. Exemple : A Pink Floyd ↵ Journey."
+        description: "Appuyez sur Entrée pour passer à la ligne. Exemple : Charade ↵ Breeze Bend."
         options:
           maxlength: 80
       - name: lieu
@@ -111,11 +118,16 @@ content:
     path: content/groupe.json
     fields:
       - name: titre
-        label: Titre de la section
+        label: Titre de la page
         type: string
         required: true
         options:
           maxlength: 60
+      - name: kicker
+        label: Petite phrase au-dessus du titre
+        type: string
+        options:
+          maxlength: 80
       - name: accroche
         label: Phrase d’accroche
         type: text
@@ -130,35 +142,87 @@ content:
         description: "Paragraphe de présentation."
         options:
           maxlength: 1200
-      - name: portrait_1
-        label: Portrait 1
-        type: image
-        description: "Premier médaillon, à gauche."
+      - name: membres
+        label: Les cinq musiciens
+        type: object
+        list:
+          min: 1
+          max: 10
+          collapsible:
+            collapsed: true
+            summary: "{index}. {nom} — {role}"
+        description: "Chaque musicien possède sa fiche. Faites glisser les fiches pour changer leur ordre."
+        fields:
+          - name: nom
+            label: Prénom
+            type: string
+            required: true
+            options:
+              maxlength: 60
+          - name: role
+            label: Rôle et instrument
+            type: string
+            required: true
+            description: "Exemple : Chant / Guitare rythmique."
+            options:
+              maxlength: 100
+          - name: portrait
+            label: Portrait
+            type: image
+            options:
+              media: photos
+              maxsize: 4MB
+          - name: bio
+            label: Présentation du musicien
+            type: text
+            required: true
+            options:
+              maxlength: 1000
+      - name: histoire_kicker
+        label: Petite phrase de l’histoire
+        type: string
         options:
-          media: photos
-          maxsize: 4MB
-      - name: portrait_2
-        label: Portrait 2
-        type: image
+          maxlength: 80
+      - name: histoire_titre
+        label: Titre de l’histoire
+        type: string
+        required: true
         options:
-          media: photos
-          maxsize: 4MB
-      - name: portrait_3
-        label: Portrait 3
-        type: image
+          maxlength: 80
+      - name: histoire
+        label: L’histoire du groupe
+        type: text
+        required: true
         options:
-          media: photos
-          maxsize: 4MB
-      - name: portrait_4
-        label: Portrait 4
-        type: image
+          maxlength: 1600
+      - name: ancien_membre
+        label: Mention de l’ancien membre
+        type: string
+        description: "Facultatif."
         options:
-          media: photos
-          maxsize: 4MB
-      - name: portrait_5
-        label: Portrait 5
-        type: image
-        description: "Dernier médaillon, à droite."
+          maxlength: 180
+
+  - name: portfolio
+    label: Portfolio
+    type: file
+    path: content/portfolio.json
+    fields:
+      - name: titre
+        label: Titre de la page
+        type: string
+        required: true
         options:
-          media: photos
+          maxlength: 60
+      - name: accroche
+        label: Petite phrase au-dessus du titre
+        type: string
+        options:
+          maxlength: 100
+      - name: photos
+        label: Photos du portfolio
+        type: image
+        list: true
+        description: "La galerie du site. Ajoutez, retirez ou glissez les photos pour changer leur ordre. 84 photos sont déjà en place."
+        options:
+          media: portfolio
           maxsize: 4MB
