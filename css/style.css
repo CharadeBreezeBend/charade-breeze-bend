@@ -296,6 +296,8 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
   letter-spacing: .155em; line-height: 1.4; text-transform: uppercase;
   color: rgba(255, 255, 255, .48);
 }
+.home-strip-lead { display: inline-flex; align-items: center; gap: 9px; }
+.home-strip-lead i { flex: none; display: inline-block; width: 28px; height: 3px; border-radius: 2px; background: var(--spectrum); }
 
 /* --------------------------------------------------------------------------
    EN-TÊTES DE PAGES
@@ -796,7 +798,9 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   .event-side { grid-column: auto; }
   .archive-year { grid-template-columns: 1fr; gap: 13px; }
   .archive-year-label { font-size: 34px; }
-  .home-strip { font-size: 8px; padding-bottom: 15px; gap: 8px; }
+  .home-strip { font-size: 8px; letter-spacing: .1em; padding-bottom: 15px; gap: 8px; }
+  .home-strip-lead { gap: 6px; }
+  .home-strip-lead i { width: 18px; }
   .home-strip span:last-child { display: none; }
   .card-body { display: block; padding: 10px 11px 12px; min-height: 0; }
   .card-meta { flex-direction: row; align-items: center; gap: 7px; margin-top: 7px; }
