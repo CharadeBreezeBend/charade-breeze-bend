@@ -908,8 +908,8 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   outline: 1px solid var(--c); outline-offset: 5px; background: #0b0b0e;
 }
 .member-portrait::before {
-  content: ""; position: absolute; z-index: -1; inset: -11%; border-radius: 50%;
-  background: var(--aura, #fff); opacity: var(--aura-alpha, .2); filter: blur(12px); pointer-events: none;
+  content: ""; position: absolute; z-index: -1; inset: -8%; border-radius: 50%;
+  background: var(--aura, #fff); opacity: var(--aura-alpha, .2); filter: blur(10px); pointer-events: none;
   transition: opacity .3s ease, transform .3s ease;
 }
 .member-card:hover .member-portrait::before { opacity: calc(var(--aura-alpha, .2) + .035); transform: scale(1.04); }
