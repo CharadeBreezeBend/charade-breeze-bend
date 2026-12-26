@@ -904,12 +904,25 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   gap: clamp(26px, 3.7vw, 56px); padding: clamp(24px, 2.8vw, 36px) clamp(3px, 1vw, 15px);
   border-top: 1px solid rgba(255, 255, 255, .115);
 }
+.member-card.c1 { --aura: #ff5a52; --aura-alpha: .23; }
+.member-card.c2 { --aura: #ff9d42; --aura-alpha: .17; }
+.member-card.c3 { --aura: #ffec43; --aura-alpha: .115; }
+.member-card.c4 { --aura: #7cdb3b; --aura-alpha: .145; }
+.member-card.c5 { --aura: #28ccef; --aura-alpha: .205; }
+.member-card.c6 { --aura: #c27bd2; --aura-alpha: .2; }
 .member-card:last-child { border-bottom: 1px solid rgba(255, 255, 255, .115); }
 .member-portrait {
+  position: relative; isolation: isolate;
   display: flex; width: clamp(112px, 11vw, 158px); aspect-ratio: 1; padding: 5px;
   border: 1.5px solid rgba(255, 255, 255, .88); border-radius: 50%;
   outline: 1px solid var(--c); outline-offset: 5px; background: #0b0b0e;
 }
+.member-portrait::before {
+  content: ""; position: absolute; z-index: -1; inset: -24%; border-radius: 50%;
+  background: var(--aura, #fff); opacity: var(--aura-alpha, .2); filter: blur(18px); pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.member-card:hover .member-portrait::before { opacity: calc(var(--aura-alpha, .2) + .04); transform: scale(1.05); }
 .member-portrait img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #111; }
 .member-info { min-width: 0; }
 .member-index { margin-right: 13px; font-family: var(--display); font-weight: 800; font-size: 15px; letter-spacing: .1em; color: var(--c); }
