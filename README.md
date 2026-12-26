@@ -10,7 +10,7 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 
 ## Les pages
 
-- **Accueil** : grand titre au nom du groupe sur une seule ligne (« Charade Breeze Bend »), prochaine date, accès au concert, à l’agenda et au portfolio. La taille du titre s’adapte à la largeur disponible. La vidéo d’ambiance montre les cinq musiciens. Le bandeau bas indique « Un concert. Dix-neuf chapitres. A Pink Floyd Journey. » à gauche, précédé du petit trait arc-en-ciel, et « Live at Bel Ébat » à droite.
+- **Accueil** : grand titre au nom du groupe sur une seule ligne (« Charade Breeze Bend »), prochaine date, accès au concert, à l’agenda et au portfolio. La taille du titre s’adapte à la largeur disponible. La vidéo d’ambiance montre les cinq musiciens. Le bandeau bas indique « Un concert. Dix-neuf chapitres. A Pink Floyd Journey. » à gauche, précédé du petit trait arc-en-ciel, et renvoie vers « Mentions légales & CGU » à droite.
 - **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment. En haut au centre du lecteur, le bouton « Voir les 19 chapitres » fait défiler directement jusqu’au programme.
 - **Agenda** : prochaines dates et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site).
 - **Portfolio** : 84 photographies de scène reprises du portfolio officiel, avec visionneuse plein écran.
