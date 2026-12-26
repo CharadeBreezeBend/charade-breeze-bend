@@ -17,6 +17,8 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 - **Le groupe** : présentation, fiches détaillées des cinq musiciens (photos, rôles, biographies) et histoire du groupe.
 - **Contact** : accès au formulaire officiel du groupe et aux réseaux, sans adresse e-mail publique inventée.
 
+Les icônes YouTube, Facebook et Instagram figurent aussi dans l’en-tête, à la suite de **Contact** ; sur mobile, elles se trouvent dans le menu déroulant.
+
 Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne YouTube officielle et n’est pas réhébergée.
 
 ## Modifier le contenu

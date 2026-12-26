@@ -103,12 +103,12 @@ button { color: inherit; }
 }
 body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0; pointer-events: none; }
 
-.primary-nav { margin-left: auto; display: flex; align-items: center; gap: clamp(15px, 2vw, 31px); }
+.primary-nav { margin-left: auto; display: flex; align-items: center; gap: clamp(12px, 1.35vw, 23px); }
 .primary-nav a {
   position: relative; display: inline-flex; align-items: center;
   min-height: 44px; padding: 2px 0 0;
-  font-family: var(--body); font-size: 12px; font-weight: 700;
-  letter-spacing: .085em; text-transform: uppercase; color: rgba(255, 255, 255, .6);
+  font-family: var(--body); font-size: 11.5px; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase; color: rgba(255, 255, 255, .6);
   transition: color .2s ease;
 }
 .primary-nav a:hover { color: #fff; }
@@ -128,6 +128,15 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 .header-livret span { font-size: 9px; letter-spacing: .12em; color: rgba(255, 255, 255, .5); transition: color .2s; }
 .header-livret:hover { background: #fff; color: #000; border-color: #fff; }
 .header-livret:hover span { color: rgba(0, 0, 0, .58); }
+.nav-socials { display: flex; align-items: center; gap: 7px; margin-left: 2px; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .19); }
+.primary-nav .nav-social {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 34px; min-height: 34px; padding: 0;
+  color: rgba(255, 255, 255, .58); transition: color .2s ease, transform .2s ease;
+}
+.primary-nav .nav-social:hover { color: #fff; transform: translateY(-1px); }
+.nav-social svg { display: block; width: 19px; height: 19px; }
+.primary-nav .nav-social.is-active::after { display: none; }
 
 /* --------------------------------------------------------------------------
    BOUTONS ET PETITS ÉLÉMENTS COMMUNS
@@ -827,6 +836,10 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
     font-size: 13px; letter-spacing: .085em;
   }
   .primary-nav a.is-active::after { left: 0; right: auto; bottom: 11px; width: 42px; }
+  .primary-nav .nav-socials { align-self: flex-start; gap: 10px; margin: 14px 0 0; padding: 15px 0 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .11); }
+  .primary-nav .nav-social { width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid rgba(255, 255, 255, .24); border-radius: 50%; color: rgba(255, 255, 255, .76); }
+  .primary-nav .nav-social:hover { background: #fff; color: #0b0b0e; border-color: #fff; transform: none; }
+  .primary-nav .nav-social svg { width: 19px; height: 19px; }
   .site-header.nav-open { background: rgba(5, 5, 7, .985); border-bottom-color: rgba(255, 255, 255, .15); }
 }
 

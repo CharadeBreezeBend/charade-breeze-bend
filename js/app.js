@@ -18,7 +18,7 @@
   const header = $('#site-header');
   const ambient = $('#ambient');
   const views = $$('.view');
-  const navLinks = $$('.primary-nav a');
+  const navLinks = $$('.primary-nav a[data-route]');
   const navToggle = $('#nav-toggle');
   const primaryNav = $('#primary-nav');
   const grid = $('#chapter-grid');
