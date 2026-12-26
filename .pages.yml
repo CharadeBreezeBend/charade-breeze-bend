@@ -201,12 +201,6 @@ content:
         description: "Récit original complet affiché dans le cadre déroulant. Séparer les paragraphes par une ligne vide."
         options:
           maxlength: 6000
-      - name: ancien_membre
-        label: Mention de l’ancien membre
-        type: string
-        description: "Facultatif."
-        options:
-          maxlength: 180
 
   - name: portfolio
     label: Portfolio
@@ -413,8 +407,3 @@ content:
         description: "English translation of Tristan’s original account, shown in the expandable frame. Separate paragraphs with a blank line."
         options:
           maxlength: 6000
-      - name: ancien_membre
-        label: Former member note
-        type: string
-        options:
-          maxlength: 180

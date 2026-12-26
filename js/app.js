@@ -60,7 +60,6 @@
   const historyKicker = $('#history-kicker');
   const aboutHistory = $('#about-history');
   const aboutHistoryFull = $('#about-history-full');
-  const aboutFormer = $('#about-former');
   const portfolioGrid = $('#portfolio-grid');
   const portfolioKicker = $('#portfolio-kicker');
   const portfolioCount = $('#portfolio-count');
@@ -264,7 +263,6 @@
     if (historyKicker && typeof content.histoire_kicker === 'string') historyKicker.textContent = content.histoire_kicker;
     if (aboutHistory && typeof content.histoire === 'string') aboutHistory.textContent = content.histoire;
     if (aboutHistoryFull && typeof content.histoire_complete === 'string') aboutHistoryFull.textContent = content.histoire_complete.replace(/\r\n/g, '\n').trim();
-    if (aboutFormer && typeof content.ancien_membre === 'string') aboutFormer.textContent = content.ancien_membre;
     if (membersGrid && Array.isArray(content.membres)) {
       membersGrid.innerHTML = content.membres.map((member, index) =>
         '<article class="member-card c' + ((index % 6) + 1) + '">' +

@@ -935,13 +935,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
   text-transform: uppercase; color: #fff;
 }
 .history-main > p:first-child { margin: 0; font-size: clamp(15px, 1.12vw, 17px); line-height: 1.78; color: rgba(255, 255, 255, .76); }
-.history-main .former-member {
-  display: inline-flex; align-items: center; gap: 9px; margin: 23px 0 0;
-  padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .19); border-radius: 999px;
-  background: rgba(255, 255, 255, .035); font-size: 12px; font-weight: 600; line-height: 1.45; color: rgba(255, 255, 255, .59);
-}
-.history-main .former-member::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
-.history-full { margin-top: 20px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(255, 255, 255, .025); overflow: hidden; }
+.history-full { margin-top: 22px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(255, 255, 255, .025); overflow: hidden; }
 .history-full summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 15px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 600; line-height: 1.5; letter-spacing: .035em; color: rgba(255, 255, 255, .74); transition: color .2s ease, background .2s ease; }
 .history-full summary::-webkit-details-marker { display: none; }
 .history-full summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 4px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform .2s ease, margin .2s ease; }
@@ -1076,7 +1070,6 @@ html.lightbox-open { overflow: hidden; }
   .member-portrait { width: 122px; }
   .member-info p { max-width: 360px; }
   .member-index { display: inline-block; margin-right: 9px; }
-  .history-main .former-member { margin-top: 18px; font-size: 11px; }
   .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .portfolio-count { font-size: 9px; letter-spacing: .07em; line-height: 1.7; }
   .contact-main h3 { font-size: clamp(30px, 9vw, 39px); }
