@@ -202,9 +202,7 @@
       });
       archiveHtml = '<section class="agenda-archive" aria-labelledby="archive-title">' +
         '<header class="agenda-archive-head">' +
-          '<p class="kicker"><span class="beam" aria-hidden="true"></span>Depuis les débuts</p>' +
-          '<h3 id="archive-title">Ils y étaient déjà</h3>' +
-          '<p>' + past.length + ' concerts déjà donnés, de Cergy à Paris, en passant par la scène de Bel Ébat.</p>' +
+          '<h3 id="archive-title">Concerts passés</h3>' +
         '</header>' +
         Array.from(byYear.entries()).map(([year, list]) =>
           '<div class="archive-year">' +
