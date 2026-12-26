@@ -1,0 +1,303 @@
+[
+  {
+    "date": "2027-01-22",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "description": "Times and ticketing: details coming soon.",
+    "publie": true
+  },
+  {
+    "date": "2026-10-23",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2026-07-03",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2026-06-21",
+    "salle": "PARC HÔTEL DE VILLE",
+    "ville": "Saint-Prix (95)",
+    "publie": true
+  },
+  {
+    "date": "2026-06-20",
+    "salle": "PLACE DE LA FOULERIE",
+    "ville": "Chaumont-en-Vexin (60)",
+    "publie": true
+  },
+  {
+    "date": "2026-04-18",
+    "salle": "LE MARQUEE",
+    "ville": "Peyrignac (24)",
+    "publie": true
+  },
+  {
+    "date": "2026-04-17",
+    "salle": "LE MARQUEE",
+    "ville": "Peyrignac (24)",
+    "publie": true
+  },
+  {
+    "date": "2026-03-13",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2025-11-14",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2025-10-19",
+    "salle": "PÉNICHE MARCOUNET",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2025-06-20",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2025-03-15",
+    "salle": "L'USINE",
+    "ville": "Marcoussis (91)",
+    "publie": true
+  },
+  {
+    "date": "2024-12-14",
+    "salle": "LA FERME DE BEL ÉBAT",
+    "ville": "Guyancourt (78)",
+    "publie": true
+  },
+  {
+    "date": "2024-11-24",
+    "salle": "PÉNICHE ANTIPODE",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2024-10-11",
+    "salle": "LA DAME DE CANTON",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2024-05-08",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2024-03-01",
+    "salle": "L'USINE",
+    "ville": "Marcoussis (91)",
+    "publie": true
+  },
+  {
+    "date": "2024-02-09",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2023-11-24",
+    "salle": "PÉNICHE MARCOUNET",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2023-10-13",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2023-06-03",
+    "salle": "SEGUIN SOUND",
+    "ville": "Boulogne-Billancourt (92)",
+    "publie": true
+  },
+  {
+    "date": "2023-04-08",
+    "salle": "LE GARRISON",
+    "ville": "Évreux (27)",
+    "publie": true
+  },
+  {
+    "date": "2022-12-30",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2022-07-08",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2022-06-12",
+    "salle": "PARC DE LA MAIRIE",
+    "ville": "Choisel (78)",
+    "publie": true
+  },
+  {
+    "date": "2021-11-13",
+    "salle": "FLOYD CAFÉ CONCERTS",
+    "ville": "Reims (51)",
+    "publie": true
+  },
+  {
+    "date": "2021-09-19",
+    "salle": "SUPERSONIC",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2021-09-11",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2020-09-26",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2020-09-20",
+    "salle": "PARC DE LA MAIRIE",
+    "ville": "Choisel (78)",
+    "publie": true
+  },
+  {
+    "date": "2020-09-19",
+    "salle": "CHEZ PARTICULIER",
+    "ville": "Chaville (92)",
+    "publie": true
+  },
+  {
+    "date": "2020-02-02",
+    "salle": "PÉNICHE ANTIPODE",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2019-06-10",
+    "salle": "SUPERSONIC",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2019-05-08",
+    "salle": "QUARTIER GÉNÉRAL OBERKAMPF",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2018-10-06",
+    "salle": "L'AVANT SEINE",
+    "ville": "Meudon (92)",
+    "publie": true
+  },
+  {
+    "date": "2018-09-21",
+    "salle": "AUX 2 GRAPPES D'OR",
+    "ville": "Gentilly (94)",
+    "publie": true
+  },
+  {
+    "date": "2018-06-23",
+    "salle": "LA BASSECOUR",
+    "ville": "Nanterre (92)",
+    "publie": true
+  },
+  {
+    "date": "2018-06-22",
+    "salle": "AUX 2 GRAPPES D'OR",
+    "ville": "Gentilly (94)",
+    "publie": true
+  },
+  {
+    "date": "2018-03-21",
+    "salle": "LE CAVERN",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2018-02-04",
+    "salle": "SUPERSONIC",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2017-10-07",
+    "salle": "CHEZ PARTICULIER",
+    "ville": "Issy-les-Moulineaux (92)",
+    "publie": true
+  },
+  {
+    "date": "2017-09-16",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2017-04-22",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2017-03-04",
+    "salle": "CAFÉ QUARTIER",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2017-01-28",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2016-12-03",
+    "salle": "CAFÉ QUARTIER",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2016-10-29",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2016-09-16",
+    "salle": "CAFÉ QUARTIER",
+    "ville": "Paris (75)",
+    "publie": true
+  },
+  {
+    "date": "2016-08-26",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  },
+  {
+    "date": "2016-04-09",
+    "salle": "PACIFIC ROCK",
+    "ville": "Cergy (95)",
+    "publie": true
+  }
+]

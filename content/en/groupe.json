@@ -1,0 +1,42 @@
+{
+  "titre": "The band",
+  "kicker": "Which one’s Pink?",
+  "accroche": "Formed in 2015 in the Paris region, Charade Breeze Bend, a Pink Floyd tribute band, performs the iconic songs of the legendary group from the 1970s.",
+  "presentation": "The band’s shared passion for this iconic music comes through in a compelling musical chemistry that draws audiences back into the captivating world of Pink Floyd’s albums.",
+  "membres": [
+    {
+      "nom": "Stella",
+      "role": "Vocals / Rhythm guitar",
+      "portrait": "assets/img/membres/membre-1.jpg",
+      "bio": "Charade Breeze Bend’s signature voice, Stella brings a powerful, nuanced interpretation to the band’s repertoire, moving effortlessly between the vocal worlds of David Gilmour and Roger Waters. Her stage presence and musical sensitivity give Pink Floyd’s compositions a singular dimension, somewhere between finesse and emotional intensity."
+    },
+    {
+      "nom": "Jean-Baptiste",
+      "role": "Drums / Vocals",
+      "portrait": "assets/img/membres/membre-2.jpg",
+      "bio": "On drums and vocals alike, Jean-Baptiste is one of the pillars of the band’s musical identity. His playing gives each song its rhythmic foundation and drive, while his voice enriches the vocal arrangements. This dual role makes a full contribution to the project’s richness and cohesion."
+    },
+    {
+      "nom": "Tristan",
+      "role": "Lead guitar",
+      "portrait": "assets/img/membres/membre-3.jpg",
+      "bio": "Passionate about sound textures and guitar arrangements, Tristan explores the many nuances of the Pink Floyd universe with rigour. Attentive to the smallest detail, he shapes the guitar parts that give the repertoire its depth, from soaring melodies and atmospheric soundscapes to expressive solos."
+    },
+    {
+      "nom": "Romain",
+      "role": "Keyboards",
+      "portrait": "assets/img/membres/membre-4.jpg",
+      "bio": "A true architect of soundscapes, Romain shapes the musical landscapes that define the Pink Floyd universe. On keyboards, he works with precision on textures, pads and tones that give each song its immersive quality. His technical and musical standards help recreate the full richness of the original arrangements."
+    },
+    {
+      "nom": "Nicolas",
+      "role": "Bass",
+      "portrait": "assets/img/membres/membre-5.jpg",
+      "bio": "With a wealth of musical experience, Nicolas brings a solid rhythmic foundation and a particularly attentive ear for the balance of the ensemble. On bass, he favours precision, musicality and cohesion with the drums, contributing to the depth and groove that drive Charade Breeze Bend’s repertoire."
+    }
+  ],
+  "ancien_membre": "Gilles — the band’s bassist from 2015 to 2022",
+  "histoire_kicker": "Set the controls…",
+  "histoire_titre": "The band’s story",
+  "histoire": "It all began in February 2014. Jean-Baptiste first played bass in an early version of the band, before moving behind the drums and later taking on vocal duties as well. In 2015, Stella joined on vocals and rhythm guitar, and Romain took his place at the keyboards. At the end of the summer of 2015, Gilles joined on bass and the line-up was complete. Gilles remained the band’s bassist until 2022. Today, Nicolas plays bass alongside Stella, Jean-Baptiste, Tristan and Romain."
+}

@@ -13,6 +13,11 @@
   const ACCENTS = ['#ff5a52', '#ff9d42', '#ffec43', '#7cdb3b', '#28ccef', '#c27bd2'];
   const ROUTES = ['accueil', 'concert', 'agenda', 'portfolio', 'groupe', 'contact'];
   const YT_URL = 'https://www.youtube.com/watch?v=' + data.videoId;
+  const IS_EN = document.documentElement.lang.toLowerCase().startsWith('en');
+  const LOCALE = IS_EN ? 'en-GB' : 'fr-FR';
+  const CONTENT_BASE = IS_EN ? '../content/en/' : 'content/';
+  const ROOT = IS_EN ? '../' : '';
+  const tr = (fr, en) => (IS_EN ? en : fr);
 
   const body = document.body;
   const header = $('#site-header');
@@ -21,6 +26,7 @@
   const navLinks = $$('.primary-nav a[data-route]');
   const navToggle = $('#nav-toggle');
   const primaryNav = $('#primary-nav');
+  const langSwitch = $('#lang-switch');
   const grid = $('#chapter-grid');
   const shell = $('#player-shell');
   const status = $('#player-status');
@@ -83,6 +89,13 @@
 
   function pad(value) { return String(value).padStart(2, '0'); }
 
+  function assetUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return value || '';
+    const path = value.trim();
+    if (!IS_EN || /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(path)) return path;
+    return ROOT + path;
+  }
+
   function fmtStart(seconds) {
     const s = Math.max(0, Math.floor(seconds));
     const h = Math.floor(s / 3600);
@@ -126,13 +139,16 @@
       return;
     }
     const next = events[0];
-    const longDate = capitalize(next.dateObj.toLocaleDateString('fr-FR', {
+    const longDate = capitalize(next.dateObj.toLocaleDateString(LOCALE, {
       weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
     }));
     homeEvent.hidden = false;
-    homeEvent.setAttribute('aria-label', 'Prochaine date : ' + longDate + ', ' + next.salle + ', ' + next.ville + '. Voir l’agenda.');
+    homeEvent.setAttribute('aria-label', tr(
+      'Prochaine date : ' + longDate + ', ' + next.salle + ', ' + next.ville + '. Voir l’agenda.',
+      'Next concert: ' + longDate + ', ' + next.salle + ', ' + next.ville + '. See tour dates.'
+    ));
     homeEvent.innerHTML =
-      '<span class="home-event-label">Prochaine date</span>' +
+      '<span class="home-event-label">' + tr('Prochaine date', 'Next concert') + '</span>' +
       '<span class="home-event-date">' + esc(longDate) + '</span>' +
       '<span class="home-event-place">' + esc(next.salle) + ' · ' + esc(next.ville) + '</span>' +
       '<span class="home-event-arrow" aria-hidden="true">→</span>';
@@ -154,13 +170,13 @@
 
     const upcomingHtml = events.length
       ? events.map((ev, index) => {
-          const longDate = capitalize(ev.dateObj.toLocaleDateString('fr-FR', {
+          const longDate = capitalize(ev.dateObj.toLocaleDateString(LOCALE, {
             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
           }));
           const dayNumber = String(ev.dateObj.getDate()).padStart(2, '0');
-          const monthName = ev.dateObj.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+          const monthName = ev.dateObj.toLocaleDateString(LOCALE, { month: 'short' }).replace('.', '');
           const year = ev.dateObj.getFullYear();
-          const eyebrow = index === 0 ? 'Prochaine date' : 'Concert';
+          const eyebrow = index === 0 ? tr('Prochaine date', 'Next concert') : 'Concert';
           const hasLink = typeof ev.lien === 'string' && /^https?:\/\//i.test(ev.lien.trim());
           const hasImage = typeof ev.image === 'string' && ev.image.trim().length > 0;
           const meta = [];
@@ -168,8 +184,8 @@
           meta.push('<span>' + esc(ev.ville || '') + '</span>');
           const side = (hasImage || hasLink)
             ? '<div class="event-side">' +
-                (hasImage ? '<img class="event-image" src="' + esc(ev.image) + '" alt="Affiche du concert à ' + esc(ev.salle) + '" loading="lazy">' : '') +
-                (hasLink ? '<a class="btn btn-solid btn-small event-link" href="' + esc(ev.lien.trim()) + '" target="_blank" rel="noopener">Billetterie <span class="ext-arrow" aria-hidden="true">→</span></a>' : '') +
+                (hasImage ? '<img class="event-image" src="' + esc(assetUrl(ev.image)) + '" alt="' + tr('Affiche du concert à ', 'Concert poster for ') + esc(ev.salle) + '" loading="lazy">' : '') +
+                (hasLink ? '<a class="btn btn-solid btn-small event-link" href="' + esc(ev.lien.trim()) + '" target="_blank" rel="noopener">' + tr('Billetterie', 'Tickets') + ' <span class="ext-arrow" aria-hidden="true">→</span></a>' : '') +
               '</div>'
             : '';
           const description = typeof ev.description === 'string' && ev.description.trim()
@@ -183,14 +199,14 @@
             '</div>' +
             '<div class="event-main">' +
               '<span class="event-eyebrow">' + eyebrow + '</span>' +
-              '<h3 class="event-title">' + esc(ev.salle || 'Lieu à confirmer') + '</h3>' +
+              '<h3 class="event-title">' + esc(ev.salle || tr('Lieu à confirmer', 'Venue to be confirmed')) + '</h3>' +
               '<p class="event-meta">' + meta.join('') + '</p>' +
               description +
             '</div>' + side +
           '</article>';
-        }).join('') + '<p class="agenda-footnote">D’autres rendez-vous seront ajoutés ici dès qu’ils seront confirmés.</p>'
-      : '<div class="agenda-empty"><strong>Aucune date annoncée pour l’instant.</strong>' +
-        '<span>Le groupe prépare ses prochains rendez-vous. Revenez bientôt !</span></div>';
+        }).join('') + '<p class="agenda-footnote">' + tr('D’autres rendez-vous seront ajoutés ici dès qu’ils seront confirmés.', 'More dates will be added here as soon as they are confirmed.') + '</p>'
+      : '<div class="agenda-empty"><strong>' + tr('Aucune date annoncée pour l’instant.', 'No dates announced yet.') + '</strong>' +
+        '<span>' + tr('Le groupe prépare ses prochains rendez-vous. Revenez bientôt !', 'The band is preparing its next dates. Check back soon!') + '</span></div>';
 
     let archiveHtml = '';
     if (past.length) {
@@ -202,7 +218,7 @@
       });
       archiveHtml = '<section class="agenda-archive" aria-labelledby="archive-title">' +
         '<header class="agenda-archive-head">' +
-          '<h3 id="archive-title">Concerts passés</h3>' +
+          '<h3 id="archive-title">' + tr('Concerts passés', 'Past concerts') + '</h3>' +
         '</header>' +
         Array.from(byYear.entries()).map(([year, list]) =>
           '<div class="archive-year">' +
@@ -210,7 +226,7 @@
             '<ul class="archive-list">' +
               list.map((ev) => {
                 const day = String(ev.dateObj.getDate()).padStart(2, '0');
-                const month = ev.dateObj.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+                const month = ev.dateObj.toLocaleDateString(LOCALE, { month: 'short' }).replace('.', '');
                 return '<li class="archive-item">' +
                   '<span class="archive-date">' + day + ' ' + esc(month) + '</span>' +
                   '<span class="archive-place"><b>' + esc(ev.salle) + '</b><span>' + esc(ev.ville) + '</span></span>' +
@@ -247,7 +263,7 @@
       membersGrid.innerHTML = content.membres.map((member, index) =>
         '<article class="member-card c' + ((index % 6) + 1) + '">' +
           '<div class="member-portrait">' +
-            '<img src="' + esc(member.portrait || '') + '" alt="Portrait de ' + esc(member.nom || 'musicien') + '" loading="lazy" width="560" height="560">' +
+            '<img src="' + esc(assetUrl(member.portrait || '')) + '" alt="' + tr('Portrait de ', 'Portrait of ') + esc(member.nom || tr('musicien', 'musician')) + '" loading="lazy" width="560" height="560">' +
           '</div>' +
           '<div class="member-info">' +
             '<span class="member-index" aria-hidden="true">' + pad(index + 1) + '</span>' +
@@ -269,23 +285,23 @@
     portfolioPhotos = content.photos.filter((photo) => typeof photo === 'string' && photo.trim()).map((photo) => photo.trim());
     if (portfolioKicker && typeof content.accroche === 'string') portfolioKicker.textContent = content.accroche;
     if (!portfolioPhotos.length) {
-      portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>Les photos arrivent bientôt.</strong><span>Le portfolio sera complété prochainement.</span></div>';
+      portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>' + tr('Les photos arrivent bientôt.', 'Photos coming soon.') + '</strong><span>' + tr('Le portfolio sera complété prochainement.', 'The gallery will be filled shortly.') + '</span></div>';
       if (portfolioCount) portfolioCount.textContent = '';
       return;
     }
     portfolioGrid.innerHTML = portfolioPhotos.map((photo, index) =>
-      '<button class="portfolio-item" type="button" data-index="' + index + '" aria-label="Agrandir la photo ' + (index + 1) + ' sur ' + portfolioPhotos.length + '">' +
-        '<img src="' + esc(photo) + '" alt="Charade Breeze Bend en concert — photo ' + (index + 1) + '" loading="' + (index < 12 ? 'eager' : 'lazy') + '" decoding="async">' +
+      '<button class="portfolio-item" type="button" data-index="' + index + '" aria-label="' + tr('Agrandir la photo ', 'Enlarge photo ') + (index + 1) + tr(' sur ', ' of ') + portfolioPhotos.length + '">' +
+        '<img src="' + esc(assetUrl(photo)) + '" alt="' + tr('Charade Breeze Bend en concert — photo ', 'Charade Breeze Bend live — photo ') + (index + 1) + '" loading="' + (index < 12 ? 'eager' : 'lazy') + '" decoding="async">' +
       '</button>'
     ).join('');
-    if (portfolioCount) portfolioCount.textContent = portfolioPhotos.length + ' photographies · cliquez pour agrandir';
+    if (portfolioCount) portfolioCount.textContent = tr(portfolioPhotos.length + ' photographies · cliquez pour agrandir', portfolioPhotos.length + ' photographs · click to enlarge');
   }
 
   function showLightboxPhoto(index) {
     if (!portfolioPhotos.length) return;
     lightboxIndex = (index + portfolioPhotos.length) % portfolioPhotos.length;
-    lightboxImage.src = portfolioPhotos[lightboxIndex];
-    lightboxImage.alt = 'Charade Breeze Bend en concert — photo ' + (lightboxIndex + 1);
+    lightboxImage.src = assetUrl(portfolioPhotos[lightboxIndex]);
+    lightboxImage.alt = tr('Charade Breeze Bend en concert — photo ', 'Charade Breeze Bend live — photo ') + (lightboxIndex + 1);
     lightboxCaption.textContent = pad(lightboxIndex + 1) + ' / ' + pad(portfolioPhotos.length);
   }
 
@@ -303,7 +319,7 @@
   function closeMobileNav() {
     if (!navToggle || !primaryNav) return;
     navToggle.setAttribute('aria-expanded', 'false');
-    navToggle.setAttribute('aria-label', 'Ouvrir le menu');
+    navToggle.setAttribute('aria-label', tr('Ouvrir le menu', 'Open menu'));
     primaryNav.classList.remove('is-open');
     header.classList.remove('nav-open');
   }
@@ -313,6 +329,10 @@
     if (programme) programme.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   }
 
+  function updateLangSwitch() {
+    if (langSwitch) langSwitch.href = (IS_EN ? '../index.html' : 'en/index.html') + location.hash;
+  }
+
   async function loadEditableContent() {
     const getJson = async (path) => {
       const response = await fetch(path, { cache: 'no-cache' });
@@ -320,28 +340,28 @@
       return response.json();
     };
     const results = await Promise.allSettled([
-      getJson('content/accueil.json'),
-      getJson('content/agenda.json'),
-      getJson('content/groupe.json'),
-      getJson('content/portfolio.json')
+      getJson(CONTENT_BASE + 'accueil.json'),
+      getJson(CONTENT_BASE + 'agenda.json'),
+      getJson(CONTENT_BASE + 'groupe.json'),
+      getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json')
     ]);
     if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
     try {
       if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
-      else throw new Error('Agenda indisponible');
+      else throw new Error(tr('Agenda indisponible', 'Agenda unavailable'));
     } catch (error) {
-      console.error('Erreur de chargement de l’agenda', error);
+      console.error(tr('Erreur de chargement de l’agenda', 'Unable to load the tour dates'), error);
       if (agendaList) {
-        agendaList.innerHTML = '<div class="agenda-empty"><strong>Agenda momentanément indisponible.</strong><span>Revenez dans quelques instants.</span></div>';
+        agendaList.innerHTML = '<div class="agenda-empty"><strong>' + tr('Agenda momentanément indisponible.', 'Tour dates temporarily unavailable.') + '</strong><span>' + tr('Revenez dans quelques instants.', 'Please check back shortly.') + '</span></div>';
       }
     }
     if (results[2].status === 'fulfilled') applyGroupContent(results[2].value);
     try {
       if (results[3].status === 'fulfilled') renderPortfolio(results[3].value);
-      else throw new Error('Portfolio indisponible');
+      else throw new Error(tr('Portfolio indisponible', 'Portfolio unavailable'));
     } catch (error) {
-      console.error('Erreur de chargement du portfolio', error);
-      if (portfolioGrid) portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>Portfolio momentanément indisponible.</strong><span>Revenez dans quelques instants.</span></div>';
+      console.error(tr('Erreur de chargement du portfolio', 'Unable to load the portfolio'), error);
+      if (portfolioGrid) portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>' + tr('Portfolio momentanément indisponible.', 'Portfolio temporarily unavailable.') + '</strong><span>' + tr('Revenez dans quelques instants.', 'Please check back shortly.') + '</span></div>';
     }
   }
 
@@ -353,9 +373,9 @@
       const colorClass = `c${(i % 6) + 1}`;
       return `
         <a class="chapter-card ${colorClass}" href="#concert/${ch.slug}" data-chapter="${i}"
-           aria-label="Lire le chapitre ${pad(i + 1)} : ${esc(ch.title)}, à ${fmtStart(ch.start)}">
+           aria-label="${tr('Lire le chapitre', 'Play chapter')} ${pad(i + 1)} : ${esc(ch.title)}, ${tr('à', 'at')} ${fmtStart(ch.start)}">
           <span class="card-visual">
-            <img src="${esc(ch.image)}" alt="" width="1280" height="720" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async">
+            <img src="${esc(assetUrl(ch.image))}" alt="" width="1280" height="720" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async">
             <span class="card-num">${pad(i + 1)}</span>
             <span class="card-play" aria-hidden="true"><svg viewBox="0 0 16 18"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg></span>
           </span>
@@ -367,13 +387,13 @@
     }).join('');
 
     const startCard = `
-      <a class="chapter-card start-card" href="#concert/intro" aria-label="Lire tout le concert depuis le début">
+      <a class="chapter-card start-card" href="#concert/intro" aria-label="${tr('Lire tout le concert depuis le début', 'Play the full concert from the beginning')}">
         <span class="card-visual">
-          <img class="start-art" src="assets/img/logo-transparent.png" alt="" width="1100" height="1100" loading="lazy" decoding="async">
+          <img class="start-art" src="${ROOT}assets/img/logo-transparent.png" alt="" width="1100" height="1100" loading="lazy" decoding="async">
         </span>
         <span class="card-body">
-          <span class="card-title">Tout le concert</span>
-          <span class="card-meta"><span>D’une traite</span><span class="duration">${fmtStart(duration)}</span></span>
+          <span class="card-title">${tr('Tout le concert', 'The full concert')}</span>
+          <span class="card-meta"><span>${tr('D’une traite', 'In one sitting')}</span><span class="duration">${fmtStart(duration)}</span></span>
         </span>
       </a>`;
 
@@ -448,6 +468,7 @@
     }
 
     window.scrollTo(0, 0);
+    updateLangSwitch();
   }
 
   /* ---------------------------------------------------------------------
@@ -462,7 +483,7 @@
       const previousCallback = window.onYouTubeIframeAPIReady;
       let settled = false;
       const timer = window.setTimeout(() => {
-        if (!settled) { settled = true; reject(new Error('YouTube ne répond pas.')); }
+        if (!settled) { settled = true; reject(new Error(tr('YouTube ne répond pas.', 'YouTube is not responding.'))); }
       }, 20000);
 
       window.onYouTubeIframeAPIReady = function () {
@@ -474,7 +495,7 @@
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
       script.onerror = () => {
-        if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error('API YouTube inaccessible.')); }
+        if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error(tr('API YouTube inaccessible.', 'YouTube API unavailable.'))); }
       };
       document.head.appendChild(script);
     });
@@ -491,14 +512,14 @@
     shell.classList.remove('is-playing');
     status.hidden = false;
     status.innerHTML =
-      '<strong style="color:#fff;font-weight:700">La lecture intégrée est indisponible pour le moment.</strong>' +
-      '<span><a href="' + YT_URL + '" target="_blank" rel="noopener">Ouvrir le concert sur YouTube →</a></span>';
+      '<strong style="color:#fff;font-weight:700">' + tr('La lecture intégrée est indisponible pour le moment.', 'Embedded playback is currently unavailable.') + '</strong>' +
+      '<span><a href="' + YT_URL + '" target="_blank" rel="noopener">' + tr('Ouvrir le concert sur YouTube →', 'Open the concert on YouTube →') + '</a></span>';
   }
 
   function ensurePlayer() {
     if (ytPlayer || playerRequested) return;
     playerRequested = true;
-    if (!status.hidden) showStatus('Chargement du concert…');
+    if (!status.hidden) showStatus(tr('Chargement du concert…', 'Loading the concert…'));
 
     loadYouTubeApi().then(() => {
       const playerVars = {
@@ -549,8 +570,8 @@
     const state = event.data;
     const playing = state === 1 || state === 3;
     shell.classList.toggle('is-playing', playing);
-    playToggle.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
-    videoToggle.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire le concert');
+    playToggle.setAttribute('aria-label', playing ? tr('Mettre en pause', 'Pause') : tr('Lire', 'Play'));
+    videoToggle.setAttribute('aria-label', playing ? tr('Mettre en pause', 'Pause') : tr('Lire le concert', 'Play the concert'));
     if (state === 1) status.hidden = true;
   }
 
@@ -618,8 +639,8 @@
       else ytPlayer.mute();
       muteBtn.classList.toggle('is-muted', !muted);
       muteBtn.setAttribute('aria-pressed', String(!muted));
-      muteBtn.setAttribute('aria-label', !muted ? 'Rétablir le son' : 'Couper le son');
-      muteBtn.title = !muted ? 'Rétablir le son (M)' : 'Couper le son (M)';
+      muteBtn.setAttribute('aria-label', !muted ? tr('Rétablir le son', 'Unmute') : tr('Couper le son', 'Mute'));
+      muteBtn.title = !muted ? tr('Rétablir le son (M)', 'Unmute (M)') : tr('Couper le son (M)', 'Mute (M)');
     } catch (_) {}
   }
 
@@ -643,15 +664,15 @@
       if (index < chapters.length - 1) {
         nextLink.href = '#concert/' + chapters[index + 1].slug;
         nextLink.dataset.action = '';
-        nextLink.setAttribute('aria-label', 'Chapitre suivant : ' + chapters[index + 1].title);
-        if (eyebrow) eyebrow.textContent = 'Chapitre suivant';
+        nextLink.setAttribute('aria-label', tr('Chapitre suivant : ', 'Next chapter: ') + chapters[index + 1].title);
+        if (eyebrow) eyebrow.textContent = tr('Chapitre suivant', 'Next chapter');
         nextTitle.textContent = chapters[index + 1].title + ' →';
       } else {
         nextLink.href = '#concert';
         nextLink.dataset.action = 'scroll-programme';
-        nextLink.setAttribute('aria-label', 'Fin du concert — retour au programme');
-        if (eyebrow) eyebrow.textContent = 'Fin du concert';
-        nextTitle.textContent = 'Retour au programme →';
+        nextLink.setAttribute('aria-label', tr('Fin du concert — retour au programme', 'End of the concert — back to the programme'));
+        if (eyebrow) eyebrow.textContent = tr('Fin du concert', 'End of the concert');
+        nextTitle.textContent = tr('Retour au programme →', 'Back to the programme →');
       }
     }
   }
@@ -675,7 +696,10 @@
   function syncHashToChapter(index) {
     if (currentRoute !== 'concert' || !window.history.replaceState) return;
     const target = '#concert/' + chapters[index].slug;
-    if (location.hash !== target) window.history.replaceState(null, '', target);
+    if (location.hash !== target) {
+      window.history.replaceState(null, '', target);
+      updateLangSwitch();
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -710,8 +734,8 @@
 
   document.addEventListener('fullscreenchange', () => {
     const isFullscreen = document.fullscreenElement === shell;
-    fullBtn.setAttribute('aria-label', isFullscreen ? 'Quitter le plein écran' : 'Plein écran');
-    fullBtn.title = isFullscreen ? 'Quitter le plein écran (F)' : 'Plein écran (F)';
+    fullBtn.setAttribute('aria-label', isFullscreen ? tr('Quitter le plein écran', 'Exit full screen') : tr('Plein écran', 'Full screen'));
+    fullBtn.title = isFullscreen ? tr('Quitter le plein écran (F)', 'Exit full screen (F)') : tr('Plein écran (F)', 'Full screen (F)');
   });
 
   document.addEventListener('keydown', (event) => {
@@ -742,7 +766,7 @@
     navToggle.addEventListener('click', () => {
       const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
       navToggle.setAttribute('aria-expanded', String(!isOpen));
-      navToggle.setAttribute('aria-label', isOpen ? 'Ouvrir le menu' : 'Fermer le menu');
+      navToggle.setAttribute('aria-label', isOpen ? tr('Ouvrir le menu', 'Open menu') : tr('Fermer le menu', 'Close menu'));
       primaryNav.classList.toggle('is-open', !isOpen);
       header.classList.toggle('nav-open', !isOpen);
     });

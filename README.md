@@ -19,6 +19,12 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 
 Les icônes YouTube, Facebook et Instagram figurent aussi dans l’en-tête, à la suite de **Contact** ; sur mobile, elles se trouvent dans le menu déroulant.
 
+## Version anglaise
+
+Le site existe en **français** (accueil) et en **anglais** (`en/index.html`, adresse `/en/`). Le sélecteur **EN / FR** se trouve dans l’en-tête après les réseaux sociaux. Il conserve la rubrique en cours quand on change de langue.
+
+Les textes anglais sont dans `content/en/accueil.json`, `content/en/agenda.json` et `content/en/groupe.json`. Le **portfolio** et les **chapitres** sont partagés par les deux langues : une photo ou un minutage n’est à modifier qu’une seule fois. Les libellés d’interface anglais sont dans `en/index.html` et dans `js/app.js`.
+
 Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne YouTube officielle et n’est pas réhébergée.
 
 ## Modifier le contenu
@@ -36,7 +42,8 @@ La configuration des formulaires se trouve dans `.pages.yml`. Les images ajouté
 
 - Site statique HTML/CSS/JS, sans framework, polices et images locales.
 - Hébergement prévu : GitHub Pages, branche `main`, dossier racine.
-- Contenus : `content/accueil.json`, `content/agenda.json`, `content/groupe.json`, `content/portfolio.json`.
+- Contenus français : `content/accueil.json`, `content/agenda.json`, `content/groupe.json`, `content/portfolio.json`.
+- Contenus anglais : `content/en/accueil.json`, `content/en/agenda.json`, `content/en/groupe.json`.
 - Chapitres : `js/chapters.js` (horaires vérifiés ; ne pas modifier sans nécessité).
 - Vidéo d’ambiance : `assets/video/menu-loop-quintette.mp4`, extraite du master 4K. Elle montre Tristan, Stella, Romain, Nicolas et Jean-Baptiste, puis un plan large du groupe. Le master 4K reste hors dépôt.
 - Photos des membres : `assets/img/membres/`.

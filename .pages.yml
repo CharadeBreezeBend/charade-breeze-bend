@@ -226,3 +226,183 @@ content:
         options:
           media: portfolio
           maxsize: 4MB
+
+  # --------------------------------------------------------------------------
+  # ENGLISH VERSION — translated texts are edited separately.
+  # The portfolio photos and the chapter timings are shared by both languages.
+  # --------------------------------------------------------------------------
+
+  - name: agenda_en
+    label: Agenda — English
+    type: file
+    path: content/en/agenda.json
+    list: true
+    fields:
+      - name: date
+        label: Concert date (English page)
+        type: date
+        required: true
+        description: "Choose the date in the calendar. Past dates move automatically to the English archive."
+        options:
+          format: yyyy-MM-dd
+      - name: heure
+        label: Time
+        type: string
+        description: "Optional. Example: 20:30. Leave empty if the time is not yet known."
+        options:
+          maxlength: 12
+      - name: salle
+        label: Venue
+        type: string
+        required: true
+        options:
+          maxlength: 100
+      - name: ville
+        label: Town / city
+        type: string
+        required: true
+        description: "Town and county or postcode area, for example Cergy (95)."
+        options:
+          maxlength: 100
+      - name: lien
+        label: Ticketing link
+        type: string
+        description: "Optional. Paste the full URL beginning with https://."
+        pattern: "^$|^https?://.+"
+        options:
+          maxlength: 400
+      - name: description
+        label: Additional information
+        type: text
+        description: "Optional: times, free entry, support act, etc."
+        options:
+          maxlength: 800
+      - name: publie
+        label: Show this date on the website
+        type: boolean
+        default: true
+        description: "Turn off to hide the date without deleting it."
+      - name: image
+        label: Poster or photo
+        type: image
+        description: "Optional. Landscape format recommended."
+        options:
+          media: photos
+          maxsize: 4MB
+
+  - name: accueil_en
+    label: Home page — English
+    type: file
+    path: content/en/accueil.json
+    fields:
+      - name: kicker
+        label: Small line above the title
+        type: string
+        required: true
+        options:
+          maxlength: 100
+      - name: titre
+        label: Main title
+        type: text
+        required: true
+        description: "Press Enter to start a new line. Example: Charade ↵ Breeze Bend."
+        options:
+          maxlength: 80
+      - name: lieu
+        label: Venue and running time line
+        type: string
+        required: true
+        options:
+          maxlength: 140
+      - name: texte
+        label: Introduction text
+        type: text
+        required: true
+        options:
+          maxlength: 800
+
+  - name: groupe_en
+    label: The band — English
+    type: file
+    path: content/en/groupe.json
+    fields:
+      - name: titre
+        label: Page title
+        type: string
+        required: true
+        options:
+          maxlength: 60
+      - name: kicker
+        label: Small line above the title
+        type: string
+        options:
+          maxlength: 80
+      - name: accroche
+        label: Opening statement
+        type: text
+        required: true
+        options:
+          maxlength: 600
+      - name: presentation
+        label: Band introduction
+        type: text
+        required: true
+        options:
+          maxlength: 1200
+      - name: membres
+        label: The five musicians
+        type: object
+        list:
+          min: 1
+          max: 10
+          collapsible:
+            collapsed: true
+            summary: "{index}. {nom} — {role}"
+        description: "Each musician has their own profile. Drag the cards to change their order."
+        fields:
+          - name: nom
+            label: First name
+            type: string
+            required: true
+            options:
+              maxlength: 60
+          - name: role
+            label: Role and instrument
+            type: string
+            required: true
+            options:
+              maxlength: 100
+          - name: portrait
+            label: Portrait
+            type: image
+            options:
+              media: photos
+              maxsize: 4MB
+          - name: bio
+            label: Musician biography
+            type: text
+            required: true
+            options:
+              maxlength: 1000
+      - name: histoire_kicker
+        label: Story small headline
+        type: string
+        options:
+          maxlength: 80
+      - name: histoire_titre
+        label: Story title
+        type: string
+        required: true
+        options:
+          maxlength: 80
+      - name: histoire
+        label: The band’s story
+        type: text
+        required: true
+        options:
+          maxlength: 1600
+      - name: ancien_membre
+        label: Former member note
+        type: string
+        options:
+          maxlength: 180
