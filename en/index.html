@@ -7,9 +7,9 @@
   <meta name="description" content="Revivez le concert intégral de Charade Breeze Bend, Pink Floyd Tribute Band, filmé à La Ferme de Bel Ébat à Guyancourt. 19 chapitres à explorer comme sur un DVD.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="../assets/img/favicon-256.png">
-  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte10">
-  <script defer src="../js/chapters.js?v=20261226-refonte10"></script>
-  <script defer src="../js/app.js?v=20261226-refonte10"></script>
+  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte11">
+  <script defer src="../js/chapters.js?v=20261226-refonte11"></script>
+  <script defer src="../js/app.js?v=20261226-refonte11"></script>
 </head>
 <body data-view="accueil">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +57,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte10" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte11" aria-hidden="true" tabindex="-1">
         <source src="../assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -108,7 +108,7 @@
       <div class="wrap wrap-player">
         <div class="player-topline">
           <a class="back-link" href="#accueil"><span aria-hidden="true">←</span> Main menu</a>
-          <span class="player-topline-label">Full concert · Live at Bel Ébat</span>
+          <a class="player-topline-label player-topline-programme" id="player-programme-link" href="#concert" data-action="scroll-programme" title="View the 19 chapters"><span class="topline-programme-long">Full concert · Live at Bel Ébat</span><span class="topline-programme-short">Chapters</span><span class="topline-programme-arrow" aria-hidden="true">↓</span></a>
           <a class="player-topline-link" href="https://www.youtube.com/watch?v=m9VB_StZo6U" target="_blank" rel="noopener">Open on YouTube <span class="ext-arrow" aria-hidden="true">→</span></a>
         </div>
 

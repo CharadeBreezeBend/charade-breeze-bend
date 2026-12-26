@@ -1070,3 +1070,26 @@ html.lightbox-open { overflow: hidden; }
   .contact-links a { padding: 14px 0; }
   .contact-link-name { font-size: 21px; }
 }
+
+/* Lien du haut du lecteur vers le programme des chapitres */
+.player-topline-label.player-topline-programme {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 34px; padding: 0 11px; border-radius: 999px;
+  color: rgba(255, 255, 255, .6); text-align: center; cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+.player-topline-programme:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+.player-topline-programme:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.topline-programme-short { display: none; }
+.topline-programme-arrow { display: inline-block; color: var(--yellow); font-size: 13px; line-height: 1; letter-spacing: 0; transition: transform .22s ease; }
+.player-topline-programme:hover .topline-programme-arrow { transform: translateY(3px); }
+
+@media (max-width: 720px) {
+  .player-topline-label.player-topline-programme {
+    display: inline-flex; gap: 4px; min-height: 32px; padding: 0 3px;
+    font-size: 9px; letter-spacing: .075em;
+  }
+  .topline-programme-long { display: none; }
+  .topline-programme-short { display: inline; }
+  .topline-programme-arrow { font-size: 11px; }
+}

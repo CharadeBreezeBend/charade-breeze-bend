@@ -781,6 +781,13 @@
 
   /* Programme intégré : les deux liens défilent dans la même page. */
   const chapterPrevLink = $('#chapter-prev-link');
+  const programmeLink = $('#player-programme-link');
+  if (programmeLink) {
+    programmeLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      scrollToProgramme();
+    });
+  }
   if (chapterPrevLink) {
     chapterPrevLink.addEventListener('click', (event) => {
       event.preventDefault();
