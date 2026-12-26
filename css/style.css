@@ -1133,12 +1133,12 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
 }
 @keyframes rim-color-breathe {
   0%, 16.6667%, 100% { opacity: 0; }
-  1.6% { opacity: .09; }
-  4% { opacity: .32; }
-  6.6667% { opacity: .62; }
-  9.6% { opacity: .42; }
-  12.3% { opacity: .18; }
-  14.4% { opacity: .05; }
+  1.6% { opacity: .05; }
+  4% { opacity: .19; }
+  6.6667% { opacity: .36; }
+  9.6% { opacity: .24; }
+  12.3% { opacity: .10; }
+  14.4% { opacity: .03; }
 }
 
 @media (max-height: 760px) and (min-width: 881px) {
