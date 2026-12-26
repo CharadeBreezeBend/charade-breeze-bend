@@ -240,8 +240,8 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 .home-copy { max-width: 720px; }
 .home-copy h1 {
   margin: clamp(16px, 2.4vh, 26px) 0 0 -.055em; padding: 0;
-  font-family: var(--display); font-weight: 800; font-size: clamp(62px, 7.45vw, 107px);
-  line-height: .89; letter-spacing: .012em; text-transform: uppercase; color: #fff;
+  font-family: var(--display); font-weight: 800; font-size: clamp(58px, 6.65vw, 98px);
+  line-height: .86; letter-spacing: .012em; text-transform: uppercase; color: #fff;
   white-space: pre-line;
 }
 .home-copy .spectrum-rule { margin-top: clamp(22px, 3.4vh, 34px); }
@@ -1144,4 +1144,16 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
 
 @media (max-height: 760px) and (min-width: 881px) {
   .home-logo-stage { width: min(100%, 400px); }
+}
+
+/* Écrans de portable peu hauts : le titre sur trois lignes reste entier dans la première vue. */
+@media (max-height: 850px) and (min-width: 881px) {
+  .home-inner { padding-top: 88px; padding-bottom: 36px; }
+  .home-logo-stage { width: min(100%, 390px); }
+  .home-copy h1 { font-size: clamp(54px, 6.3vw, 86px); margin-top: clamp(12px, 1.6vh, 18px); }
+  .home-copy .spectrum-rule { margin-top: clamp(16px, 2.4vh, 24px); }
+  .home-place { margin-top: clamp(10px, 1.4vh, 15px); }
+  .home-lead { margin-top: 12px; line-height: 1.42; }
+  .home-actions { margin-top: clamp(16px, 2.3vh, 24px); }
+  .home-links { margin-top: 12px; }
 }
