@@ -361,6 +361,32 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 }
 .card-play svg { width: 11px; height: 13px; margin-left: 2px; }
 .chapter-card:hover .card-play { opacity: 1; transform: scale(1); background: var(--c); }
+/* Clin d’œil à Echoes : de fines ondes sonores se propagent au survol du bouton lecture. */
+.card-play::before, .card-play::after {
+  content: ""; position: absolute; inset: -1px; border: 1px solid var(--c);
+  border-radius: 50%; opacity: 0; pointer-events: none;
+}
+.chapter-card:hover .card-play::before, .chapter-card:focus-visible .card-play::before {
+  animation: sonar-ring 2.1s ease-out infinite;
+}
+.chapter-card:hover .card-play::after, .chapter-card:focus-visible .card-play::after {
+  animation: sonar-ring 2.1s ease-out .72s infinite;
+}
+@keyframes sonar-ring {
+  0% { opacity: .62; transform: scale(1); }
+  100% { opacity: 0; transform: scale(2.35); }
+}
+/* Clin d’œil à Shine On You Crazy Diamond : un éclat discret sur les deux chapitres. */
+.chapter-card.is-shine-on .card-visual::before {
+  content: "✦"; position: absolute; z-index: 2; top: 11px; right: 13px;
+  font-size: 18px; line-height: 1; color: #fff; pointer-events: none;
+  text-shadow: 0 0 13px rgba(255, 255, 255, .85);
+  animation: diamond-glint 5.2s ease-in-out infinite;
+}
+@keyframes diamond-glint {
+  0%, 100% { opacity: .2; transform: scale(.72) rotate(0deg); }
+  46% { opacity: .82; transform: scale(1.05) rotate(45deg); }
+}
 .card-body { display: flex; align-items: flex-start; justify-content: space-between; gap: 11px; padding: 14px 15px 16px; flex: 1; }
 .card-title {
   font-family: var(--display); font-weight: 700; font-size: clamp(17px, 1.45vw, 21.5px);
@@ -455,11 +481,19 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 .home-event[hidden] { display: none; }
 
 .site-footer {
+  position: relative;
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 10px 25px; margin-top: 52px; padding-top: 25px; padding-bottom: 27px;
   border-top: 1px solid rgba(255, 255, 255, .13);
   font-size: 10.5px; font-weight: 500; line-height: 1.5; letter-spacing: .045em; color: rgba(255, 255, 255, .36);
 }
+.site-footer::before {
+  content: ""; position: absolute; top: -1px; right: 0; width: min(190px, 36vw); height: 24px;
+  transform: translateY(-50%); pointer-events: none; opacity: .42;
+  background: #050507 url("../assets/img/pulse-line.svg") right center / contain no-repeat;
+  transition: opacity .35s ease;
+}
+.site-footer:hover::before { opacity: .8; }
 
 /* --------------------------------------------------------------------------
    LECTEUR
@@ -911,7 +945,12 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .view-about .about-bottom { margin-top: clamp(44px, 4.7vw, 66px); }
 
 /* Portfolio */
-.view-portfolio { background: radial-gradient(circle at 20% 28%, rgba(255, 157, 66, .07), transparent 33%), #000; }
+.view-portfolio {
+  background:
+    radial-gradient(circle at 20% 28%, rgba(255, 157, 66, .07), transparent 33%),
+    url("../assets/img/bricks.svg") 0 0 / 56px 32px repeat,
+    #000;
+}
 .portfolio-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .portfolio-grid > .agenda-loading { grid-column: 1 / -1; }
 .portfolio-item {

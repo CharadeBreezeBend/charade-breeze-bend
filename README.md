@@ -25,6 +25,15 @@ Le site existe en **français** (accueil) et en **anglais** (`en/index.html`, ad
 
 Les textes anglais sont dans `content/en/accueil.json`, `content/en/agenda.json` et `content/en/groupe.json`. Le **portfolio** et les **chapitres** sont partagés par les deux langues : une photo ou un minutage n’est à modifier qu’une seule fois. Les libellés d’interface anglais sont dans `en/index.html` et dans `js/app.js`.
 
+## Clins d’œil discrets
+
+- **The Wall** : un mur de briques en filigrane derrière la galerie Portfolio (`assets/img/bricks.svg`).
+- **Echoes** : de fines ondes sonores se propagent autour du bouton lecture d’un chapitre au survol.
+- **Shine On You Crazy Diamond** : un petit éclat lumineux scintille sur les deux chapitres du morceau.
+- **The Dark Side of the Moon / Pulse** : la ligne de battement cardiaque remplace un court segment de la bordure supérieure des pieds de page.
+
+Le prisme, l’arc-en-ciel, le cochon, la vache et la poignée de main sont déjà présents dans le logo officiel du groupe.
+
 Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne YouTube officielle et n’est pas réhébergée.
 
 ## Modifier le contenu

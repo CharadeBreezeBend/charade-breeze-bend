@@ -371,8 +371,9 @@
   function buildChapterGrid() {
     const cards = chapters.map((ch, i) => {
       const colorClass = `c${(i % 6) + 1}`;
+      const shineClass = ch.slug.startsWith('shine-on-you-crazy-diamond') ? ' is-shine-on' : '';
       return `
-        <a class="chapter-card ${colorClass}" href="#concert/${ch.slug}" data-chapter="${i}"
+        <a class="chapter-card ${colorClass}${shineClass}" href="#concert/${ch.slug}" data-chapter="${i}"
            aria-label="${tr('Lire le chapitre', 'Play chapter')} ${pad(i + 1)} : ${esc(ch.title)}, ${tr('à', 'at')} ${fmtStart(ch.start)}">
           <span class="card-visual">
             <img src="${esc(assetUrl(ch.image))}" alt="" width="1280" height="720" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async">
