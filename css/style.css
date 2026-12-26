@@ -1127,18 +1127,18 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   position: absolute; z-index: 0; left: 50%; top: 50%; width: 132%; height: auto;
   aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; pointer-events: none;
 }
-.rim-glow {
-  opacity: 0; animation: rim-glow-breathe 44s linear infinite;
-  animation-delay: calc(var(--i) * -5.5s);
+.rim-color {
+  opacity: 0; animation: rim-color-breathe 33s linear infinite;
+  animation-delay: calc(var(--phase) * -5.5s);
 }
-@keyframes rim-glow-breathe {
-  0%, 12.5%, 100% { opacity: 0; }
-  1.2% { opacity: .09; }
-  3% { opacity: .32; }
-  5% { opacity: .62; }
-  7.2% { opacity: .42; }
-  9.2% { opacity: .18; }
-  10.8% { opacity: .05; }
+@keyframes rim-color-breathe {
+  0%, 16.6667%, 100% { opacity: 0; }
+  1.6% { opacity: .09; }
+  4% { opacity: .32; }
+  6.6667% { opacity: .62; }
+  9.6% { opacity: .42; }
+  12.3% { opacity: .18; }
+  14.4% { opacity: .05; }
 }
 
 @media (max-height: 760px) and (min-width: 881px) {
