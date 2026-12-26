@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charade Breeze Bend — A Pink Floyd Journey | DVD interactif</title>
+  <meta name="description" content="Revivez le concert intégral de Charade Breeze Bend, Pink Floyd Tribute Band, filmé à La Ferme de Bel Ébat à Guyancourt. 19 chapitres à explorer comme sur un DVD.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="assets/img/favicon-256.png">
+  <link rel="stylesheet" href="css/style.css?v=20261226-4">
+  <script defer src="js/chapters.js?v=20261226-4"></script>
+  <script defer src="js/app.js?v=20261226-4"></script>
+</head>
+<body data-view="accueil">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#accueil" aria-label="Charade Breeze Bend — retour au menu">
+      <img src="assets/img/logo-transparent.png" alt="" class="brand-logo" width="56" height="56">
+      <span class="brand-words">
+        <span class="brand-name">Charade Breeze Bend</span>
+        <span class="brand-sub">A Pink Floyd Journey</span>
+      </span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Navigation principale">
+      <a href="#accueil" data-route="accueil">Accueil</a>
+      <a href="#concert" data-route="concert">Le concert</a>
+      <a href="#chapitres" data-route="chapitres">Chapitres</a>
+      <a href="#agenda" data-route="agenda">Agenda</a>
+      <a href="#groupe" data-route="groupe">Le groupe</a>
+    </nav>
+
+    <a class="header-livret" href="assets/docs/livret-programme.pdf" target="_blank" rel="noopener">
+      Le livret <span>PDF</span>
+    </a>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================================================= -->
+    <!-- MENU PRINCIPAL                                                -->
+    <!-- ============================================================= -->
+    <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+        <source src="assets/video/menu-loop.mp4" type="video/mp4">
+      </video>
+      <div class="home-shade" aria-hidden="true"></div>
+      <div class="home-grain" aria-hidden="true"></div>
+
+      <div class="home-inner">
+        <div class="home-art">
+          <img class="home-logo" src="assets/img/logo-transparent.png" alt="Logo officiel Charade Breeze Bend — Pink Floyd Tribute" width="1100" height="1100">
+        </div>
+
+        <div class="home-copy">
+          <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="home-kicker-text">Charade Breeze Bend · Pink Floyd Tribute</span></p>
+          <h1 id="home-title">A Pink Floyd<br>Journey</h1>
+          <span class="spectrum-rule" aria-hidden="true"></span>
+          <p class="home-place" id="home-place">Live at Bel Ébat <span>/</span> Guyancourt <span>/</span> 2 h 03 min 40 s</p>
+          <a class="home-event" id="home-event" href="#agenda" hidden></a>
+          <p class="home-lead" id="home-lead">
+            Formé en 2015 en région parisienne, le quintette reprend les titres phares de Pink Floyd.
+            Revivez son concert intégral filmé à La Ferme de Bel Ébat :
+            <strong>19 chapitres, 2 h 03 min 40 s</strong> à parcourir au fil des morceaux.
+          </p>
+          <div class="home-actions">
+            <a class="btn btn-solid" href="#concert/intro">
+              <svg class="btn-play-icon" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg>
+              Lire le concert
+            </a>
+            <a class="btn btn-ghost" href="#chapitres">Chapitres <span class="btn-count">19</span></a>
+          </div>
+          <div class="home-links">
+            <a href="assets/docs/livret-programme.pdf" target="_blank" rel="noopener">Feuilleter le livret-programme <span class="ext-arrow" aria-hidden="true">→</span></a>
+            <span class="home-links-sep" aria-hidden="true"></span>
+            <a href="#groupe">Découvrir le groupe <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-strip">
+        <span>Un concert. Dix-neuf chapitres.</span>
+        <span class="home-strip-mid"><i aria-hidden="true"></i> Menu interactif — Édition 2026</span>
+        <span>Live at Bel Ébat</span>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- PROGRAMME / CHAPITRES                                         -->
+    <!-- ============================================================= -->
+    <section class="view view-inner view-chapters" data-view="chapitres" aria-labelledby="chapters-title" hidden>
+      <div class="wrap">
+        <header class="page-head">
+          <div>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span>Le concert, chapitre par chapitre</p>
+            <h2 id="chapters-title">Au programme</h2>
+          </div>
+          <p class="page-intro">
+            Dix-neuf chapitres, de <em>Astronomy Domine</em> à <em>Comfortably Numb</em>.
+            <strong>Choisissez un morceau :</strong> la vidéo s’ouvre au bon moment. Vous pouvez à tout instant
+            revenir au menu, passer au chapitre suivant ou reprendre là où vous en étiez.
+          </p>
+        </header>
+
+        <div class="chapter-grid" id="chapter-grid" aria-label="Les 19 chapitres du concert"></div>
+
+        <div class="after-grid">
+          <a class="btn btn-solid" href="#concert/intro">
+            <svg class="btn-play-icon" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg>
+            Lire depuis le début
+          </a>
+          <span class="after-note">2 h 03 min 40 s · sans coupure</span>
+        </div>
+      </div>
+      <footer class="site-footer wrap">
+        <span>Charade Breeze Bend — A Pink Floyd Journey · Live at Bel Ébat, Guyancourt</span>
+        <span>Images : captation officielle · Logo et portraits : site du groupe</span>
+      </footer>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- LECTEUR DVD INTERACTIF                                        -->
+    <!-- ============================================================= -->
+    <section class="view view-player" data-view="concert" aria-labelledby="player-title" hidden>
+      <div class="wrap wrap-player">
+        <div class="player-topline">
+          <a class="back-link" href="#accueil"><span aria-hidden="true">←</span> Menu principal</a>
+          <span class="player-topline-label">Concert intégral · Live at Bel Ébat</span>
+          <a class="player-topline-link" href="https://www.youtube.com/watch?v=m9VB_StZo6U" target="_blank" rel="noopener">Ouvrir sur YouTube <span class="ext-arrow" aria-hidden="true">→</span></a>
+        </div>
+
+        <h1 class="sr-only" id="player-title">Lecteur du concert</h1>
+
+        <div class="player-shell" id="player-shell">
+          <div class="stage" id="stage">
+            <div id="yt-player" class="yt-player"></div>
+
+            <div class="player-status" id="player-status" role="status" aria-live="polite">
+              <span class="loader-spectrum" aria-hidden="true"></span>
+              <span id="player-status-text">Chargement du concert…</span>
+            </div>
+
+            <button class="video-toggle" id="video-toggle" type="button" aria-label="Lire le concert">
+              <span class="big-play" aria-hidden="true">
+                <svg viewBox="0 0 24 28"><path d="M2 1.7 22.7 14 2 26.3Z" fill="currentColor"/></svg>
+              </span>
+              <span class="big-play-label" aria-hidden="true">Lire</span>
+            </button>
+          </div>
+
+          <div class="transport" aria-label="Télécommande du lecteur">
+            <div class="timeline-wrap" id="timeline-wrap">
+              <div class="timeline-track" aria-hidden="true"><span class="timeline-fill" id="timeline-fill"></span></div>
+              <div class="timeline-ticks" id="timeline-ticks" aria-hidden="true"></div>
+              <input class="seek" id="seek" type="range" min="0" max="7420" step="1" value="0" aria-label="Position dans le concert">
+            </div>
+
+            <div class="transport-row">
+              <div class="now-playing" aria-live="polite">
+                <span class="now-eyebrow">Chapitre <span class="now-index c1" id="now-index">01</span> <span class="now-of">/ 19</span></span>
+                <span class="now-title" id="now-title">Intro</span>
+              </div>
+
+              <div class="transport-controls">
+                <button class="icon-btn" id="prev-chapter" type="button" aria-label="Chapitre précédent" title="Chapitre précédent (←)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5.5 9 12l10 6.5z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn icon-btn-main" id="play-toggle" type="button" aria-label="Lire" title="Lecture / pause (espace)">
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.3 19.5 12 6.5 19.7z" fill="currentColor"/></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 4.5h4.1v15H6.3zM13.6 4.5h4.1v15h-4.1z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn" id="next-chapter" type="button" aria-label="Chapitre suivant" title="Chapitre suivant (→)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5.5 15 12 5 18.5z" fill="currentColor"/></svg>
+                </button>
+              </div>
+
+              <div class="transport-meta">
+                <span class="time-display" id="time-display">00:00 <i>/</i> 2:03:40</span>
+                <button class="icon-btn icon-btn-small" id="mute-toggle" type="button" aria-label="Couper le son" aria-pressed="false" title="Son (M)">
+                  <svg class="icon-volume" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5.3 4.3V4.7L8 9zm12.2-.4a5 5 0 0 1 0 6.8l1.5 1.4a7 7 0 0 0 0-9.6z" fill="currentColor"/></svg>
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5.3 4.3V4.7L8 9zm12.2 1.5L18.1 12l1.9-1.5 1.2 1.2-1.5 1.9 1.5 1.9-1.2 1.2-1.9-1.5-1.9 1.5-1.2-1.2 1.5-1.9-1.5-1.9z" fill="currentColor"/></svg>
+                </button>
+                <button class="icon-btn icon-btn-small" id="fullscreen-toggle" type="button" aria-label="Plein écran" title="Plein écran (F)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-extras">
+          <div class="player-chapter-nav">
+            <a class="chapter-jump prev" id="chapter-prev-link" href="#chapitres"><span class="jump-label">← Tous les chapitres</span></a>
+            <a class="chapter-jump next" id="chapter-next-link" href="#chapitres"><span class="jump-eyebrow">Chapitre suivant</span><span class="jump-title" id="next-chapter-title">Astronomy Domine →</span></a>
+          </div>
+          <p class="player-help"><kbd>Espace</kbd> lecture · <kbd>←</kbd> <kbd>→</kbd> chapitres · <kbd>M</kbd> son · <kbd>F</kbd> plein écran</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- AGENDA                                                        -->
+    <!-- ============================================================= -->
+    <section class="view view-inner view-agenda" data-view="agenda" aria-labelledby="agenda-title" hidden>
+      <div class="wrap">
+        <header class="page-head page-head-agenda">
+          <div>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span>Les rendez-vous du groupe</p>
+            <h2 id="agenda-title">Agenda</h2>
+          </div>
+          <p class="page-intro">
+            Retrouvez ici les prochaines dates de <strong>Charade Breeze Bend</strong>.
+            Les concerts à venir sont ajoutés et mis à jour par le groupe.
+            <span class="agenda-archive-note">Les dates passées quittent automatiquement cette page.</span>
+          </p>
+        </header>
+
+        <div class="agenda-list" id="agenda-list" aria-live="polite">
+          <div class="agenda-loading"><span class="loader-spectrum" aria-hidden="true"></span><span>Chargement de l’agenda…</span></div>
+        </div>
+
+        <div class="after-grid">
+          <a class="btn btn-solid" href="#concert/intro">
+            <svg class="btn-play-icon" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg>
+            Revoir le concert
+          </a>
+          <a class="after-link" href="#accueil">Retour au menu <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <footer class="site-footer wrap">
+        <span>Charade Breeze Bend — A Pink Floyd Journey · Live at Bel Ébat, Guyancourt</span>
+        <span>Agenda mis à jour par le groupe</span>
+      </footer>
+    </section>
+
+    <!-- ============================================================= -->
+    <!-- LE GROUPE                                                     -->
+    <!-- ============================================================= -->
+    <section class="view view-inner view-about" data-view="groupe" aria-labelledby="about-title" hidden>
+      <div class="wrap">
+        <header class="page-head page-head-about">
+          <div>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span>Pink Floyd Tribute Band · depuis 2015</p>
+            <h2 id="about-title">Le groupe</h2>
+          </div>
+        </header>
+
+        <div class="about-grid">
+          <div class="about-copy">
+            <p class="about-lead" id="about-lead">Formé en 2015 en région parisienne, <strong>Charade Breeze Bend</strong>, Pink Floyd Tribute Band, reprend les titres phares du groupe mythique des années 1970.</p>
+            <p id="about-text">La passion commune du quintette pour cette musique iconique se transmet par une intense alchimie musicale qui amène les spectateurs à (re)plonger dans l’univers captivant des différents albums du groupe britannique.</p>
+            <div class="about-facts">
+              <div><span class="fact-num">2015</span><span class="fact-label">Formation du groupe</span></div>
+              <div><span class="fact-num">05</span><span class="fact-label">Musiciens sur scène</span></div>
+              <div><span class="fact-num">19</span><span class="fact-label">Chapitres du concert</span></div>
+              <div><span class="fact-num">2:03</span><span class="fact-label">Heures de concert filmé</span></div>
+            </div>
+          </div>
+          <div class="about-logo-wrap" aria-hidden="true">
+            <img src="assets/img/logo-transparent.png" alt="" width="1100" height="1100">
+          </div>
+        </div>
+
+        <div class="about-portraits">
+          <div class="about-portraits-head">
+            <span class="kicker"><span class="beam" aria-hidden="true"></span>Le quintette</span>
+            <span class="about-portraits-note">Cinq musiciens, une même odyssée.</span>
+          </div>
+          <div class="portrait-row">
+            <span class="medallion"><img src="assets/img/membres/membre-1.jpg" alt="Musicienne de Charade Breeze Bend"></span>
+            <span class="medallion"><img src="assets/img/membres/membre-2.jpg" alt="Musicien de Charade Breeze Bend"></span>
+            <span class="medallion"><img src="assets/img/membres/membre-3.jpg" alt="Musicien de Charade Breeze Bend"></span>
+            <span class="medallion"><img src="assets/img/membres/membre-4.jpg" alt="Musicien de Charade Breeze Bend"></span>
+            <span class="medallion"><img src="assets/img/membres/membre-5.jpg" alt="Musicien de Charade Breeze Bend"></span>
+          </div>
+        </div>
+
+        <div class="about-bottom">
+          <div class="about-links" aria-label="Liens officiels du groupe">
+            <a class="btn btn-ghost btn-small" href="https://charade-breeze-bend.jimdosite.com/" target="_blank" rel="noopener">Site officiel <span class="ext-arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-small" href="https://www.youtube.com/@charadebreezebend" target="_blank" rel="noopener">YouTube <span class="ext-arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-small" href="https://www.facebook.com/CBB92" target="_blank" rel="noopener">Facebook <span class="ext-arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost btn-small" href="https://www.instagram.com/cbb_floyd" target="_blank" rel="noopener">Instagram <span class="ext-arrow" aria-hidden="true">→</span></a>
+          </div>
+          <a class="about-next" href="#concert/intro"><span>Retour au concert</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <footer class="site-footer wrap">
+        <span>Charade Breeze Bend — A Pink Floyd Journey · Live at Bel Ébat, Guyancourt</span>
+        <span>Logo et portraits : site officiel du groupe</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <noscript>
+    <div class="noscript">Le menu interactif nécessite JavaScript. Vous pouvez néanmoins <a href="https://www.youtube.com/watch?v=m9VB_StZo6U">regarder le concert sur YouTube</a> ou <a href="assets/docs/livret-programme.pdf">ouvrir le livret-programme</a>.</div>
+  </noscript>
+</body>
+</html>

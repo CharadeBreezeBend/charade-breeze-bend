@@ -1,0 +1,641 @@
+/* global YT */
+(function () {
+  'use strict';
+
+  const data = window.CONCERT;
+  if (!data || !Array.isArray(data.chapters)) return;
+
+  const chapters = data.chapters;
+  const duration = data.duration;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const ACCENTS = ['#ff5a52', '#ff9d42', '#ffec43', '#7cdb3b', '#28ccef', '#c27bd2'];
+  const ROUTES = ['accueil', 'chapitres', 'agenda', 'groupe', 'concert'];
+  const YT_URL = 'https://www.youtube.com/watch?v=' + data.videoId;
+
+  const body = document.body;
+  const header = $('#site-header');
+  const ambient = $('#ambient');
+  const views = $$('.view');
+  const navLinks = $$('.primary-nav a');
+  const grid = $('#chapter-grid');
+  const shell = $('#player-shell');
+  const status = $('#player-status');
+  const statusText = $('#player-status-text');
+  const videoToggle = $('#video-toggle');
+  const playToggle = $('#play-toggle');
+  const prevBtn = $('#prev-chapter');
+  const nextBtn = $('#next-chapter');
+  const muteBtn = $('#mute-toggle');
+  const fullBtn = $('#fullscreen-toggle');
+  const seek = $('#seek');
+  const fill = $('#timeline-fill');
+  const ticks = $('#timeline-ticks');
+  const nowIndex = $('#now-index');
+  const nowTitle = $('#now-title');
+  const timeDisplay = $('#time-display');
+  const nextLink = $('#chapter-next-link');
+  const nextTitle = $('#next-chapter-title');
+  const homeKicker = $('#home-kicker-text');
+  const homeTitleEl = $('#home-title');
+  const homePlace = $('#home-place');
+  const homeLead = $('#home-lead');
+  const homeEvent = $('#home-event');
+  const agendaList = $('#agenda-list');
+  const aboutTitle = $('#about-title');
+  const aboutLead = $('#about-lead');
+  const aboutText = $('#about-text');
+  const portraitImages = $$('.portrait-row .medallion img');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let currentRoute = '';
+  let currentChapterIndex = 0;
+  let ytPlayer = null;
+  let ytReady = false;
+  let playerRequested = false;
+  let pendingStart = null;
+  let pendingPlay = false;
+  let scrubbing = false;
+  let ignoreChapterSyncUntil = 0;
+
+  /* ---------------------------------------------------------------------
+     OUTILS
+     --------------------------------------------------------------------- */
+  const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+  })[ch]);
+
+  function pad(value) { return String(value).padStart(2, '0'); }
+
+  function fmtStart(seconds) {
+    const s = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const ss = s % 60;
+    return h > 0 ? `${h}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`;
+  }
+
+  function fmtDuration(seconds) {
+    const s = Math.max(0, Math.round(seconds));
+    return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  }
+
+  function chapterForTime(t) {
+    for (let i = chapters.length - 1; i >= 0; i -= 1) {
+      if (t >= chapters[i].start) return i;
+    }
+    return 0;
+  }
+
+  /* ---------------------------------------------------------------------
+     CONTENUS MODIFIABLES (Pages CMS → fichiers JSON)
+     --------------------------------------------------------------------- */
+  function localDate(iso) {
+    if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const [year, month, day] = iso.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+    date.setHours(0, 0, 0, 0);
+    return date;
+  }
+
+  function capitalize(value) {
+    return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+  }
+
+  function renderHomeEvent(events) {
+    if (!homeEvent) return;
+    if (!events.length) {
+      homeEvent.hidden = true;
+      return;
+    }
+    const next = events[0];
+    const longDate = capitalize(next.dateObj.toLocaleDateString('fr-FR', {
+      weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
+    }));
+    homeEvent.hidden = false;
+    homeEvent.setAttribute('aria-label', 'Prochaine date : ' + longDate + ', ' + next.salle + ', ' + next.ville + '. Voir l’agenda.');
+    homeEvent.innerHTML =
+      '<span class="home-event-label">Prochaine date</span>' +
+      '<span class="home-event-date">' + esc(longDate) + '</span>' +
+      '<span class="home-event-place">' + esc(next.salle) + ' · ' + esc(next.ville) + '</span>' +
+      '<span class="home-event-arrow" aria-hidden="true">→</span>';
+  }
+
+  function renderAgenda(rawEvents) {
+    if (!agendaList) return;
+    if (!Array.isArray(rawEvents)) throw new Error('Format agenda invalide');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const events = rawEvents
+      .map((item) => ({ ...item, dateObj: localDate(item && item.date) }))
+      .filter((item) => item.dateObj && item.publie !== false && item.dateObj >= today)
+      .sort((a, b) => a.dateObj - b.dateObj);
+
+    renderHomeEvent(events);
+
+    if (!events.length) {
+      agendaList.innerHTML =
+        '<div class="agenda-empty"><strong>Aucune date annoncée pour l’instant.</strong>' +
+        '<span>Le groupe prépare ses prochains rendez-vous. Revenez bientôt !</span></div>';
+      return;
+    }
+
+    agendaList.innerHTML = events.map((ev, index) => {
+      const longDate = capitalize(ev.dateObj.toLocaleDateString('fr-FR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }));
+      const dayNumber = String(ev.dateObj.getDate()).padStart(2, '0');
+      const monthName = ev.dateObj.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
+      const year = ev.dateObj.getFullYear();
+      const eyebrow = index === 0 ? 'Prochaine date' : 'Concert';
+      const hasLink = typeof ev.lien === 'string' && /^https?:\/\//i.test(ev.lien.trim());
+      const hasImage = typeof ev.image === 'string' && ev.image.trim().length > 0;
+      const meta = [];
+      if (typeof ev.heure === 'string' && ev.heure.trim()) meta.push('<span>' + esc(ev.heure.trim()) + '</span>');
+      meta.push('<span>' + esc(ev.ville || '') + '</span>');
+      const side = (hasImage || hasLink)
+        ? '<div class="event-side">' +
+            (hasImage ? '<img class="event-image" src="' + esc(ev.image) + '" alt="Affiche du concert à ' + esc(ev.salle) + '" loading="lazy">' : '') +
+            (hasLink ? '<a class="btn btn-solid btn-small event-link" href="' + esc(ev.lien.trim()) + '" target="_blank" rel="noopener">Billetterie <span class="ext-arrow" aria-hidden="true">→</span></a>' : '') +
+          '</div>'
+        : '';
+      const description = typeof ev.description === 'string' && ev.description.trim()
+        ? '<p class="event-desc">' + esc(ev.description.trim()) + '</p>' : '';
+
+      return '<article class="event-card" aria-label="' + esc(longDate + ', ' + ev.salle + ', ' + ev.ville) + '">' +
+        '<div class="event-date" aria-hidden="true">' +
+          '<span class="event-day">' + dayNumber + '</span>' +
+          '<span class="event-month">' + esc(monthName) + '</span>' +
+          '<span class="event-year">' + year + '</span>' +
+        '</div>' +
+        '<div class="event-main">' +
+          '<span class="event-eyebrow">' + eyebrow + '</span>' +
+          '<h3 class="event-title">' + esc(ev.salle || 'Lieu à confirmer') + '</h3>' +
+          '<p class="event-meta">' + meta.join('') + '</p>' +
+          description +
+        '</div>' + side +
+      '</article>';
+    }).join('');
+
+    const footnote = document.createElement('p');
+    footnote.className = 'agenda-footnote';
+    footnote.textContent = 'D’autres rendez-vous seront ajoutés ici dès qu’ils seront confirmés.';
+    agendaList.appendChild(footnote);
+  }
+
+  function applyHomeContent(content) {
+    if (!content || typeof content !== 'object') return;
+    if (homeKicker && typeof content.kicker === 'string') homeKicker.textContent = content.kicker;
+    if (homeTitleEl && typeof content.titre === 'string') homeTitleEl.textContent = content.titre;
+    if (homePlace && typeof content.lieu === 'string') homePlace.textContent = content.lieu;
+    if (homeLead && typeof content.texte === 'string') homeLead.textContent = content.texte;
+  }
+
+  function applyGroupContent(content) {
+    if (!content || typeof content !== 'object') return;
+    if (aboutTitle && typeof content.titre === 'string') aboutTitle.textContent = content.titre;
+    if (aboutLead && typeof content.accroche === 'string') aboutLead.textContent = content.accroche;
+    if (aboutText && typeof content.presentation === 'string') aboutText.textContent = content.presentation;
+    ['portrait_1', 'portrait_2', 'portrait_3', 'portrait_4', 'portrait_5'].forEach((key, index) => {
+      if (portraitImages[index] && typeof content[key] === 'string' && content[key].trim()) {
+        portraitImages[index].src = content[key];
+      }
+    });
+  }
+
+  async function loadEditableContent() {
+    const getJson = async (path) => {
+      const response = await fetch(path, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(path + ' : ' + response.status);
+      return response.json();
+    };
+    const results = await Promise.allSettled([
+      getJson('content/accueil.json'),
+      getJson('content/agenda.json'),
+      getJson('content/groupe.json')
+    ]);
+    if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
+    try {
+      if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
+      else throw new Error('Agenda indisponible');
+    } catch (error) {
+      console.error('Erreur de chargement de l’agenda', error);
+      if (agendaList) {
+        agendaList.innerHTML = '<div class="agenda-empty"><strong>Agenda momentanément indisponible.</strong><span>Revenez dans quelques instants.</span></div>';
+      }
+    }
+    if (results[2].status === 'fulfilled') applyGroupContent(results[2].value);
+  }
+
+  /* ---------------------------------------------------------------------
+     CONSTRUCTION DU PROGRAMME
+     --------------------------------------------------------------------- */
+  function buildChapterGrid() {
+    const cards = chapters.map((ch, i) => {
+      const colorClass = `c${(i % 6) + 1}`;
+      return `
+        <a class="chapter-card ${colorClass}" href="#concert/${ch.slug}" data-chapter="${i}"
+           aria-label="Lire le chapitre ${pad(i + 1)} : ${esc(ch.title)}, à ${fmtStart(ch.start)}">
+          <span class="card-visual">
+            <img src="${esc(ch.image)}" alt="" width="1280" height="720" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async">
+            <span class="card-num">${pad(i + 1)}</span>
+            <span class="card-play" aria-hidden="true"><svg viewBox="0 0 16 18"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg></span>
+          </span>
+          <span class="card-body">
+            <span class="card-title">${esc(ch.title)}</span>
+            <span class="card-meta"><span>${fmtStart(ch.start)}</span><span class="duration">${fmtDuration(ch.end - ch.start)}</span></span>
+          </span>
+        </a>`;
+    }).join('');
+
+    const startCard = `
+      <a class="chapter-card start-card" href="#concert/intro" aria-label="Lire tout le concert depuis le début">
+        <span class="card-visual">
+          <img class="start-art" src="assets/img/logo-transparent.png" alt="" width="1100" height="1100" loading="lazy" decoding="async">
+        </span>
+        <span class="card-body">
+          <span class="card-title">Tout le concert</span>
+          <span class="card-meta"><span>D’une traite</span><span class="duration">${fmtStart(duration)}</span></span>
+        </span>
+      </a>`;
+
+    grid.innerHTML = cards + startCard;
+  }
+
+  function buildTicks() {
+    ticks.innerHTML = chapters.map((ch, i) =>
+      `<span class="tick" style="left:${(ch.start / duration * 100).toFixed(4)}%;background:${ACCENTS[i % 6]}"></span>`
+    ).join('');
+  }
+
+  /* ---------------------------------------------------------------------
+     ROUTAGE PAR ANCRE (#accueil, #chapitres, #groupe, #concert/<slug>)
+     --------------------------------------------------------------------- */
+  function parseHash() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    if (!raw) return { route: 'accueil', chapter: null };
+    const parts = raw.split('/');
+    let route = decodeURIComponent(parts[0]);
+    if (!ROUTES.includes(route)) route = 'accueil';
+    let chapter = null;
+    if (route === 'concert' && parts[1]) {
+      const slug = decodeURIComponent(parts[1]).toLowerCase();
+      const idx = chapters.findIndex((item) => item.slug === slug);
+      if (idx !== -1) chapter = idx;
+    }
+    return { route, chapter };
+  }
+
+  function syncAmbient() {
+    if (!ambient) return;
+    if (reducedMotion) { ambient.pause(); return; }
+    if (currentRoute === 'accueil') {
+      const attempt = ambient.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+    } else {
+      ambient.pause();
+    }
+  }
+
+  function applyRoute() {
+    const parsed = parseHash();
+    const previousRoute = currentRoute;
+    currentRoute = parsed.route;
+    body.dataset.view = currentRoute;
+
+    views.forEach((view) => { view.hidden = view.dataset.view !== currentRoute; });
+    navLinks.forEach((link) => {
+      const active = link.dataset.route === currentRoute;
+      link.classList.toggle('is-active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    header.classList.toggle('is-solid', currentRoute !== 'accueil' || window.scrollY > 18);
+
+    syncAmbient();
+
+    if (currentRoute === 'concert') {
+      ensurePlayer();
+      if (parsed.chapter !== null) startAt(parsed.chapter, true);
+    } else {
+      if (ytReady && ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+        try { ytPlayer.pauseVideo(); } catch (_) { /* le lecteur n'est pas encore prêt */ }
+      }
+      if (document.fullscreenElement === shell && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    if (previousRoute !== currentRoute || !location.hash) window.scrollTo(0, 0);
+  }
+
+  /* ---------------------------------------------------------------------
+     LECTEUR YOUTUBE
+     --------------------------------------------------------------------- */
+  let apiPromise = null;
+
+  function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (apiPromise) return apiPromise;
+    apiPromise = new Promise((resolve, reject) => {
+      const previousCallback = window.onYouTubeIframeAPIReady;
+      let settled = false;
+      const timer = window.setTimeout(() => {
+        if (!settled) { settled = true; reject(new Error('YouTube ne répond pas.')); }
+      }, 20000);
+
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof previousCallback === 'function') previousCallback();
+        if (!settled) { settled = true; window.clearTimeout(timer); resolve(window.YT); }
+      };
+
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.onerror = () => {
+        if (!settled) { settled = true; window.clearTimeout(timer); reject(new Error('API YouTube inaccessible.')); }
+      };
+      document.head.appendChild(script);
+    });
+    return apiPromise;
+  }
+
+  function showStatus(message) {
+    status.hidden = false;
+    statusText.textContent = message;
+  }
+
+  function showPlayerError() {
+    shell.classList.add('is-error');
+    shell.classList.remove('is-playing');
+    status.hidden = false;
+    status.innerHTML =
+      '<strong style="color:#fff;font-weight:700">La lecture intégrée est indisponible pour le moment.</strong>' +
+      '<span><a href="' + YT_URL + '" target="_blank" rel="noopener">Ouvrir le concert sur YouTube →</a></span>';
+  }
+
+  function ensurePlayer() {
+    if (ytPlayer || playerRequested) return;
+    playerRequested = true;
+    if (!status.hidden) showStatus('Chargement du concert…');
+
+    loadYouTubeApi().then(() => {
+      const playerVars = {
+        autoplay: (pendingStart !== null || pendingPlay) ? 1 : 0,
+        controls: 0,
+        disablekb: 1,
+        enablejsapi: 1,
+        fs: 0,
+        iv_load_policy: 3,
+        playsinline: 1,
+        modestbranding: 1,
+        rel: 0
+      };
+      if (/^https?:/.test(location.protocol)) playerVars.origin = location.origin;
+
+      ytPlayer = new YT.Player('yt-player', {
+        width: '1280',
+        height: '720',
+        videoId: data.videoId,
+        playerVars,
+        events: {
+          onReady: handlePlayerReady,
+          onStateChange: handlePlayerStateChange,
+          onError: showPlayerError
+        }
+      });
+    }).catch(showPlayerError);
+  }
+
+  function handlePlayerReady() {
+    ytReady = true;
+    status.hidden = true;
+
+    if (pendingStart !== null) {
+      const target = pendingStart;
+      pendingStart = null;
+      pendingPlay = false;
+      startAt(target, true);
+    } else if (pendingPlay) {
+      pendingPlay = false;
+      try { ytPlayer.playVideo(); } catch (_) {}
+    } else {
+      updateTransport(ytPlayer.getCurrentTime() || 0, false);
+    }
+  }
+
+  function handlePlayerStateChange(event) {
+    const state = event.data;
+    const playing = state === 1 || state === 3;
+    shell.classList.toggle('is-playing', playing);
+    playToggle.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire');
+    videoToggle.setAttribute('aria-label', playing ? 'Mettre en pause' : 'Lire le concert');
+    if (state === 1) status.hidden = true;
+  }
+
+  function startAt(index, autoplay) {
+    if (index < 0 || index >= chapters.length) return;
+    currentChapterIndex = index;
+    const ch = chapters[index];
+    updateNowPlaying(index);
+    syncHashToChapter(index);
+    updateTransport(ch.start, true);
+
+    if (!ytReady) {
+      pendingStart = index;
+      pendingPlay = Boolean(autoplay);
+      ensurePlayer();
+      return;
+    }
+
+    ignoreChapterSyncUntil = performance.now() + 1100;
+    try {
+      ytPlayer.seekTo(ch.start, true);
+      if (autoplay) ytPlayer.playVideo();
+    } catch (_) {}
+  }
+
+  function togglePlay() {
+    if (!ytReady) {
+      pendingPlay = true;
+      ensurePlayer();
+      return;
+    }
+    try {
+      const state = ytPlayer.getPlayerState();
+      if (state === 1 || state === 3) {
+        ytPlayer.pauseVideo();
+      } else {
+        if (state === 0) ytPlayer.seekTo(0, true);
+        ytPlayer.playVideo();
+      }
+    } catch (_) {}
+  }
+
+  function previousChapter() {
+    if (!ytReady) return;
+    let t = 0;
+    try { t = ytPlayer.getCurrentTime() || 0; } catch (_) {}
+    const idx = chapterForTime(t);
+    if (t - chapters[idx].start > 4) startAt(idx, true);
+    else if (idx > 0) startAt(idx - 1, true);
+  }
+
+  function nextChapter() {
+    if (!ytReady) return;
+    let t = 0;
+    try { t = ytPlayer.getCurrentTime() || 0; } catch (_) {}
+    const idx = chapterForTime(t);
+    if (idx < chapters.length - 1) startAt(idx + 1, true);
+  }
+
+  function toggleMute() {
+    if (!ytReady) return;
+    try {
+      const muted = ytPlayer.isMuted();
+      if (muted) ytPlayer.unMute();
+      else ytPlayer.mute();
+      muteBtn.classList.toggle('is-muted', !muted);
+      muteBtn.setAttribute('aria-pressed', String(!muted));
+      muteBtn.setAttribute('aria-label', !muted ? 'Rétablir le son' : 'Couper le son');
+      muteBtn.title = !muted ? 'Rétablir le son (M)' : 'Couper le son (M)';
+    } catch (_) {}
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenEnabled) return;
+    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+    else shell.requestFullscreen().catch(() => {});
+  }
+
+  /* ---------------------------------------------------------------------
+     INTERFACE DU LECTEUR
+     --------------------------------------------------------------------- */
+  function updateNowPlaying(index) {
+    const ch = chapters[index];
+    nowIndex.textContent = pad(index + 1);
+    nowIndex.className = 'now-index c' + ((index % 6) + 1);
+    nowTitle.textContent = ch.title;
+    nextBtn.disabled = index === chapters.length - 1;
+    if (nextLink && nextTitle) {
+      const eyebrow = nextLink.querySelector('.jump-eyebrow');
+      if (index < chapters.length - 1) {
+        nextLink.href = '#concert/' + chapters[index + 1].slug;
+        nextLink.setAttribute('aria-label', 'Chapitre suivant : ' + chapters[index + 1].title);
+        if (eyebrow) eyebrow.textContent = 'Chapitre suivant';
+        nextTitle.textContent = chapters[index + 1].title + ' →';
+      } else {
+        nextLink.href = '#chapitres';
+        nextLink.setAttribute('aria-label', 'Fin du concert — retour au programme');
+        if (eyebrow) eyebrow.textContent = 'Fin du concert';
+        nextTitle.textContent = 'Retour au programme →';
+      }
+    }
+  }
+
+  function updateTransport(t, forceSeekValue) {
+    const safe = Math.min(duration, Math.max(0, Number(t) || 0));
+    fill.style.width = (safe / duration * 100).toFixed(3) + '%';
+    if (forceSeekValue || !scrubbing) seek.value = String(Math.round(safe));
+    timeDisplay.innerHTML = fmtStart(safe) + ' <i>/</i> ' + fmtStart(duration);
+  }
+
+  function updateChapterFromTime(t) {
+    const idx = chapterForTime(t);
+    if (idx !== currentChapterIndex) {
+      currentChapterIndex = idx;
+      updateNowPlaying(idx);
+      syncHashToChapter(idx);
+    }
+  }
+
+  function syncHashToChapter(index) {
+    if (currentRoute !== 'concert' || !window.history.replaceState) return;
+    const target = '#concert/' + chapters[index].slug;
+    if (location.hash !== target) window.history.replaceState(null, '', target);
+  }
+
+  /* ---------------------------------------------------------------------
+     ÉVÉNEMENTS
+     --------------------------------------------------------------------- */
+  window.addEventListener('hashchange', applyRoute);
+  window.addEventListener('scroll', () => {
+    if (currentRoute === 'accueil') header.classList.toggle('is-solid', window.scrollY > 18);
+  }, { passive: true });
+
+  playToggle.addEventListener('click', togglePlay);
+  videoToggle.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', previousChapter);
+  nextBtn.addEventListener('click', nextChapter);
+  muteBtn.addEventListener('click', toggleMute);
+  fullBtn.addEventListener('click', toggleFullscreen);
+
+  seek.addEventListener('input', () => {
+    scrubbing = true;
+    const value = Number(seek.value);
+    fill.style.width = (value / duration * 100).toFixed(3) + '%';
+    timeDisplay.innerHTML = fmtStart(value) + ' <i>/</i> ' + fmtStart(duration);
+    updateChapterFromTime(value);
+  });
+  seek.addEventListener('change', () => {
+    scrubbing = false;
+    ignoreChapterSyncUntil = performance.now() + 650;
+    if (ytReady) {
+      try { ytPlayer.seekTo(Number(seek.value), true); } catch (_) {}
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFullscreen = document.fullscreenElement === shell;
+    fullBtn.setAttribute('aria-label', isFullscreen ? 'Quitter le plein écran' : 'Plein écran');
+    fullBtn.title = isFullscreen ? 'Quitter le plein écran (F)' : 'Plein écran (F)';
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (currentRoute !== 'concert' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = document.activeElement ? document.activeElement.tagName : '';
+    const interactive = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (event.code === 'Space') {
+      if (interactive) return;
+      event.preventDefault();
+      togglePlay();
+    } else if (event.key === 'ArrowLeft') {
+      if (tag === 'INPUT') return;
+      event.preventDefault();
+      previousChapter();
+    } else if (event.key === 'ArrowRight') {
+      if (tag === 'INPUT') return;
+      event.preventDefault();
+      nextChapter();
+    } else if (event.key.toLowerCase() === 'm') {
+      toggleMute();
+    } else if (event.key.toLowerCase() === 'f') {
+      toggleFullscreen();
+    }
+  });
+
+  window.setInterval(() => {
+    if (currentRoute !== 'concert' || !ytReady) return;
+    let t = 0;
+    try { t = ytPlayer.getCurrentTime() || 0; } catch (_) { return; }
+    if (!scrubbing) updateTransport(t, false);
+    if (performance.now() > ignoreChapterSyncUntil) updateChapterFromTime(t);
+  }, 250);
+
+  /* ---------------------------------------------------------------------
+     DÉMARRAGE
+     --------------------------------------------------------------------- */
+  buildChapterGrid();
+  buildTicks();
+  loadEditableContent();
+  if (!document.fullscreenEnabled) fullBtn.hidden = true;
+  if (reducedMotion && ambient) {
+    ambient.removeAttribute('autoplay');
+    ambient.pause();
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  applyRoute();
+})();

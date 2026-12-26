@@ -1,0 +1,164 @@
+# Configuration Pages CMS — Charade Breeze Bend
+# Ce fichier décrit uniquement les contenus modifiables par le groupe.
+# Le site lui-même (HTML/CSS/JS) reste dans le dépôt et n'est pas modifié ici.
+
+media:
+  - name: photos
+    label: Photos du site
+    input: assets/img/uploads
+    output: assets/img/uploads
+    categories: [image]
+    rename: safe
+    maxsize: 4MB
+
+content:
+  - name: agenda
+    label: Agenda
+    type: file
+    path: content/agenda.json
+    list: true
+    fields:
+      - name: date
+        label: Date du concert
+        type: date
+        required: true
+        description: "Choisissez la date dans le calendrier. Les dates passées disparaissent automatiquement du site."
+        options:
+          format: yyyy-MM-dd
+      - name: heure
+        label: Heure
+        type: string
+        description: "Facultatif. Exemple : 20:30. Laissez vide si l’horaire n’est pas encore connu."
+        options:
+          maxlength: 12
+      - name: salle
+        label: Salle
+        type: string
+        required: true
+        description: "Nom du lieu, par exemple PACIFIC ROCK."
+        options:
+          maxlength: 100
+      - name: ville
+        label: Ville
+        type: string
+        required: true
+        description: "Ville et département, par exemple Cergy (95)."
+        options:
+          maxlength: 100
+      - name: lien
+        label: Lien de billetterie
+        type: string
+        description: "Facultatif. Collez ici l’adresse complète commençant par https://."
+        pattern: "^$|^https?://.+"
+        options:
+          maxlength: 400
+      - name: description
+        label: Informations complémentaires
+        type: text
+        description: "Facultatif : horaires, entrée libre, première partie, etc."
+        options:
+          maxlength: 800
+      - name: publie
+        label: Afficher cette date sur le site
+        type: boolean
+        default: true
+        description: "Désactivez ce bouton pour masquer la date sans la supprimer."
+      - name: image
+        label: Affiche ou photo
+        type: image
+        description: "Facultatif. Format paysage conseillé."
+        options:
+          media: photos
+          maxsize: 4MB
+
+  - name: accueil
+    label: Page d’accueil
+    type: file
+    path: content/accueil.json
+    fields:
+      - name: kicker
+        label: Petite ligne au-dessus du titre
+        type: string
+        required: true
+        description: "Présente le groupe en quelques mots."
+        options:
+          maxlength: 100
+      - name: titre
+        label: Grand titre
+        type: text
+        required: true
+        description: "Appuyez sur Entrée pour passer à la ligne. Exemple : A Pink Floyd ↵ Journey."
+        options:
+          maxlength: 80
+      - name: lieu
+        label: Ligne du lieu et de la durée
+        type: string
+        required: true
+        description: "Lieu, ville et durée du concert."
+        options:
+          maxlength: 140
+      - name: texte
+        label: Texte de présentation
+        type: text
+        required: true
+        description: "Texte affiché sous le titre et le lieu."
+        options:
+          maxlength: 800
+
+  - name: groupe
+    label: Le groupe
+    type: file
+    path: content/groupe.json
+    fields:
+      - name: titre
+        label: Titre de la section
+        type: string
+        required: true
+        options:
+          maxlength: 60
+      - name: accroche
+        label: Phrase d’accroche
+        type: text
+        required: true
+        description: "Grand texte d’introduction."
+        options:
+          maxlength: 600
+      - name: presentation
+        label: Présentation du groupe
+        type: text
+        required: true
+        description: "Paragraphe de présentation."
+        options:
+          maxlength: 1200
+      - name: portrait_1
+        label: Portrait 1
+        type: image
+        description: "Premier médaillon, à gauche."
+        options:
+          media: photos
+          maxsize: 4MB
+      - name: portrait_2
+        label: Portrait 2
+        type: image
+        options:
+          media: photos
+          maxsize: 4MB
+      - name: portrait_3
+        label: Portrait 3
+        type: image
+        options:
+          media: photos
+          maxsize: 4MB
+      - name: portrait_4
+        label: Portrait 4
+        type: image
+        options:
+          media: photos
+          maxsize: 4MB
+      - name: portrait_5
+        label: Portrait 5
+        type: image
+        description: "Dernier médaillon, à droite."
+        options:
+          media: photos
+          maxsize: 4MB
