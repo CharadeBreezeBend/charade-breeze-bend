@@ -306,6 +306,7 @@ input[type="file"]::file-selector-button { margin-right: 11px; padding: 7px 11px
 .page-editor .page-block-tools .page-block-remove { border-color: rgba(255,107,98,.32); color: #ffb1ab; }
 .page-editor .page-add-blocks { margin-top: 3px; padding: 16px 18px; border: 1px dashed rgba(255,255,255,.22); border-radius: 12px; background: rgba(255,255,255,.025); color: rgba(247,246,244,.64); font-size: 12.5px; gap: 10px; }
 .page-editor .page-add-blocks .btn { min-height: 40px; padding-inline: 16px; font-size: 12.5px; }
+.page-editor .page-add-blocks strong { color: #fff; font-size: 13px; }
 .page-editor .page-save-footer { margin-top: 3px; }
 @media (max-width: 760px) {
   .page-editor .form-section { padding: 22px 19px 24px; }
