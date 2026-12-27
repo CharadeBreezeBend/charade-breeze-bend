@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Charade Breeze Bend website preview: logo, rainbow prism and concert filmed at Bel Ébat.">
   <link rel="apple-touch-icon" href="../assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="../assets/img/favicon-256.png">
-  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte56">
-  <script defer src="../js/chapters.js?v=20261226-refonte56"></script>
-  <script defer src="../js/app.js?v=20261226-refonte56"></script>
+  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte57">
+  <script defer src="../js/chapters.js?v=20261226-refonte57"></script>
+  <script defer src="../js/app.js?v=20261226-refonte57"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,7 +152,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte56" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte57" aria-hidden="true" tabindex="-1">
         <source src="../assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -554,7 +554,10 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
             <p class="contact-eyebrow" id="contact-carte-eyebrow">Contact form</p>
             <h3 id="contact-carte-titre">Send us a message</h3>
             <p id="contact-carte-texte">Fill in the form below. Your message is sent directly to the band’s inbox.</p>
-            <form class="contact-form" id="contact-form" novalidate>
+            <details class="contact-accordion" id="contact-accordion">
+              <summary class="btn btn-solid contact-accordion-toggle"><span class="contact-accordion-ferme" id="contact-accordion-ferme">Open the contact form</span><span class="contact-accordion-ouvert" id="contact-accordion-ouvert">Close the form</span><span class="ext-arrow contact-accordion-icon" aria-hidden="true">→</span></summary>
+              <div class="contact-accordion-content">
+              <form class="contact-form" id="contact-form" novalidate>
               <div class="contact-form-row">
                 <div class="contact-field"><label for="contact-name">Name</label><input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required></div>
                 <div class="contact-field"><label for="contact-email-input">Your email address</label><input id="contact-email-input" name="email" type="email" autocomplete="email" maxlength="180" required></div>
@@ -567,6 +570,8 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
               <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p>
               <p class="contact-small" id="contact-form-note">All fields are required. Your details are used only to reply to your request.</p>
             </form>
+              </div>
+            </details>
           </article>
           <aside class="contact-aside" aria-label="Our official social media">
             <p class="contact-eyebrow" id="contact-reseaux-titre">Follow and find us</p>

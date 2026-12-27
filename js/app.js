@@ -294,6 +294,8 @@
     setText('contact-intro-fort', content.intro_fort);
     setText('contact-carte-eyebrow', content.carte_eyebrow);
     setText('contact-carte-texte', content.carte_texte);
+    setText('contact-accordion-ferme', content.accordeon_ferme);
+    setText('contact-accordion-ouvert', content.accordeon_ouvert);
     setText('contact-submit-text', content.bouton);
     setText('contact-form-note', content.note);
     setText('contact-reseaux-titre', content.reseaux_titre);

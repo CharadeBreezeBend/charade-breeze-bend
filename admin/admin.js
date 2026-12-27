@@ -798,7 +798,7 @@
   function renderContact() {
     const doc = lang === 'fr' ? state.contactFr : state.contactEn;
     const settings = state.reglages;
-    setPage({ eyebrow: 'Contenu · Page Contact', title: 'Contact', sub: 'Les textes de la page, les réseaux sociaux et l’adresse email de contact.' }, true);
+    setPage({ eyebrow: 'Contenu · Page Contact', title: 'Contact', sub: 'Les textes de la page, le formulaire repliable, les réseaux sociaux et l’adresse email de contact.' }, true);
     const networks = (Array.isArray(settings.reseaux) ? settings.reseaux : []).map((network) => `<div class="contact-network" data-network-id="${esc(network.id)}">
       <div class="form-grid">
         <div class="field"><label>Nom affiché</label><input class="contact-network-nom" type="text" value="${esc(network.nom || '')}"></div>
@@ -819,6 +819,8 @@
           <div class="field span-6"><label for="contact-carte-eyebrow">Petite ligne de la carte principale</label><input id="contact-carte-eyebrow" type="text" value="${esc(doc.carte_eyebrow || '')}"></div>
           <div class="field span-6"><label for="contact-carte-titre">Titre de la carte principale</label><input id="contact-carte-titre" type="text" value="${esc(doc.carte_titre || '')}"></div>
           <div class="field"><label for="contact-carte-texte">Texte de la carte principale</label><textarea id="contact-carte-texte" rows="5">${esc(doc.carte_texte || '')}</textarea></div>
+          <div class="field span-6"><label for="contact-accordeon-ferme">Texte du bouton quand le formulaire est fermé</label><input id="contact-accordeon-ferme" type="text" value="${esc(doc.accordeon_ferme || '')}"></div>
+          <div class="field span-6"><label for="contact-accordeon-ouvert">Texte du bouton quand le formulaire est ouvert</label><input id="contact-accordeon-ouvert" type="text" value="${esc(doc.accordeon_ouvert || '')}"></div>
           <div class="field"><label for="contact-bouton">Texte du bouton d’envoi</label><input id="contact-bouton" type="text" value="${esc(doc.bouton || '')}"></div>
           <div class="field span-6"><label for="contact-note">Petite note sous le formulaire</label><input id="contact-note" type="text" value="${esc(doc.note || '')}"></div>
           <div class="field span-6"><label for="contact-formulaire-succes">Message après un envoi réussi</label><textarea id="contact-formulaire-succes" rows="3">${esc(doc.formulaire_succes || '')}</textarea></div>
@@ -844,10 +846,10 @@
 
   async function saveContact(form) {
     const value = (id) => $('#' + id).value.trim();
-    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-bouton', 'contact-note', 'contact-formulaire-succes', 'contact-formulaire-erreur', 'contact-reseaux-titre'];
+    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-accordeon-ferme', 'contact-accordeon-ouvert', 'contact-bouton', 'contact-note', 'contact-formulaire-succes', 'contact-formulaire-erreur', 'contact-reseaux-titre'];
     for (const id of keys) { if (!value(id)) throw new Error('Tous les textes de la page Contact sont nécessaires.'); }
     const old = lang === 'fr' ? state.contactFr : state.contactEn;
-    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), bouton: value('contact-bouton'), note: value('contact-note'), formulaire_succes: value('contact-formulaire-succes'), formulaire_erreur: value('contact-formulaire-erreur'), reseaux_titre: value('contact-reseaux-titre') };
+    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), accordeon_ferme: value('contact-accordeon-ferme'), accordeon_ouvert: value('contact-accordeon-ouvert'), bouton: value('contact-bouton'), note: value('contact-note'), formulaire_succes: value('contact-formulaire-succes'), formulaire_erreur: value('contact-formulaire-erreur'), reseaux_titre: value('contact-reseaux-titre') };
     delete next.bouton_lien;
     const networks = $$('.contact-network').map((row) => {
       const read = (selector) => row.querySelector(selector).value.trim();

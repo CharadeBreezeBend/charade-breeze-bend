@@ -1277,3 +1277,19 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   .contact-form-row { grid-template-columns: 1fr; }
   .contact-main .contact-submit { width: 100%; justify-content: center; }
 }
+
+/* Formulaire replié derrière un bouton, ouvert au clic */
+.contact-accordion { margin-top: 24px; }
+.contact-accordion-toggle { list-style: none; user-select: none; }
+.contact-accordion-toggle::-webkit-details-marker { display: none; }
+.contact-accordion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.contact-accordion-ouvert { display: none; }
+.contact-accordion[open] .contact-accordion-ferme { display: none; }
+.contact-accordion[open] .contact-accordion-ouvert { display: inline; }
+.contact-accordion-icon { display: inline-block; transition: transform .22s ease; }
+.contact-accordion[open] .contact-accordion-icon { transform: rotate(90deg); }
+.contact-accordion-content .contact-form { margin-top: 22px; }
+.contact-accordion[open] .contact-accordion-toggle { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.28); box-shadow: none; }
+@media (max-width: 620px) {
+  .contact-accordion-toggle { width: 100%; padding-inline: 20px; white-space: normal; }
+}
