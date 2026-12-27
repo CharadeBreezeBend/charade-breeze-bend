@@ -73,12 +73,25 @@
     if (!message) return;
     if (!banner) { banner = document.createElement('div'); banner.id = 'site-announcement'; banner.className = 'site-announcement'; document.body.insertBefore(banner, document.body.firstChild); }
     banner.innerHTML = '';
-    const text = document.createElement('span'); text.textContent = message; banner.appendChild(text);
+    const track = document.createElement('div'); track.className = 'site-announcement-track';
     const linkLabel = isEn ? annonce.lien_texte_en || annonce.lien_texte : annonce.lien_texte;
-    if (linkLabel && /^https?:\/\//i.test(annonce.lien_url || '')) { const link = document.createElement('a'); link.href = annonce.lien_url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = linkLabel + ' →'; banner.appendChild(link); }
+    const makeItem = (primary) => {
+      const item = document.createElement('span'); item.className = 'site-announcement-item'; if (!primary) item.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span'); text.textContent = message; item.appendChild(text);
+      if (linkLabel && /^https?:\/\//i.test(annonce.lien_url || '')) { const link = document.createElement('a'); link.href = annonce.lien_url; link.target = '_blank'; link.rel = 'noopener'; if (!primary) link.tabIndex = -1; link.textContent = linkLabel + ' →'; item.appendChild(link); }
+      return item;
+    };
+    const buildTicker = () => {
+      track.innerHTML = ''; const first = makeItem(true); track.appendChild(first); const itemWidth = Math.max(1, first.getBoundingClientRect().width);
+      const copies = Math.max(2, Math.ceil(window.innerWidth / itemWidth) + 2);
+      for (let copy = 1; copy < copies; copy += 1) track.appendChild(makeItem(false));
+      track.style.setProperty('--annonce-shift', -itemWidth.toFixed(2) + 'px');
+      track.style.animationDuration = Math.max(8, itemWidth / 45) + 's';
+    };
+    banner.appendChild(track); buildTicker();
     document.documentElement.classList.add('has-announcement');
     const updateHeight = () => { document.documentElement.style.setProperty('--annonce-height', banner.offsetHeight + 'px'); };
-    updateHeight(); window.addEventListener('resize', updateHeight);
+    updateHeight(); window.addEventListener('resize', () => { buildTicker(); updateHeight(); });
   }
 
   loadLegal();
