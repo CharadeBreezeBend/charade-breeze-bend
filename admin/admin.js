@@ -10,7 +10,7 @@
   const TOKEN_KEY = 'cbb-admin-token-v1';
   const DRAFT_KEY = 'cbb-admin-draft-v1';
   const LOCAL_DRAFT = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  const SAVE_LABEL = LOCAL_DRAFT ? 'Enregistrer dans le brouillon' : 'Enregistrer et publier';
+  const SAVE_LABEL = LOCAL_DRAFT ? 'Enregistrer pour tester' : 'Enregistrer et publier';
   const PUBLIC_URL = 'https://charadebreezebend.github.io/charade-breeze-bend/';
   const FILES = {
     agendaFr: 'content/agenda.json',
@@ -122,7 +122,7 @@
         state.accueilEn = { ...baseState.accueilEn, ...state.accueilEn };
       }
     } catch (error) {
-      console.warn('Brouillon local illisible, retour aux fichiers du site.');
+      console.warn('Essai local illisible, retour aux fichiers du site.');
     }
   }
 
@@ -255,7 +255,7 @@
     dirty = value;
     const banner = $('#page-status');
     banner.hidden = !dirty;
-    banner.textContent = LOCAL_DRAFT ? 'Modifications non enregistrées dans le brouillon local.' : 'Modifications non enregistrées. Elles ne seront publiques qu’après « Enregistrer et publier ».';
+    banner.textContent = LOCAL_DRAFT ? 'Modifications non enregistrées dans l’essai local.' : 'Modifications non enregistrées. Elles ne seront publiques qu’après « Enregistrer et publier ».';
   }
 
   function isoDateObject(iso) {
@@ -396,7 +396,7 @@
     ], `Administration : ${nextValue ? 'afficher' : 'masquer'} la date du ${date}`);
     if (scope === 'agenda') { state.agendaFr = next.fr; state.agendaEn = next.en; }
     else { state.archivesFr = next.fr; state.archivesEn = next.en; }
-    toast(LOCAL_DRAFT ? (nextValue ? 'Date réaffichée dans le brouillon local.' : 'Date masquée dans le brouillon local.') : (nextValue ? 'Date de nouveau publiée sur le site.' : 'Date masquée. Elle est conservée dans le formulaire.'));
+    toast(LOCAL_DRAFT ? (nextValue ? 'Date réaffichée dans l’essai local.' : 'Date masquée dans l’essai local.') : (nextValue ? 'Date de nouveau publiée sur le site.' : 'Date masquée. Elle est conservée dans le formulaire.'));
     render();
   }
 
@@ -419,7 +419,7 @@
     ], `Administration : déplacer la date du ${event.date} vers les archives`);
     state.agendaFr = nextAgenda.fr; state.agendaEn = nextAgenda.en;
     state.archivesFr = nextArchives.fr; state.archivesEn = nextArchives.en;
-    toast(LOCAL_DRAFT ? 'Date déplacée dans les archives du brouillon local.' : 'Date déplacée dans les archives. Le site public est mis à jour.');
+    toast(LOCAL_DRAFT ? 'Date déplacée dans les archives de l’essai local.' : 'Date déplacée dans les archives. Le site public est mis à jour.');
     render();
   }
 
@@ -588,7 +588,7 @@
     if (logosChanged) state.reglages = nextSettings;
     pendingLogos = { accueil: null, entete: null };
     dirty = false;
-    toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour la page d’accueil.' : 'Page d’accueil enregistrée. Publication en cours sur GitHub Pages.');
+    toast(LOCAL_DRAFT ? 'Essai local enregistré pour la page d’accueil.' : 'Page d’accueil enregistrée. Publication en cours sur GitHub Pages.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -765,7 +765,7 @@
     state.groupeEn = nextEn;
     pendingPortraits = new Map();
     dirty = false;
-    toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour Le groupe.' : 'Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
+    toast(LOCAL_DRAFT ? 'Essai local enregistré pour Le groupe.' : 'Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
     render();
   }
 
@@ -812,7 +812,7 @@
     await commitFiles([{ path, data: next }], `Administration : modifier les mentions légales (${lang === 'fr' ? 'français' : 'English'})`);
     state[key] = next;
     dirty = false;
-    toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour les mentions légales.' : 'Mentions légales enregistrées. Publication en cours sur GitHub Pages.');
+    toast(LOCAL_DRAFT ? 'Essai local enregistré pour les mentions légales.' : 'Mentions légales enregistrées. Publication en cours sur GitHub Pages.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -942,7 +942,7 @@
     updates.push({ path: FILES.pages, data: nextPages });
     await commitFiles(updates, `Administration : ${editingPageIndex === null ? 'créer' : 'modifier'} la page « ${page.titre} »`);
     state.pages = nextPages; pageDraft = null; editingPageIndex = null; dirty = false;
-    toast(LOCAL_DRAFT ? 'Page enregistrée dans le brouillon local.' : 'Page enregistrée. Publication en cours sur GitHub Pages.'); render();
+    toast(LOCAL_DRAFT ? 'Page enregistrée pour tester.' : 'Page enregistrée. Publication en cours sur GitHub Pages.'); render();
   }
 
   function openDeletePageModal(index) {
@@ -1038,8 +1038,8 @@
         }
         saving = false;
         closeModal(true);
-        if (autoMoved) toast(LOCAL_DRAFT ? 'Date passée : elle a été classée automatiquement dans les archives du brouillon local.' : 'Date passée : elle a été classée automatiquement dans les archives.');
-        else toast(LOCAL_DRAFT ? (index === null ? 'Date ajoutée au brouillon local.' : 'Date modifiée dans le brouillon local.') : (index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.'));
+        if (autoMoved) toast(LOCAL_DRAFT ? 'Date passée : elle a été classée automatiquement dans les archives de l’essai local.' : 'Date passée : elle a été classée automatiquement dans les archives.');
+        else toast(LOCAL_DRAFT ? (index === null ? 'Date ajoutée à l’essai local.' : 'Date modifiée dans l’essai local.') : (index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.'));
         render();
       } catch (error) {
         saving = false;
@@ -1058,14 +1058,14 @@
     const parts = dateParts(event.date);
     modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
       <div class="modal-head"><div><p class="eyebrow">Suppression définitive</p><h2 id="delete-modal-title">Supprimer cette date ?</h2></div><button type="button" class="modal-close" aria-label="Fermer">×</button></div>
-      <div class="modal-body"><p class="delete-summary"><strong>${esc(parts.long)}</strong><br>${esc(event.salle || 'Lieu à confirmer')}${event.ville ? ' — ' + esc(event.ville) : ''}</p><p>${LOCAL_DRAFT ? 'La date sera retirée du brouillon local, dans les versions française et anglaise. Le site public n’est pas modifié.' : 'La date sera retirée du site, dans les versions française et anglaise. L’enregistrement est immédiat.'}</p><p class="info-box">Pour simplement la retirer sans la perdre, fermez cette fenêtre et choisissez « Masquer ». ${LOCAL_DRAFT ? 'Vous pouvez aussi tout remettre à zéro avec « Effacer le brouillon ».' : 'En cas de suppression, l’historique GitHub permet de restaurer une version précédente.'}</p><p class="form-error" id="delete-error" role="alert" hidden></p></div>
+      <div class="modal-body"><p class="delete-summary"><strong>${esc(parts.long)}</strong><br>${esc(event.salle || 'Lieu à confirmer')}${event.ville ? ' — ' + esc(event.ville) : ''}</p><p>${LOCAL_DRAFT ? 'La date sera retirée de l’essai local, dans les versions française et anglaise. Le vrai site n’est pas modifié.' : 'La date sera retirée du site, dans les versions française et anglaise. L’enregistrement est immédiat.'}</p><p class="info-box">Pour simplement la retirer sans la perdre, fermez cette fenêtre et choisissez « Masquer ». ${LOCAL_DRAFT ? 'Vous pouvez aussi tout remettre à zéro avec « Effacer les essais locaux ».' : 'En cas de suppression, l’historique GitHub permet de restaurer une version précédente.'}</p><p class="form-error" id="delete-error" role="alert" hidden></p></div>
       <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="button" class="btn btn-danger" id="confirm-delete">Supprimer définitivement</button></div>
     </div></div>`;
     modalDirty = false; document.body.style.overflow = 'hidden';
     $('#confirm-delete').addEventListener('click', async (event) => {
       const button = event.currentTarget; const errorBox = $('#delete-error');
       if (saving) return;
-      try { saving = true; busyButton(button, true, 'Suppression…'); await deleteEvent(scope, index); saving = false; closeModal(true); toast(LOCAL_DRAFT ? 'Date supprimée du brouillon local.' : 'Date supprimée du site.'); render(); }
+      try { saving = true; busyButton(button, true, 'Suppression…'); await deleteEvent(scope, index); saving = false; closeModal(true); toast(LOCAL_DRAFT ? 'Date supprimée de l’essai local.' : 'Date supprimée du site.'); render(); }
       catch (error) { saving = false; busyButton(button, false); errorBox.textContent = readableError(error); errorBox.hidden = false; }
     });
   }
@@ -1148,12 +1148,12 @@
         authScreen.hidden = true;
         appShell.hidden = false;
         $('#draft-banner').hidden = false;
-        document.title = 'Mode brouillon local — Administration';
+        document.title = 'Mode test local — Administration';
         const account = $('#github-login').closest('.side-account > span');
-        account.innerHTML = '<span class="status-dot"></span> <strong>Mode brouillon local</strong>';
-        $('#logout-btn').textContent = 'Effacer le brouillon';
+        account.innerHTML = '<span class="status-dot"></span> <strong>Mode test local</strong>';
+        $('#logout-btn').textContent = 'Effacer les essais locaux';
         $('#reset-draft').addEventListener('click', () => {
-          if (confirm('Effacer toutes les modifications du brouillon local et revenir aux fichiers d’origine ?')) {
+          if (confirm('Effacer tous les essais locaux et revenir aux fichiers d’origine ?')) {
             localStorage.removeItem(DRAFT_KEY);
             window.location.reload();
           }
@@ -1168,7 +1168,7 @@
           toast(moved === 1 ? 'Une date passée a été déplacée automatiquement dans les archives.' : `${moved} dates passées ont été déplacées automatiquement dans les archives.`);
         }
       } catch (error) {
-        showLoginError('Impossible de charger le mode brouillon local : ' + error.message);
+        showLoginError('Impossible de charger le mode test local : ' + error.message);
       }
       return;
     }
