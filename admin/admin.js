@@ -798,45 +798,49 @@
   function renderContact() {
     const doc = lang === 'fr' ? state.contactFr : state.contactEn;
     const settings = state.reglages;
-    setPage({ eyebrow: 'Contenu · Page Contact', title: 'Contact', sub: 'Les textes de la page, le bouton de contact par email, les réseaux sociaux et l’adresse email à copier.' }, true);
-    const networks = (Array.isArray(settings.reseaux) ? settings.reseaux : []).map((network) => `<div class="contact-network" data-network-id="${esc(network.id)}">
+    setPage({ eyebrow: 'Contenu · Page Contact', title: 'Contact', sub: 'L’essentiel de la page Contact : titre, textes, email et réseaux sociaux.' }, true);
+    const networks = (Array.isArray(settings.reseaux) ? settings.reseaux : []).map((network) => `<div class="contact-network" data-network-id="${esc(network.id)}" data-network-nom="${esc(network.nom || network.id)}">
       <div class="form-grid">
-        <div class="field"><label>Nom affiché</label><input class="contact-network-nom" type="text" value="${esc(network.nom || '')}"></div>
-        <div class="field"><label>Pseudo ou texte affiché à droite</label><input class="contact-network-pseudo" type="text" value="${esc(network.pseudo || '')}"></div>
-        <div class="field span-6"><label>Adresse du lien</label><input class="contact-network-url" type="url" value="${esc(network.url || '')}" placeholder="https://…"></div>
-        <label class="contact-network-active"><input class="contact-network-visible" type="checkbox"${network.actif !== false ? ' checked' : ''}> <span>Afficher ce réseau sur le site</span></label>
+        <div class="field span-6"><label>Pseudo ou nom du compte</label><input class="contact-network-pseudo" type="text" value="${esc(network.pseudo || '')}"></div>
+        <div class="field span-6"><label>Lien vers le réseau</label><input class="contact-network-url" type="url" value="${esc(network.url || '')}" placeholder="https://…"></div>
+        <label class="contact-network-active"><input class="contact-network-visible" type="checkbox"${network.actif !== false ? ' checked' : ''}> <span>Afficher ${esc(network.nom || network.id)} sur le site</span></label>
       </div>
     </div>`).join('');
     const email = decodeContactEmail(settings.email_code);
     viewRoot.innerHTML = `<form id="contact-form" class="form-layout" novalidate>
       <section class="form-section">
-        <div class="form-section-head"><h2>Textes de la page</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
+        <div class="form-section-head"><h2>L’essentiel</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
         <div class="form-grid">
-          <div class="field span-6"><label for="contact-kicker">Petite phrase au-dessus du titre</label><input id="contact-kicker" type="text" value="${esc(doc.kicker || '')}"></div>
           <div class="field span-6"><label for="contact-titre">Titre de la page</label><input id="contact-titre" type="text" value="${esc(doc.titre || '')}"></div>
-          <div class="field span-6"><label for="contact-intro">Texte d’introduction</label><textarea id="contact-intro" rows="4">${esc(doc.intro || '')}</textarea></div>
-          <div class="field span-6"><label for="contact-intro-fort">Fin de l’introduction en gras</label><textarea id="contact-intro-fort" rows="4">${esc(doc.intro_fort || '')}</textarea></div>
-          <div class="field span-6"><label for="contact-carte-eyebrow">Petite ligne de la carte principale</label><input id="contact-carte-eyebrow" type="text" value="${esc(doc.carte_eyebrow || '')}"></div>
-          <div class="field span-6"><label for="contact-carte-titre">Titre de la carte principale</label><input id="contact-carte-titre" type="text" value="${esc(doc.carte_titre || '')}"></div>
-          <div class="field"><label for="contact-carte-texte">Texte de la carte principale</label><textarea id="contact-carte-texte" rows="5">${esc(doc.carte_texte || '')}</textarea></div>
+          <div class="field span-6"><label for="contact-carte-titre">Titre de la carte</label><input id="contact-carte-titre" type="text" value="${esc(doc.carte_titre || '')}"></div>
+          <div class="field"><label for="contact-intro">Texte d’introduction</label><textarea id="contact-intro" rows="4">${esc(doc.intro || '')}</textarea></div>
+          <div class="field"><label for="contact-carte-texte">Texte de la carte</label><textarea id="contact-carte-texte" rows="4">${esc(doc.carte_texte || '')}</textarea></div>
           <div class="field span-6"><label for="contact-bouton">Texte du bouton de contact</label><input id="contact-bouton" type="text" value="${esc(doc.bouton || '')}"></div>
-          <div class="field span-6"><label for="contact-copie-succes">Texte affiché après la copie</label><input id="contact-copie-succes" type="text" value="${esc(doc.copie_succes || '')}"></div>
-          <div class="field span-6"><label for="contact-copie-erreur">Texte si la copie automatique échoue</label><textarea id="contact-copie-erreur" rows="3">${esc(doc.copie_erreur || '')}</textarea></div>
-          <div class="field span-6"><label for="contact-note">Petite note sous le bouton</label><textarea id="contact-note" rows="3">${esc(doc.note || '')}</textarea></div>
-          <div class="field"><label for="contact-reseaux-titre">Titre de la colonne des réseaux</label><input id="contact-reseaux-titre" type="text" value="${esc(doc.reseaux_titre || '')}"></div>
         </div>
+        <details class="advanced-fields">
+          <summary>Options avancées — textes secondaires</summary>
+          <div class="form-grid">
+            <div class="field span-6"><label for="contact-kicker">Petite phrase au-dessus du titre</label><input id="contact-kicker" type="text" value="${esc(doc.kicker || '')}"></div>
+            <div class="field span-6"><label for="contact-carte-eyebrow">Petite ligne de la carte</label><input id="contact-carte-eyebrow" type="text" value="${esc(doc.carte_eyebrow || '')}"></div>
+            <div class="field span-6"><label for="contact-intro-fort">Fin de l’introduction en gras</label><textarea id="contact-intro-fort" rows="3">${esc(doc.intro_fort || '')}</textarea></div>
+            <div class="field span-6"><label for="contact-note">Petite note sous le bouton</label><textarea id="contact-note" rows="3">${esc(doc.note || '')}</textarea></div>
+            <div class="field span-6"><label for="contact-copie-succes">Texte affiché après la copie</label><input id="contact-copie-succes" type="text" value="${esc(doc.copie_succes || '')}"></div>
+            <div class="field span-6"><label for="contact-copie-erreur">Texte si la copie automatique échoue</label><textarea id="contact-copie-erreur" rows="3">${esc(doc.copie_erreur || '')}</textarea></div>
+            <div class="field span-6"><label for="contact-reseaux-titre">Titre de la colonne des réseaux</label><input id="contact-reseaux-titre" type="text" value="${esc(doc.reseaux_titre || '')}"></div>
+          </div>
+        </details>
       </section>
       <section class="form-section">
-        <div class="form-section-head"><h2>Réseaux sociaux et liens</h2><p>Ces réglages sont communs aux versions française et anglaise. Modifiez le nom affiché, le pseudo et l’adresse du lien. Décochez « Afficher » pour retirer un réseau du site.</p></div>
-        <div class="contact-networks">${networks}</div>
-      </section>
-      <section class="form-section">
-        <div class="form-section-head"><h2>Email de contact</h2><p>Une seule adresse, copiée par le bouton « Prendre contact » de la page Contact. Elle n’est jamais affichée en clair : le site la reconstitue au clic.</p></div>
+        <div class="form-section-head"><h2>Email de contact</h2><p>L’adresse copiée par le bouton « Prendre contact ». Elle n’est jamais affichée en clair dans la page.</p></div>
         <div class="form-grid">
-          <div class="field span-6"><label for="contact-email">Adresse email</label><input id="contact-email" type="email" value="${esc(email)}" placeholder="adresse@gmail.com" autocomplete="off"><small>Laisser vide pour ne pas proposer de contact par email.</small></div>
-          <div class="field"><div class="info-box"><strong>Fonctionnement :</strong> aucun service extérieur et aucun envoi automatique. Le bouton public copie l’adresse dans le presse-papiers ; le visiteur la colle ensuite dans sa messagerie pour écrire au groupe. L’adresse reste enregistrée sous forme de codes numériques inversés et n’est reconstituée qu’au clic. Cette offuscation limite les robots simples, sans garantie absolue contre le spam.</div></div>
+          <div class="field span-6"><label for="contact-email">Adresse email</label><input id="contact-email" type="email" value="${esc(email)}" placeholder="adresse@gmail.com" autocomplete="off"><small>Laisser vide pour désactiver le bouton de contact.</small></div>
+          <div class="field"><div class="info-box">Le bouton copie cette adresse dans le presse-papiers ; le visiteur la colle dans sa messagerie. Aucun service extérieur n’intervient. L’adresse est enregistrée sous forme codée et reconstituée uniquement au clic.</div></div>
         </div>
       </section>
+      <details class="form-section advanced-section">
+        <summary><strong>Réseaux sociaux et liens</strong><span>Pseudo, lien et affichage — YouTube, Facebook, Instagram, site historique</span></summary>
+        <div class="contact-networks">${networks}</div>
+      </details>
       <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Les modifications sont visibles sur le site local après enregistrement. Rien n’est envoyé sur GitHub.' : 'L’enregistrement met à jour la page publique après publication GitHub Pages.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="contact-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
     $('#contact-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées de la page Contact ?')) { dirty = false; render(); } });
@@ -851,8 +855,8 @@
     for (const oldKey of ['bouton_lien', 'accordeon_ferme', 'accordeon_ouvert', 'formulaire_succes', 'formulaire_erreur', 'formulaire_indisponible', 'formulaire_envoi']) delete next[oldKey];
     const networks = $$('.contact-network').map((row) => {
       const read = (selector) => row.querySelector(selector).value.trim();
-      const url = read('.contact-network-url'); const nom = read('.contact-network-nom');
-      if (!nom || !/^https?:\/\//i.test(url)) throw new Error('Chaque réseau doit avoir un nom et un lien commençant par https://.');
+      const url = read('.contact-network-url'); const nom = row.dataset.networkNom;
+      if (!nom || !/^https?:\/\//i.test(url)) throw new Error('Chaque réseau doit avoir un lien commençant par https://.');
       return { id: row.dataset.networkId, nom, pseudo: read('.contact-network-pseudo'), url, actif: row.querySelector('.contact-network-visible').checked };
     });
     const email = value('contact-email');
