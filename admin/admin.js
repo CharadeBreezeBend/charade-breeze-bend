@@ -178,6 +178,15 @@
       lang = 'fr';
       dirty = false;
       render();
+      try {
+        const moved = await autoArchivePassed();
+        if (moved) {
+          render();
+          toast(moved === 1 ? 'Une date passée a été déplacée automatiquement dans les archives.' : `${moved} dates passées ont été déplacées automatiquement dans les archives.`);
+        }
+      } catch (archiveError) {
+        console.warn('Archivage automatique différé :', archiveError);
+      }
     } catch (error) {
       token = '';
       if (!quiet) localStorage.removeItem(TOKEN_KEY);
@@ -390,6 +399,27 @@
     state.archivesFr = nextArchives.fr; state.archivesEn = nextArchives.en;
     toast(LOCAL_DRAFT ? 'Date déplacée dans les archives du brouillon local.' : 'Date déplacée dans les archives. Le site public est mis à jour.');
     render();
+  }
+
+  async function autoArchivePassed() {
+    const today = todayIso();
+    const pairs = getPairs('agenda');
+    const eventDate = (pair) => (pair.fr && pair.fr.date) || (pair.en && pair.en.date) || '';
+    const passed = pairs.filter((pair) => eventDate(pair) && eventDate(pair) < today);
+    if (!passed.length) return 0;
+    const remaining = pairs.filter((pair) => !eventDate(pair) || eventDate(pair) >= today);
+    const archived = getPairs('archives').concat(passed);
+    const nextAgenda = splitPairs('agenda', remaining);
+    const nextArchives = splitPairs('archives', archived);
+    await commitFiles([
+      { path: 'content/agenda.json', data: nextAgenda.fr },
+      { path: 'content/en/agenda.json', data: nextAgenda.en },
+      { path: 'content/agenda-archives.json', data: nextArchives.fr },
+      { path: 'content/en/agenda-archives.json', data: nextArchives.en }
+    ], `Administration : archiver automatiquement ${passed.length} date${passed.length > 1 ? 's' : ''} passée${passed.length > 1 ? 's' : ''}`);
+    state.agendaFr = nextAgenda.fr; state.agendaEn = nextAgenda.en;
+    state.archivesFr = nextArchives.fr; state.archivesEn = nextArchives.en;
+    return passed.length;
   }
 
   function eventBadges(pair, scope) {
@@ -630,9 +660,15 @@
         saving = true;
         busyButton(button, true);
         await saveEvent(scope, index, values);
+        let autoMoved = 0;
+        if (scope === 'agenda') {
+          try { autoMoved = await autoArchivePassed(); }
+          catch (archiveError) { console.warn('Archivage automatique différé :', archiveError); }
+        }
         saving = false;
         closeModal(true);
-        toast(LOCAL_DRAFT ? (index === null ? 'Date ajoutée au brouillon local.' : 'Date modifiée dans le brouillon local.') : (index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.'));
+        if (autoMoved) toast(LOCAL_DRAFT ? 'Date passée : elle a été classée automatiquement dans les archives du brouillon local.' : 'Date passée : elle a été classée automatiquement dans les archives.');
+        else toast(LOCAL_DRAFT ? (index === null ? 'Date ajoutée au brouillon local.' : 'Date modifiée dans le brouillon local.') : (index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.'));
         render();
       } catch (error) {
         saving = false;
@@ -752,6 +788,11 @@
         lang = 'fr';
         dirty = false;
         render();
+        const moved = await autoArchivePassed();
+        if (moved) {
+          render();
+          toast(moved === 1 ? 'Une date passée a été déplacée automatiquement dans les archives.' : `${moved} dates passées ont été déplacées automatiquement dans les archives.`);
+        }
       } catch (error) {
         showLoginError('Impossible de charger le mode brouillon local : ' + error.message);
       }
