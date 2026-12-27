@@ -7,28 +7,32 @@
       "nom": "YouTube",
       "pseudo": "@charadebreezebend",
       "url": "https://www.youtube.com/@charadebreezebend",
-      "actif": true
+      "actif": true,
+      "icone": "youtube"
     },
     {
       "id": "facebook",
       "nom": "Facebook",
       "pseudo": "CBB92",
       "url": "https://www.facebook.com/CBB92",
-      "actif": true
+      "actif": true,
+      "icone": "facebook"
     },
     {
       "id": "instagram",
       "nom": "Instagram",
       "pseudo": "@cbb_floyd",
       "url": "https://www.instagram.com/cbb_floyd",
-      "actif": true
+      "actif": true,
+      "icone": "instagram"
     },
     {
       "id": "site",
       "nom": "Site historique",
       "pseudo": "charade-breeze-bend.jimdosite.com",
       "url": "https://charade-breeze-bend.jimdosite.com/",
-      "actif": true
+      "actif": true,
+      "icone": ""
     }
   ],
   "email_code": []

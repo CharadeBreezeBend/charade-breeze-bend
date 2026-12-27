@@ -264,9 +264,10 @@
     }
     if (Array.isArray(settings.reseaux)) {
       const activeNetworks = settings.reseaux.filter((network) => network && network.id && network.actif !== false && /^https?:\/\//i.test(network.url || ''));
+      const iconType = (network) => network.icone || (['youtube', 'facebook', 'instagram'].includes(network.id) ? network.id : '');
       const navSocials = $$('.nav-social');
       ['youtube', 'facebook', 'instagram'].forEach((id, index) => {
-        const network = activeNetworks.find((item) => item.id === id);
+        const network = activeNetworks.find((item) => iconType(item) === id);
         if (navSocials[index]) {
           navSocials[index].hidden = !network;
           if (network) { navSocials[index].href = network.url; navSocials[index].title = network.nom || id; navSocials[index].setAttribute('aria-label', (network.nom || id) + ' — ' + tr('nouvel onglet', 'new tab')); }
@@ -274,10 +275,10 @@
       });
       const links = $('#contact-links');
       const icons = { youtube: 'assets/img/symboles/cochon.png', facebook: 'assets/img/symboles/vache.png', instagram: 'assets/img/symboles/pyramide.svg' };
-      if (links) links.innerHTML = activeNetworks.map((network) => `<a href="${esc(network.url)}" target="_blank" rel="noopener"><span class="contact-link-label">${icons[network.id] ? `<img class="contact-link-icon" src="${esc(assetUrl(icons[network.id]))}" alt="" width="34" height="30" aria-hidden="true">` : ''}<span class="contact-link-name">${esc(network.nom || network.id)}</span></span><span class="contact-link-handle">${esc(network.pseudo || '')} <span class="ext-arrow" aria-hidden="true">→</span></span></a>`).join('');
+      if (links) links.innerHTML = activeNetworks.map((network) => `<a href="${esc(network.url)}" target="_blank" rel="noopener"><span class="contact-link-label">${icons[iconType(network)] ? `<img class="contact-link-icon" src="${esc(assetUrl(icons[iconType(network)]))}" alt="" width="34" height="30" aria-hidden="true">` : ''}<span class="contact-link-name">${esc(network.nom || network.id)}</span></span><span class="contact-link-handle">${esc(network.pseudo || '')} <span class="ext-arrow" aria-hidden="true">→</span></span></a>`).join('');
       const schema = document.querySelector('script[type="application/ld+json"]');
       if (schema) {
-        try { const data = JSON.parse(schema.textContent); if (data && typeof data === 'object') { data.sameAs = activeNetworks.filter((network) => network.id !== 'site').map((network) => network.url); schema.textContent = JSON.stringify(data); } } catch (_) { /* le référencement reste inchangé */ }
+        try { const data = JSON.parse(schema.textContent); if (data && typeof data === 'object') { data.sameAs = activeNetworks.filter((network) => icons[iconType(network)]).map((network) => network.url); schema.textContent = JSON.stringify(data); } } catch (_) { /* le référencement reste inchangé */ }
       }
     }
     contactRecipient = '';

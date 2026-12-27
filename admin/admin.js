@@ -48,6 +48,7 @@
   let pageDraft = null;
   let editingPageIndex = null;
   let portfolioDraft = null;
+  let contactNetworkSeq = 0;
   const MEMBER_COLOR_NAMES = ['', 'rouge', 'orange', 'jaune', 'vert', 'cyan', 'violet'];
 
   const authScreen = $('#auth-screen');
@@ -795,17 +796,26 @@
     return email ? Array.from(email).reverse().map((char) => char.charCodeAt(0)) : [];
   }
 
+  function contactNetworkHtml(network) {
+    const iconType = network.icone || (['youtube', 'facebook', 'instagram'].includes(network.id) ? network.id : '');
+    const labels = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', autre: '' };
+    const nom = network.nom || '';
+    return `<div class="contact-network" data-network-id="${esc(network.id)}">
+      <div class="form-grid">
+        <div class="field span-6"><label>Type de lien et icône automatique</label><select class="contact-network-type"><option value="youtube"${iconType === 'youtube' ? ' selected' : ''}>YouTube — icône cochon</option><option value="facebook"${iconType === 'facebook' ? ' selected' : ''}>Facebook — icône vache</option><option value="instagram"${iconType === 'instagram' ? ' selected' : ''}>Instagram — icône pyramide</option><option value="autre"${iconType === 'autre' || !iconType ? ' selected' : ''}>Lien simple — sans icône</option></select></div>
+        <div class="field span-6"><label>Nom affiché</label><input class="contact-network-nom" type="text" value="${esc(nom)}" placeholder="Nom du réseau ou du lien"></div>
+        <div class="field span-6"><label>Pseudo ou petit texte à droite</label><input class="contact-network-pseudo" type="text" value="${esc(network.pseudo || '')}" placeholder="@compte ou adresse du site"></div>
+        <div class="field span-6"><label>Adresse du lien</label><input class="contact-network-url" type="url" value="${esc(network.url || '')}" placeholder="https://…"></div>
+        <div class="contact-network-controls"><label class="contact-network-active"><input class="contact-network-visible" type="checkbox"${network.actif !== false ? ' checked' : ''}> <span>Afficher ${esc(nom || 'ce lien')} sur le site</span></label><button type="button" class="btn btn-danger contact-network-delete">Supprimer</button></div>
+      </div>
+    </div>`;
+  }
+
   function renderContact() {
     const doc = lang === 'fr' ? state.contactFr : state.contactEn;
     const settings = state.reglages;
     setPage({ eyebrow: 'Contenu · Page Contact', title: 'Contact', sub: 'L’essentiel de la page Contact : titre, textes, email et réseaux sociaux.' }, true);
-    const networks = (Array.isArray(settings.reseaux) ? settings.reseaux : []).map((network) => `<div class="contact-network" data-network-id="${esc(network.id)}" data-network-nom="${esc(network.nom || network.id)}">
-      <div class="form-grid">
-        <div class="field span-6"><label>Pseudo ou nom du compte</label><input class="contact-network-pseudo" type="text" value="${esc(network.pseudo || '')}"></div>
-        <div class="field span-6"><label>Lien vers le réseau</label><input class="contact-network-url" type="url" value="${esc(network.url || '')}" placeholder="https://…"></div>
-        <label class="contact-network-active"><input class="contact-network-visible" type="checkbox"${network.actif !== false ? ' checked' : ''}> <span>Afficher ${esc(network.nom || network.id)} sur le site</span></label>
-      </div>
-    </div>`).join('');
+    const networks = (Array.isArray(settings.reseaux) ? settings.reseaux : []).map((network) => contactNetworkHtml(network)).join('');
     const email = decodeContactEmail(settings.email_code);
     viewRoot.innerHTML = `<form id="contact-form" class="form-layout" novalidate>
       <section class="form-section">
@@ -838,12 +848,38 @@
         </div>
       </section>
       <details class="form-section advanced-section">
-        <summary><strong>Réseaux sociaux et liens</strong><span>Pseudo, lien et affichage — YouTube, Facebook, Instagram, site historique</span></summary>
+        <summary><strong>Réseaux sociaux et liens</strong><span>Ajouter, afficher ou supprimer des éléments — icône automatique selon le type</span></summary>
         <div class="contact-networks">${networks}</div>
+        <button type="button" class="btn btn-secondary contact-network-add" id="contact-network-add">＋ Ajouter un réseau ou un lien</button>
       </details>
       <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Les modifications sont visibles sur le site local après enregistrement. Rien n’est envoyé sur GitHub.' : 'L’enregistrement met à jour la page publique après publication GitHub Pages.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="contact-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
     $('#contact-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées de la page Contact ?')) { dirty = false; render(); } });
+    const contactForm = $('#contact-form');
+    $('#contact-network-add').addEventListener('click', () => {
+      const list = contactForm.querySelector('.contact-networks');
+      const uid = 'lien-' + Date.now() + '-' + (++contactNetworkSeq);
+      list.insertAdjacentHTML('beforeend', contactNetworkHtml({ id: uid, nom: '', pseudo: '', url: '', actif: true, icone: '' }));
+      markDirty(true);
+      const row = list.lastElementChild; row.scrollIntoView({ block: 'center', behavior: 'smooth' }); row.querySelector('.contact-network-nom').focus();
+    });
+    contactForm.addEventListener('click', (event) => {
+      const button = event.target.closest('.contact-network-delete'); if (!button) return;
+      const row = button.closest('.contact-network'); const name = row.querySelector('.contact-network-nom').value.trim() || 'ce lien';
+      if (confirm('Supprimer « ' + name + ' » de la page Contact ? La suppression sera appliquée avec le bouton Enregistrer.')) { row.remove(); markDirty(true); }
+    });
+    contactForm.addEventListener('change', (event) => {
+      if (!event.target.classList.contains('contact-network-type')) return;
+      const row = event.target.closest('.contact-network'); const nomInput = row.querySelector('.contact-network-nom');
+      const names = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', autre: '' };
+      const suggestions = ['', 'YouTube', 'Facebook', 'Instagram'];
+      if (!nomInput.value.trim() || suggestions.includes(nomInput.value.trim())) nomInput.value = names[event.target.value];
+      row.querySelector('.contact-network-active span').textContent = 'Afficher ' + (nomInput.value.trim() || 'ce lien') + ' sur le site';
+    });
+    contactForm.addEventListener('input', (event) => {
+      if (!event.target.classList.contains('contact-network-nom')) return;
+      const row = event.target.closest('.contact-network'); row.querySelector('.contact-network-active span').textContent = 'Afficher ' + (event.target.value.trim() || 'ce lien') + ' sur le site';
+    });
   }
 
   async function saveContact(form) {
@@ -855,9 +891,9 @@
     for (const oldKey of ['bouton_lien', 'accordeon_ferme', 'accordeon_ouvert', 'formulaire_succes', 'formulaire_erreur', 'formulaire_indisponible', 'formulaire_envoi']) delete next[oldKey];
     const networks = $$('.contact-network').map((row) => {
       const read = (selector) => row.querySelector(selector).value.trim();
-      const url = read('.contact-network-url'); const nom = row.dataset.networkNom;
-      if (!nom || !/^https?:\/\//i.test(url)) throw new Error('Chaque réseau doit avoir un lien commençant par https://.');
-      return { id: row.dataset.networkId, nom, pseudo: read('.contact-network-pseudo'), url, actif: row.querySelector('.contact-network-visible').checked };
+      const url = read('.contact-network-url'); const nom = read('.contact-network-nom'); const type = row.querySelector('.contact-network-type').value;
+      if (!nom || !/^https?:\/\//i.test(url)) throw new Error('Chaque réseau ou lien doit avoir un nom et une adresse commençant par https://.');
+      return { id: row.dataset.networkId, nom, pseudo: read('.contact-network-pseudo'), url, actif: row.querySelector('.contact-network-visible').checked, icone: type === 'autre' ? '' : type };
     });
     const email = value('contact-email');
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('L’adresse email n’est pas valide. Exemple : adresse@gmail.com.');

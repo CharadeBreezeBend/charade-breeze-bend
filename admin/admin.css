@@ -244,6 +244,9 @@ input[type="file"]::file-selector-button { margin-right: 11px; padding: 7px 11px
 .advanced-section > summary strong { font: 700 17px/1.1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
 .advanced-section > summary span { color: var(--faint); font-size: 11.5px; }
 .advanced-section[open] > summary { margin-bottom: 18px; }
+.contact-network-controls { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 11px 18px; flex-wrap: wrap; }
+.contact-network-delete { min-height: 36px; padding: 7px 14px; font-size: 11px; }
+.contact-network-add { margin-top: 15px; }
 .portfolio-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 20px; max-height: 420px; overflow: auto; padding: 2px; }
 .portfolio-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); opacity: .8; }
 .info-box { margin-top: 15px; padding: 11px 14px; border-left: 2px solid var(--cyan); border-radius: 0 8px 8px 0; background: rgba(94,216,242,.055); color: var(--muted); font-size: 12px; }
