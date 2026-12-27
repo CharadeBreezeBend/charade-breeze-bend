@@ -392,12 +392,19 @@
     render();
   }
 
-  function eventBadges(pair) {
+  function eventBadges(pair, scope) {
     const frOn = pair.fr ? pair.fr.publie !== false : null;
     const enOn = pair.en ? pair.en.publie !== false : null;
     const out = [];
-    if (frOn === true || enOn === true) out.push('<span class="badge badge-on">Publiée</span>');
-    else out.push('<span class="badge badge-off">Masquée</span>');
+    const event = pair.fr || pair.en || {};
+    const isPast = Boolean(event.date) && event.date < todayIso();
+    if (scope === 'archives') {
+      out.push(`<span class="badge ${(frOn === true || enOn === true) ? 'badge-on' : 'badge-off'}">${(frOn === true || enOn === true) ? 'Archivée' : 'Archivée · masquée'}</span>`);
+    } else {
+      if (frOn === true || enOn === true) out.push('<span class="badge badge-on">Publiée</span>');
+      else out.push('<span class="badge badge-off">Masquée</span>');
+      if (isPast) out.push('<span class="badge badge-warn">Date passée — à archiver</span>');
+    }
     if (pair.fr && !pair.en && frOn) out.push('<span class="badge badge-warn">Version anglaise manquante</span>');
     if (pair.fr && pair.en && frOn !== enOn) out.push('<span class="badge badge-warn">FR et EN différents</span>');
     return out.join('');
@@ -422,7 +429,7 @@
       return `<article class="admin-event${hidden ? ' is-hidden' : ''}">
         <div class="event-datebox"><strong>${esc(parts.day)}</strong><span>${esc(parts.month)}</span><small>${esc(parts.year)}</small></div>
         <div class="event-info">
-          <div class="event-topline">${eventBadges(pair)}</div>
+          <div class="event-topline">${eventBadges(pair, scope)}</div>
           <h2 class="event-title">${esc(event.salle || 'Lieu à confirmer')}</h2>
           <p class="event-place">${esc(parts.long)}${place ? ' — ' + esc(place) : ''}</p>
           ${description ? `<p class="event-desc">${esc(description)}</p>` : ''}

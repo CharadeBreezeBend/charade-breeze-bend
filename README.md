@@ -43,7 +43,7 @@ Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne
 
 Les textes et dates se modifient dans l’**interface d’administration maison** (`/admin/`), sans écrire de code. En local, le mode brouillon enregistre les essais uniquement dans le navigateur. Dans la future version publiée, un clic sur « Enregistrer et publier » créera un commit GitHub puis GitHub Pages actualisera le site.
 
-- **Agenda** : les dates à venir sont présentées en cartes lisibles, avec les boutons `＋ Ajouter une date` en haut, `Modifier`, `Masquer/Afficher` et `Supprimer`. Le formulaire gère ensemble le français et l’anglais : la date, l’heure, la salle, la ville et le statut sont communs, les descriptions sont saisies dans les deux langues.
+- **Agenda** : les dates à venir sont présentées en cartes lisibles, avec les boutons `＋ Ajouter une date` en haut, `Modifier`, `Masquer/Afficher` et `Supprimer`. Le formulaire gère ensemble le français et l’anglais : la date, l’heure, la salle, la ville et le statut sont communs, les descriptions sont saisies dans les deux langues. Une date passée affiche le badge `Date passée — à archiver` et le bouton `Déplacer vers les archives` : elle passe alors dans la rubrique Archives avec le badge `Archivée`.
 - **Archives** : les 49 concerts passés sont consultables et modifiables dans un espace séparé.
 - **Page d’accueil** : les quatre textes de chaque langue.
 - **Le groupe** : présentation, cinq musiciens (nom, rôle, biographie), résumé de l’histoire et texte intégral de Tristan, avec un sélecteur Français / English.
