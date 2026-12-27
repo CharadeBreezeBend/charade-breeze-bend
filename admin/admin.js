@@ -282,16 +282,23 @@
   function getPairs(scope) {
     const { fr, en } = pairArrays(scope);
     const present = (entry) => entry && typeof entry === 'object' && Object.keys(entry).length > 0;
-    return Array.from({ length: Math.max(fr.length, en.length) }, (_, i) => ({ fr: present(fr[i]) ? { ...fr[i] } : null, en: present(en[i]) ? { ...en[i] } : null }));
+    const pairs = Array.from({ length: Math.max(fr.length, en.length) }, (_, i) => ({ fr: present(fr[i]) ? { ...fr[i] } : null, en: present(en[i]) ? { ...en[i] } : null }));
+    return sortPairsByDate(scope, pairs);
   }
 
-  function splitPairs(scope, pairs) {
-    const sorted = pairs.slice().sort((a, b) => {
+  function sortPairsByDate(scope, pairs) {
+    return pairs.slice().sort((a, b) => {
       const da = (a.fr && a.fr.date) || (a.en && a.en.date) || '';
       const db = (b.fr && b.fr.date) || (b.en && b.en.date) || '';
+      if (!da && db) return 1;
+      if (da && !db) return -1;
       const byDate = scope === 'agenda' ? da.localeCompare(db) : db.localeCompare(da);
       return byDate || ((a.fr && a.fr.salle) || '').localeCompare((b.fr && b.fr.salle) || '');
     });
+  }
+
+  function splitPairs(scope, pairs) {
+    const sorted = sortPairsByDate(scope, pairs);
     return { fr: sorted.map((pair) => pair.fr || null), en: sorted.map((pair) => pair.en || null) };
   }
 
