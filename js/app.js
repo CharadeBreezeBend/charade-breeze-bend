@@ -50,6 +50,7 @@
   const homePlace = $('#home-place');
   const homeLead = $('#home-lead');
   const homeEvent = $('#home-event');
+  const homeStripText = $('#home-strip-text');
   const agendaList = $('#agenda-list');
   const aboutTitle = $('#about-title');
   const aboutKicker = $('#about-kicker');
@@ -247,6 +248,17 @@
     if (homeTitleEl && typeof content.titre === 'string') homeTitleEl.textContent = content.titre;
     if (homePlace && typeof content.lieu === 'string') homePlace.textContent = content.lieu;
     if (homeLead && typeof content.texte === 'string') homeLead.textContent = content.texte;
+    if (homeStripText && typeof content.texte_pied === 'string') homeStripText.textContent = content.texte_pied;
+  }
+
+  function applySiteSettings(settings) {
+    if (!settings || typeof settings !== 'object') return;
+    if (typeof settings.logo_accueil === 'string' && settings.logo_accueil.trim()) {
+      document.querySelectorAll('.home-logo').forEach((image) => { image.src = assetUrl(settings.logo_accueil); });
+    }
+    if (typeof settings.logo_entete === 'string' && settings.logo_entete.trim()) {
+      document.querySelectorAll('.brand-logo').forEach((image) => { image.src = assetUrl(settings.logo_entete); });
+    }
   }
 
   function applyGroupContent(content) {
@@ -353,9 +365,11 @@
       getJson(CONTENT_BASE + 'accueil.json'),
       agendaRequest,
       getJson(CONTENT_BASE + 'groupe.json'),
-      getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json')
+      getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json'),
+      getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json')
     ]);
     if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
+    if (results[4].status === 'fulfilled') applySiteSettings(results[4].value);
     try {
       if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
       else throw new Error(tr('Agenda indisponible', 'Agenda unavailable'));

@@ -171,6 +171,13 @@ content:
         description: "Texte affiché sous le titre et le lieu."
         options:
           maxlength: 800
+      - name: texte_pied
+        label: Texte du bandeau bas
+        type: string
+        required: true
+        description: "Phrase affichée en bas à gauche de l’accueil. Le trait arc-en-ciel et le lien Mentions légales ne sont pas modifiés."
+        options:
+          maxlength: 160
 
   - name: groupe
     label: Le groupe
@@ -439,6 +446,13 @@ content:
         required: true
         options:
           maxlength: 800
+      - name: texte_pied
+        label: Bottom strip text
+        type: string
+        required: true
+        description: "Text displayed at the bottom left of the home page. The rainbow rule and legal link are not changed."
+        options:
+          maxlength: 160
 
   - name: groupe_en
     label: The band — English

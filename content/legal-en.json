@@ -1,0 +1,44 @@
+{
+  "kicker": "Legal information",
+  "titre": "Legal notice\n& terms",
+  "mise_a_jour": "Last updated: 26 December 2026",
+  "intro": "This website is published by the band **Charade Breeze Bend — Pink Floyd Tribute Band**, hereinafter “the band” or “the publisher”. It is an information and artistic showcase website, with no online sales or payments.",
+  "sections": [
+    {
+      "titre": "Publisher and hosting",
+      "texte": "**Publisher:** Charade Breeze Bend — Pink Floyd Tribute Band. The band receives messages through its [official contact form](https://charade-breeze-bend.jimdosite.com/contact/).\n\n**Hosting:** GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States — GitHub Pages service."
+    },
+    {
+      "titre": "Purpose of the website",
+      "texte": "The website presents the band, its news, diary, portfolio, full concert filmed at La Ferme de Bel Ébat in Guyancourt and ways to contact it. The video player uses YouTube and the contact form opens the band’s previous website."
+    },
+    {
+      "titre": "Terms of use",
+      "texte": "By browsing this website, users accept these terms. If they do not accept them, they are invited not to use the website.\n\n- The website is intended for personal use and for discovering the band’s activities.\n- Users must not interfere with the website’s operation, disrupt access or extract its content on a massive scale.\n- Information and links are provided to help visitors discover the band; they do not constitute a commercial offer or a guarantee that an event will take place.\n- The band may change the website, its content and these terms at any time. The version published on this page is the applicable version."
+    },
+    {
+      "titre": "Intellectual property",
+      "texte": "Texts, photographs, graphic elements, the logo and videos presented here are protected by intellectual property law. The logo, photographs and introductory texts come from the band’s official website and are used to represent Charade Breeze Bend. Any reproduction or reuse, in whole or in part, for public or commercial purposes requires the band’s prior written permission.\n\nThe name Pink Floyd, its trademarks and its visuals belong to their respective owners. They are referenced as an artistic tribute: this is an independent tribute website, with no affiliation, partnership, sponsorship or endorsement by Pink Floyd."
+    },
+    {
+      "titre": "Liability and external links",
+      "texte": "Dates, venues, times and ticketing links are provided for information only and may be changed by organisers. The band strives to keep them up to date but cannot guarantee that every item is permanently accurate. Visitors are advised to check arrangements with the organiser before travelling.\n\nThe website links to third-party services: YouTube, Facebook, Instagram, Jimdo and the band’s previous website. Those services have their own terms and privacy policies; the band is not responsible for their availability or content."
+    },
+    {
+      "titre": "Personal data",
+      "texte": "The website offers no user accounts, newsletter or online payment, and uses no audience measurement or targeted advertising tools. No personal data is stored by the website itself.\n\nMessages sent to the band through the official form are processed solely to answer the request. That form is hosted by Jimdo and opens on another page. Under the GDPR, you have rights of access, rectification, erasure, restriction, objection and portability: you can exercise them with the band through the same form. You may also lodge a complaint with the French supervisory authority, the [CNIL](https://www.cnil.fr/)."
+    },
+    {
+      "titre": "Cookies",
+      "texte": "The website itself uses no advertising or analytics cookies of its own. Playing a video on YouTube may result in cookies being set and technical data being collected by Google, depending on the user’s choices and settings. See [Google’s privacy policy](https://policies.google.com/privacy?hl=en)."
+    },
+    {
+      "titre": "Links to this website",
+      "texte": "A simple hyperlink to any page of this website is permitted provided it does not suggest a non-existent affiliation, harm the band or conceal the origin of the content. Any integration into a third-party page, in particular in a frame or player, requires the band’s prior consent."
+    },
+    {
+      "titre": "Governing law",
+      "texte": "These terms are governed by French law. In the event of a dispute, the parties will first seek an amicable solution. Failing that, the competent French courts may hear the matter, subject to mandatory rules applicable to consumers.\n\n[A question about these terms? Use the Contact page.](../index.html#contact)"
+    }
+  ]
+}

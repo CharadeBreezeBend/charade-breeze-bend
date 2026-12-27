@@ -1,0 +1,44 @@
+{
+  "kicker": "Informations légales",
+  "titre": "Mentions légales\n& CGU",
+  "mise_a_jour": "Dernière mise à jour : 26 décembre 2026",
+  "intro": "Le présent site est édité par le groupe **Charade Breeze Bend — Pink Floyd Tribute Band**, ci-après « le groupe » ou « l’éditeur ». C’est un site d’information et de présentation artistique, sans vente en ligne ni paiement.",
+  "sections": [
+    {
+      "titre": "Éditeur et hébergement",
+      "texte": "**Éditeur :** Charade Breeze Bend — Pink Floyd Tribute Band. Le groupe reçoit les messages par son [formulaire de contact officiel](https://charade-breeze-bend.jimdosite.com/contact/).\n\n**Hébergement :** GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — service GitHub Pages."
+    },
+    {
+      "titre": "Objet du site",
+      "texte": "Le site présente le groupe, son actualité, son agenda, son portfolio, son concert intégral filmé à La Ferme de Bel Ébat à Guyancourt et les moyens de le contacter. Le lecteur vidéo utilise le service YouTube et le formulaire de contact ouvre le site historique du groupe."
+    },
+    {
+      "titre": "Conditions générales d’utilisation",
+      "texte": "En consultant ce site, l’utilisateur accepte les présentes conditions. S’il ne les accepte pas, il est invité à ne pas utiliser le site.\n\n- Le site est destiné à un usage personnel et à la découverte des activités du groupe.\n- L’utilisateur s’interdit de porter atteinte au fonctionnement du site, d’en perturber l’accès ou d’en extraire massivement les contenus.\n- Les informations et liens sont fournis pour faciliter la découverte du groupe ; ils ne constituent pas une offre commerciale ni une garantie de disponibilité d’un événement.\n- Le groupe peut faire évoluer le site, son contenu et les présentes conditions à tout moment. La version publiée sur cette page est la version applicable."
+    },
+    {
+      "titre": "Propriété intellectuelle",
+      "texte": "Les textes, photographies, éléments graphiques, logo et vidéos présentés sont protégés par le droit de la propriété intellectuelle. Le logo, les photographies et les textes de présentation proviennent du site officiel du groupe et sont utilisés pour représenter Charade Breeze Bend. Toute reproduction ou réutilisation, totale ou partielle, à des fins publiques ou commerciales, nécessite l’autorisation écrite préalable du groupe.\n\nLe nom Pink Floyd, ses marques et ses visuels appartiennent à leurs titulaires respectifs. Ils sont cités dans le cadre d’un hommage artistique : le présent site est un site de tribute indépendant, sans affiliation, partenariat, sponsorisation ni approbation de Pink Floyd."
+    },
+    {
+      "titre": "Responsabilité et liens externes",
+      "texte": "Les dates, lieux, horaires et liens de billetterie sont indiqués à titre informatif et peuvent être modifiés par les organisateurs. Le groupe s’efforce de les tenir à jour mais ne peut garantir l’exactitude permanente de chaque information. Il est recommandé de vérifier les modalités auprès de l’organisateur avant de se déplacer.\n\nLe site comporte des liens vers des services tiers : YouTube, Facebook, Instagram, Jimdo et le site historique du groupe. Ces services disposent de leurs propres conditions et politiques de confidentialité ; le groupe n’est pas responsable de leur disponibilité ni de leur contenu."
+    },
+    {
+      "titre": "Données personnelles",
+      "texte": "Le site ne propose ni compte utilisateur, ni newsletter, ni paiement en ligne, et n’utilise pas d’outil de mesure d’audience ou de publicité ciblée. Aucune donnée personnelle n’est enregistrée par le site lui-même.\n\nLes messages adressés au groupe via le formulaire officiel sont traités uniquement pour répondre à la demande. Ce formulaire est hébergé par Jimdo et s’ouvre sur une autre page. Conformément au RGPD, vous disposez de droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité : demandez-les au groupe par ce même formulaire. Vous pouvez également introduire une réclamation auprès de la [CNIL](https://www.cnil.fr/)."
+    },
+    {
+      "titre": "Cookies",
+      "texte": "Le site n’utilise pas de cookie publicitaire ou analytique qui lui soit propre. La lecture de la vidéo sur YouTube peut entraîner le dépôt de cookies et la collecte de données techniques par Google, selon les choix effectués par l’utilisateur et sa configuration. Vous pouvez consulter la [politique de confidentialité de Google](https://policies.google.com/privacy?hl=fr)."
+    },
+    {
+      "titre": "Liens vers ce site",
+      "texte": "Tout lien hypertexte simple vers l’une des pages du site est autorisé s’il ne suggère pas une affiliation inexistante, ne porte pas atteinte au groupe et ne masque pas l’origine du contenu. Toute intégration dans une page tierce, notamment dans un cadre ou un lecteur, nécessite l’accord préalable du groupe."
+    },
+    {
+      "titre": "Droit applicable",
+      "texte": "Les présentes conditions sont soumises au droit français. En cas de difficulté, les parties cherchent d’abord une solution amiable. À défaut, les juridictions françaises compétentes peuvent être saisies, sous réserve des règles impératives applicables aux consommateurs.\n\n[Une question sur ces conditions ? Passer par la page Contact.](index.html#contact)"
+    }
+  ]
+}

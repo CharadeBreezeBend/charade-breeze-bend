@@ -21,7 +21,10 @@
     accueilEn: 'content/en/accueil.json',
     groupeFr: 'content/groupe.json',
     groupeEn: 'content/en/groupe.json',
-    portfolio: 'content/portfolio.json'
+    portfolio: 'content/portfolio.json',
+    reglages: 'content/reglages.json',
+    legalFr: 'content/legal-fr.json',
+    legalEn: 'content/legal-en.json'
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -36,6 +39,7 @@
   let dirty = false;
   let modalDirty = false;
   let saving = false;
+  let pendingLogos = { accueil: null, entete: null };
 
   const authScreen = $('#auth-screen');
   const appShell = $('#admin-shell');
@@ -103,9 +107,14 @@
       return [key, await response.json()];
     }));
     state = Object.fromEntries(entries);
+    const baseState = state;
     try {
       const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-      if (saved && saved.version === 1 && saved.state && Object.keys(FILES).every((key) => key in saved.state)) state = saved.state;
+      if (saved && saved.version === 1 && saved.state) {
+        state = { ...baseState, ...saved.state };
+        state.accueilFr = { ...baseState.accueilFr, ...state.accueilFr };
+        state.accueilEn = { ...baseState.accueilEn, ...state.accueilEn };
+      }
     } catch (error) {
       console.warn('Brouillon local illisible, retour aux fichiers du site.');
     }
@@ -127,8 +136,8 @@
     const baseCommit = await github(`/git/commits/${ref.object.sha}`);
     const tree = [];
     for (const update of updates) {
-      const content = JSON.stringify(update.data, null, 2) + '\n';
-      const blob = await github('/git/blobs', { method: 'POST', body: { content: encodeBase64Utf8(content), encoding: 'base64' } });
+      const content = update.rawBase64 || encodeBase64Utf8(JSON.stringify(update.data, null, 2) + '\n');
+      const blob = await github('/git/blobs', { method: 'POST', body: { content, encoding: 'base64' } });
       tree.push({ path: update.path, mode: '100644', type: 'blob', sha: blob.sha });
     }
     const newTree = await github('/git/trees', { method: 'POST', body: { base_tree: baseCommit.tree.sha, tree } });
@@ -493,10 +502,14 @@
 
   function renderAccueil() {
     const doc = lang === 'fr' ? state.accueilFr : state.accueilEn;
-    setPage({ eyebrow: 'Contenu · Page d’accueil', title: 'Page d’accueil', sub: 'Les textes de la première page. Enregistrez chaque langue séparément.' }, true);
+    pendingLogos = { accueil: null, entete: null };
+    const mediaUrl = (path) => /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(String(path || '')) ? path : '../' + path;
+    const logoAccueil = state.reglages.logo_accueil || 'assets/img/logo-transparent.png';
+    const logoEntete = state.reglages.logo_entete || 'assets/img/logo-transparent.png';
+    setPage({ eyebrow: 'Contenu · Page d’accueil', title: 'Page d’accueil', sub: 'Les textes, les logos et la phrase du bandeau bas.' }, true);
     viewRoot.innerHTML = `<form id="accueil-form" class="form-layout" novalidate>
       <section class="form-section">
-        <div class="form-section-head"><h2>Textes de présentation</h2><p>${lang === 'fr' ? 'Version française' : 'English version'} · Les modifications sont publiées après enregistrement.</p></div>
+        <div class="form-section-head"><h2>Textes de présentation</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
         <div class="form-grid">
           <div class="field span-6"><label for="ac-kicker">Petite ligne au-dessus du titre</label><input id="ac-kicker" name="kicker" type="text" value="${esc(doc.kicker)}" required></div>
           <div class="field span-6"><label for="ac-titre">Grand titre</label><input id="ac-titre" name="titre" type="text" value="${esc(doc.titre)}" required><small>Sur une seule ligne, sans appuyer sur Entrée.</small></div>
@@ -504,20 +517,70 @@
           <div class="field"><label for="ac-texte">Texte de présentation</label><textarea id="ac-texte" name="texte" rows="5" required>${esc(doc.texte)}</textarea></div>
         </div>
       </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Logos et bandeau du bas</h2><p>Les deux logos sont communs aux versions française et anglaise. La phrase du bandeau se règle langue par langue.</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="ac-logo-home">Grand logo de l’accueil</label><div class="logo-preview"><img id="ac-logo-home-preview" src="${esc(mediaUrl(logoAccueil))}" alt="Aperçu du grand logo"></div><input id="ac-logo-home" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>PNG transparent conseillé, 2 Mo maximum. L’image choisie remplace le grand logo derrière les lueurs colorées.</small></div>
+          <div class="field span-6"><label for="ac-logo-head">Petit logo de l’en-tête</label><div class="logo-preview is-small"><img id="ac-logo-head-preview" src="${esc(mediaUrl(logoEntete))}" alt="Aperçu du petit logo d’en-tête"></div><input id="ac-logo-head" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>Affiché en haut à gauche du site, à côté du nom du groupe. PNG transparent conseillé, 2 Mo maximum.</small></div>
+          <div class="field"><label for="ac-texte-pied">Texte du bandeau bas de l’accueil</label><input id="ac-texte-pied" name="texte_pied" type="text" value="${esc(doc.texte_pied || '')}"><small>Le petit trait arc-en-ciel et le lien Mentions légales restent inchangés. Ce texte est propre à ${lang === 'fr' ? 'la version française' : 'la version anglaise'}.</small></div>
+        </div>
+      </section>
       <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Votre essai est conservé dans ce navigateur. Le site public ne change pas.' : 'L’enregistrement crée une version dans GitHub. Le site public est actualisé en une à deux minutes.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="accueil-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
+    const bindLogo = (inputId, previewId, key) => {
+      $('#' + inputId).addEventListener('change', (event) => {
+        const file = event.currentTarget.files && event.currentTarget.files[0];
+        if (!file) { pendingLogos[key] = null; return; }
+        if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { toast('Format d’image non reconnu. Utilisez un PNG, JPG, WebP ou SVG.', 'error'); event.currentTarget.value = ''; return; }
+        if (file.size > 2 * 1024 * 1024) { toast('Cette image dépasse 2 Mo. Choisissez une image plus légère.', 'error'); event.currentTarget.value = ''; return; }
+        pendingLogos[key] = file;
+        $('#' + previewId).src = URL.createObjectURL(file);
+        markDirty(true);
+      });
+    };
+    bindLogo('ac-logo-home', 'ac-logo-home-preview', 'accueil');
+    bindLogo('ac-logo-head', 'ac-logo-head-preview', 'entete');
     $('#accueil-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
+  }
+
+  function fileAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Impossible de lire l’image choisie.'));
+      reader.readAsDataURL(file);
+    });
   }
 
   async function saveAccueil(form) {
     const values = valuesFromForm(form);
-    const keys = ['kicker', 'titre', 'lieu', 'texte'];
+    const keys = ['kicker', 'titre', 'lieu', 'texte', 'texte_pied'];
     for (const key of keys) { values[key] = String(values[key] || '').trim(); if (!values[key]) throw new Error('Tous les champs de l’accueil sont nécessaires.'); }
     const key = lang === 'fr' ? 'accueilFr' : 'accueilEn';
     const path = lang === 'fr' ? FILES.accueilFr : FILES.accueilEn;
     const next = { ...state[key], ...values };
-    await commitFiles([{ path, data: next }], `Administration : modifier la page d’accueil (${lang === 'fr' ? 'français' : 'English'})`);
+    const updates = [{ path, data: next }];
+    const nextSettings = { ...state.reglages };
+    let logosChanged = false;
+    for (const [logoKey, settingName] of [['accueil', 'logo_accueil'], ['entete', 'logo_entete']]) {
+      const file = pendingLogos[logoKey];
+      if (!file) continue;
+      const dataUrl = await fileAsDataUrl(file);
+      if (LOCAL_DRAFT) {
+        nextSettings[settingName] = dataUrl;
+      } else {
+        const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' }[file.type];
+        const target = `assets/img/uploads/logo-${logoKey}-${Date.now()}.${extension}`;
+        updates.push({ path: target, rawBase64: dataUrl.split(',')[1] });
+        nextSettings[settingName] = target;
+      }
+      logosChanged = true;
+    }
+    if (logosChanged) updates.push({ path: FILES.reglages, data: nextSettings });
+    await commitFiles(updates, `Administration : modifier la page d’accueil (${lang === 'fr' ? 'français' : 'English'})`);
     state[key] = next;
+    if (logosChanged) state.reglages = nextSettings;
+    pendingLogos = { accueil: null, entete: null };
     dirty = false;
     toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour la page d’accueil.' : 'Page d’accueil enregistrée. Publication en cours sur GitHub Pages.');
   }
@@ -594,6 +657,52 @@
     dirty = false;
     toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour Le groupe.' : 'Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
     render();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Mentions légales & CGU                                              */
+  /* ------------------------------------------------------------------ */
+
+  function renderLegal() {
+    const doc = lang === 'fr' ? state.legalFr : state.legalEn;
+    setPage({ eyebrow: 'Contenu · Pages légales', title: 'Mentions légales', sub: 'Le contenu des pages Mentions légales & CGU. Les deux langues se modifient séparément.' }, true);
+    const sections = (doc.sections || []).map((section, index) => `<section class="form-section">
+      <div class="form-section-head"><h2>${index + 1}. ${esc(section.titre)}</h2></div>
+      <div class="form-grid">
+        <div class="field"><label for="legal-title-${index}">Titre de la rubrique</label><input id="legal-title-${index}" type="text" value="${esc(section.titre)}"></div>
+        <div class="field"><label for="legal-text-${index}">Texte de la rubrique</label><textarea id="legal-text-${index}" rows="${Math.min(18, Math.max(5, Math.ceil(section.texte.length / 95)))}">${esc(section.texte)}</textarea></div>
+      </div>
+    </section>`).join('');
+    viewRoot.innerHTML = `<form id="legal-form" class="form-layout" novalidate>
+      <section class="form-section">
+        <div class="form-section-head"><h2>En-tête de la page</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="legal-kicker">Petite ligne au-dessus du titre</label><input id="legal-kicker" type="text" value="${esc(doc.kicker)}"></div>
+          <div class="field span-6"><label for="legal-updated">Date de mise à jour</label><input id="legal-updated" type="text" value="${esc(doc.mise_a_jour)}"></div>
+          <div class="field span-6"><label for="legal-main-title">Grand titre</label><textarea id="legal-main-title" rows="2">${esc(doc.titre)}</textarea><small>Vous pouvez passer à la ligne entre « Mentions légales » et « CGU ».</small></div>
+          <div class="field span-6"><label for="legal-intro">Texte d’introduction (encadré)</label><textarea id="legal-intro" rows="4">${esc(doc.intro)}</textarea></div>
+          <div class="field"><div class="info-box">Mise en forme acceptée dans les textes : <code>**texte en gras**</code> et les liens <code>[nom du lien](https://adresse.fr)</code>. Pour une liste, mettre chaque ligne commençant par <code>- </code>, avec une ligne vide avant et après la liste. Conserver une ligne vide entre deux paragraphes.</div></div>
+        </div>
+      </section>
+      ${sections}
+      <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Votre essai est conservé dans ce navigateur. Le site public ne change pas.' : 'L’enregistrement met à jour la page publique correspondante après publication GitHub Pages.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="legal-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
+    </form>`;
+    $('#legal-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
+  }
+
+  async function saveLegal(form) {
+    const doc = lang === 'fr' ? state.legalFr : state.legalEn;
+    const value = (id) => $('#' + id).value.trim();
+    const next = { ...doc, kicker: value('legal-kicker'), titre: value('legal-main-title'), mise_a_jour: value('legal-updated'), intro: value('legal-intro') };
+    if (!next.kicker || !next.titre || !next.mise_a_jour || !next.intro) throw new Error('Tous les champs d’en-tête des mentions légales sont nécessaires.');
+    next.sections = (doc.sections || []).map((section, index) => ({ ...section, titre: value('legal-title-' + index), texte: value('legal-text-' + index) }));
+    if (next.sections.some((section) => !section.titre || !section.texte)) throw new Error('Chaque rubrique légale doit avoir un titre et un texte.');
+    const key = lang === 'fr' ? 'legalFr' : 'legalEn';
+    const path = lang === 'fr' ? FILES.legalFr : FILES.legalEn;
+    await commitFiles([{ path, data: next }], `Administration : modifier les mentions légales (${lang === 'fr' ? 'français' : 'English'})`);
+    state[key] = next;
+    dirty = false;
+    toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour les mentions légales.' : 'Mentions légales enregistrées. Publication en cours sur GitHub Pages.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -727,6 +836,7 @@
     if (section === 'agenda' || section === 'archives') renderAgendaView(section);
     else if (section === 'accueil') renderAccueil();
     else if (section === 'groupe') renderGroupe();
+    else if (section === 'legal') renderLegal();
     else renderPortfolio();
   }
 
@@ -758,11 +868,11 @@
       else if (button.dataset.action === 'archive-event') { if (saving) return; try { saving = true; button.disabled = true; await archiveEvent(index); } catch (error) { toast(readableError(error), 'error'); } finally { saving = false; } }
       else if (button.dataset.action === 'toggle-event') { if (saving) return; try { saving = true; button.disabled = true; await toggleEvent(scope, index); } catch (error) { toast(readableError(error), 'error'); render(); } finally { saving = false; } }
     });
-    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form')) markDirty(true); });
+    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form')) markDirty(true); });
     viewRoot.addEventListener('submit', async (event) => {
-      const form = event.target; if (!['accueil-form', 'groupe-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
+      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
       const button = $('button[type="submit"]', form);
-      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else await saveGroupe(form); dirty = false; render(); }
+      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else await saveGroupe(form); dirty = false; render(); }
       catch (error) { toast(readableError(error), 'error'); if (form.id === 'groupe-form') { /* les champs restent en place */ } }
       finally { saving = false; busyButton(button, false); }
     });
