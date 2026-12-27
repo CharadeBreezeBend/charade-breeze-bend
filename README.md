@@ -43,7 +43,7 @@ Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne
 
 Les textes, dates et photos se modifient dans **Pages CMS**, sans écrire de code. Les changements sont enregistrés dans GitHub puis publiés par GitHub Pages.
 
-- **Agenda** : le formulaire ne présente que les dates à venir, pour qu’il reste court et facile à utiliser. Ajouter, modifier, masquer ou supprimer une date ; pour supprimer, ouvrir le menu `⋯` de la fiche puis `Remove item`. Les archives passées sont dans un fichier séparé, pas dans le formulaire.
+- **Agenda** : le formulaire ne présente que les dates à venir, pour qu’il reste court et facile à utiliser. Le bouton `Tout réduire` replie les fiches ; `Ajouter un élément` crée une date. Pour supprimer une date, ouvrir le menu `⋯` en haut à droite de sa fiche puis `Supprimer l’élément`. Les archives passées sont dans un fichier séparé, pas dans le formulaire.
 - **Page d’accueil** : modifier la petite ligne, le grand titre, la ligne de lieu et le texte.
 - **Le groupe** : modifier la présentation, le résumé et le **texte intégral de Tristan** (champ `histoire_complete`, paragraphes séparés par une ligne vide), les rôles et biographies des musiciens, remplacer leurs portraits.
 - **Portfolio** : ajouter ou retirer des photos et les glisser pour changer leur ordre.
