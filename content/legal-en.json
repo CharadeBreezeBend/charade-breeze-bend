@@ -6,11 +6,11 @@
   "sections": [
     {
       "titre": "Publisher and hosting",
-      "texte": "**Publisher:** Charade Breeze Bend — Pink Floyd Tribute Band. The band receives messages through the contact form integrated into this website.\n\n**Hosting:** GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States — GitHub Pages service."
+      "texte": "**Publisher:** Charade Breeze Bend — Pink Floyd Tribute Band. The band receives messages at the email address shown on its Contact page.\n\n**Hosting:** GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States — GitHub Pages service."
     },
     {
       "titre": "Purpose of the website",
-      "texte": "The website presents the band, its news, diary, portfolio, full concert filmed at La Ferme de Bel Ébat in Guyancourt and ways to contact it. The video player uses YouTube. The contact form is integrated into this website and its delivery to the band’s inbox uses FormSubmit."
+      "texte": "The website presents the band, its news, diary, portfolio, full concert filmed at La Ferme de Bel Ébat in Guyancourt and ways to contact it. The video player uses YouTube. The button on the Contact page copies the band’s email address: the website itself sends no message and uses no third-party contact service."
     },
     {
       "titre": "Terms of use",
@@ -26,7 +26,7 @@
     },
     {
       "titre": "Personal data",
-      "texte": "The website offers no user accounts, newsletter or online payment, and uses no audience analytics or targeted advertising. No personal data is stored by the website itself.\n\nMessages sent to the band through the integrated contact form are delivered to the band’s inbox by the FormSubmit service. The information entered (name, email address, subject and message) is used only to reply to the request. Under the GDPR, you have rights of access, rectification, erasure, restriction, objection and portability: contact the band again using the same form. You may also lodge a complaint with the [CNIL](https://www.cnil.fr/)."
+      "texte": "The website offers no user accounts, newsletter or online payment, and uses no audience analytics or targeted advertising. No personal data is stored by the website itself.\n\nThe contact button only copies the band’s email address to the visitor’s clipboard; no message is sent or stored by the website. Emails then sent from the visitor’s own email application are used only to reply to the request. Under the GDPR, you have rights of access, rectification, erasure, restriction, objection and portability: request them from the band at the same email address. You may also lodge a complaint with the [CNIL](https://www.cnil.fr/)."
     },
     {
       "titre": "Cookies",

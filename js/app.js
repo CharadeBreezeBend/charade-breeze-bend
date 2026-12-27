@@ -82,7 +82,7 @@
   let portfolioPhotos = [];
   let lightboxIndex = 0;
   let contactRecipient = '';
-  let contactMessages = {};
+  let contactCopy = {};
 
   /* ---------------------------------------------------------------------
      OUTILS
@@ -294,15 +294,13 @@
     setText('contact-intro-fort', content.intro_fort);
     setText('contact-carte-eyebrow', content.carte_eyebrow);
     setText('contact-carte-texte', content.carte_texte);
-    setText('contact-accordion-ferme', content.accordeon_ferme);
-    setText('contact-accordion-ouvert', content.accordeon_ouvert);
-    setText('contact-submit-text', content.bouton);
+    setText('contact-copy-label', content.bouton);
     setText('contact-form-note', content.note);
     setText('contact-reseaux-titre', content.reseaux_titre);
     const title = document.getElementById('contact-title');
     if (title && typeof content.titre === 'string' && content.titre.trim()) { const text = title.firstChild; if (text && text.nodeType === Node.TEXT_NODE) text.textContent = content.titre.trim() + ' '; else title.insertBefore(document.createTextNode(content.titre.trim() + ' '), title.firstChild); }
     const cardTitle = document.getElementById('contact-carte-titre'); if (cardTitle && typeof content.carte_titre === 'string') cardTitle.textContent = content.carte_titre;
-    contactMessages = { succes: content.formulaire_succes || tr('Merci, votre message a bien été envoyé.', 'Thank you, your message has been sent.'), erreur: content.formulaire_erreur || tr('Le message n’a pas pu être envoyé. Réessayez.', 'Your message could not be sent. Please try again.'), indisponible: content.formulaire_indisponible || tr('Le formulaire est momentanément indisponible.', 'The form is temporarily unavailable.'), envoi: content.formulaire_envoi || tr('Envoi en cours…', 'Sending…') };
+    contactCopy = { bouton: content.bouton || tr('Prendre contact', 'Get in touch'), succes: content.copie_succes || tr('Adresse email copiée !', 'Email address copied!'), erreur: content.copie_erreur || tr('La copie automatique n’a pas fonctionné. Voici l’adresse à recopier :', 'Automatic copying failed. Here is the address to copy:') };
   }
 
   function applyCustomPages(pages) {
@@ -957,31 +955,28 @@
     lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
   }
 
-  /* Formulaire de contact intégré : envoi AJAX vers la messagerie du groupe via FormSubmit. */
-  const contactForm = $('#contact-form');
-  if (contactForm) {
-    contactForm.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const statusEl = $('#contact-form-status'); const submit = $('#contact-submit'); const label = $('#contact-submit-text');
-      const showStatus = (message, kind) => { if (statusEl) { statusEl.textContent = message; statusEl.classList.toggle('is-error', kind === 'error'); statusEl.classList.toggle('is-success', kind === 'success'); } };
-      if (contactForm.querySelector('[name="_honey"]').value) { contactForm.reset(); showStatus(contactMessages.succes || '', 'success'); return; }
-      if (!contactForm.checkValidity()) { contactForm.reportValidity(); return; }
-      if (!contactRecipient) { showStatus(contactMessages.indisponible || tr('Le formulaire est momentanément indisponible.', 'The form is temporarily unavailable.'), 'error'); return; }
-      const data = new FormData(contactForm);
-      const name = String(data.get('name') || '').trim(); const email = String(data.get('email') || '').trim(); const subject = String(data.get('subject') || '').trim(); const message = String(data.get('message') || '').trim();
-      if (!name || !email || !subject || !message) { contactForm.reportValidity(); return; }
-      const originalLabel = label.textContent; submit.disabled = true; label.textContent = contactMessages.envoi || tr('Envoi en cours…', 'Sending…'); showStatus('', '');
-      try {
-        const endpoint = 'https://formsubmit.co/ajax/' + encodeURIComponent(contactRecipient);
-        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ name, email, subject, message, _subject: 'Contact site — ' + subject, _template: 'table', _captcha: 'false' }) });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || result.success === false || result.success === 'false') throw new Error(result.message || ('HTTP ' + response.status));
-        contactForm.reset(); showStatus(contactMessages.succes || tr('Merci, votre message a bien été envoyé.', 'Thank you, your message has been sent.'), 'success');
-      } catch (error) {
-        console.warn('Envoi du formulaire de contact impossible :', error);
-        showStatus(contactMessages.erreur || tr('Le message n’a pas pu être envoyé. Réessayez.', 'Your message could not be sent. Please try again.'), 'error');
-      } finally {
-        submit.disabled = false; label.textContent = originalLabel;
+  /* Contact local : l’adresse est reconstituée puis copiée dans le presse-papiers. Aucun service extérieur. */
+  const contactCopyButton = $('#contact-copy-button');
+  if (contactCopyButton) {
+    let copyResetTimer = null;
+    contactCopyButton.addEventListener('click', async () => {
+      const label = $('#contact-copy-label'); const statusEl = $('#contact-copy-status');
+      const setStatus = (message, kind) => { if (!statusEl) return; statusEl.textContent = message; statusEl.classList.toggle('is-success', kind === 'success'); statusEl.classList.toggle('is-error', kind === 'error'); };
+      if (!contactRecipient) { setStatus(tr('Le contact par email n’est pas encore configuré.', 'Email contact is not configured yet.'), 'error'); return; }
+      let copied = false;
+      try { await navigator.clipboard.writeText(contactRecipient); copied = true; } catch (error) { console.warn('Copie directe impossible, essai de secours :', error); }
+      if (!copied) {
+        try {
+          const temporary = document.createElement('textarea'); temporary.value = contactRecipient; temporary.setAttribute('readonly', ''); temporary.style.position = 'fixed'; temporary.style.left = '-9999px'; document.body.appendChild(temporary); temporary.select(); copied = document.execCommand('copy'); temporary.remove();
+        } catch (error) { console.warn('Copie de secours impossible :', error); }
+      }
+      if (copied) {
+        label.textContent = contactCopy.succes; contactCopyButton.classList.add('is-copied');
+        setStatus(tr('Adresse copiée. Collez-la dans votre messagerie pour écrire au groupe.', 'Address copied. Paste it into your email app to write to the band.'), 'success');
+        if (copyResetTimer) window.clearTimeout(copyResetTimer);
+        copyResetTimer = window.setTimeout(() => { label.textContent = contactCopy.bouton; contactCopyButton.classList.remove('is-copied'); setStatus('', ''); }, 3200);
+      } else {
+        setStatus(contactCopy.erreur + ' ' + contactRecipient, 'error');
       }
     });
   }

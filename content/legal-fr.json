@@ -6,11 +6,11 @@
   "sections": [
     {
       "titre": "Éditeur et hébergement",
-      "texte": "**Éditeur :** Charade Breeze Bend — Pink Floyd Tribute Band. Le groupe reçoit les messages par le formulaire de contact intégré à ce site.\n\n**Hébergement :** GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — service GitHub Pages."
+      "texte": "**Éditeur :** Charade Breeze Bend — Pink Floyd Tribute Band. Le groupe reçoit les messages à l’adresse email indiquée sur sa page Contact.\n\n**Hébergement :** GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis — service GitHub Pages."
     },
     {
       "titre": "Objet du site",
-      "texte": "Le site présente le groupe, son actualité, son agenda, son portfolio, son concert intégral filmé à La Ferme de Bel Ébat à Guyancourt et les moyens de le contacter. Le lecteur vidéo utilise le service YouTube. Le formulaire de contact est intégré au site et son acheminement vers la messagerie du groupe utilise le service FormSubmit."
+      "texte": "Le site présente le groupe, son actualité, son agenda, son portfolio, son concert intégral filmé à La Ferme de Bel Ébat à Guyancourt et les moyens de le contacter. Le lecteur vidéo utilise le service YouTube. Le bouton de la page Contact copie l’adresse email du groupe : le site n’envoie aucun message et ne fait appel à aucun service extérieur pour le contact."
     },
     {
       "titre": "Conditions générales d’utilisation",
@@ -26,7 +26,7 @@
     },
     {
       "titre": "Données personnelles",
-      "texte": "Le site ne propose ni compte utilisateur, ni newsletter, ni paiement en ligne, et n’utilise pas d’outil de mesure d’audience ou de publicité ciblée. Aucune donnée personnelle n’est enregistrée par le site lui-même.\n\nLes messages adressés au groupe via le formulaire de contact intégré sont acheminés par le service FormSubmit vers la messagerie du groupe. Les informations saisies (nom, adresse email, objet et message) sont utilisées uniquement pour répondre à la demande. Conformément au RGPD, vous disposez de droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité : demandez-les au groupe en repassant par ce même formulaire. Vous pouvez également introduire une réclamation auprès de la [CNIL](https://www.cnil.fr/)."
+      "texte": "Le site ne propose ni compte utilisateur, ni newsletter, ni paiement en ligne, et n’utilise pas d’outil de mesure d’audience ou de publicité ciblée. Aucune donnée personnelle n’est enregistrée par le site lui-même.\n\nLe bouton de contact copie uniquement l’adresse email du groupe dans le presse-papiers du visiteur ; aucun message n’est envoyé ni enregistré par le site. Les emails envoyés ensuite depuis la messagerie du visiteur sont utilisés uniquement pour répondre à sa demande. Conformément au RGPD, vous disposez de droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité : demandez-les au groupe à cette même adresse email. Vous pouvez également introduire une réclamation auprès de la [CNIL](https://www.cnil.fr/)."
     },
     {
       "titre": "Cookies",

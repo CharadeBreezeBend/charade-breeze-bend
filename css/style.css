@@ -1293,3 +1293,7 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
 @media (max-width: 620px) {
   .contact-accordion-toggle { width: 100%; padding-inline: 20px; white-space: normal; }
 }
+.contact-copy-area { margin-top: 24px; }
+.contact-main .contact-copy-button.is-copied { background: #9be477; border-color: #9be477; color: #07110a; transform: none; box-shadow: 0 10px 30px rgba(155,228,119,.16); }
+.contact-copy-area .contact-form-status { margin-top: 13px !important; }
+.contact-copy-area .contact-small { margin-top: 11px; }
