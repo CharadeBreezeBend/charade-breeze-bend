@@ -5,11 +5,5 @@
     "ville": "Cergy (95)",
     "description": "Horaires et billetterie : informations à venir.",
     "publie": true
-  },
-  {
-    "date": "2027-06-27",
-    "salle": "petit gars",
-    "ville": "tours",
-    "publie": false
   }
 ]
