@@ -8,6 +8,9 @@
   const API_ROOT = 'https://api.github.com';
   const API = `${API_ROOT}/repos/${OWNER}/${REPO}`;
   const TOKEN_KEY = 'cbb-admin-token-v1';
+  const DRAFT_KEY = 'cbb-admin-draft-v1';
+  const LOCAL_DRAFT = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const SAVE_LABEL = LOCAL_DRAFT ? 'Enregistrer dans le brouillon' : 'Enregistrer et publier';
   const PUBLIC_URL = 'https://charadebreezebend.github.io/charade-breeze-bend/';
   const FILES = {
     agendaFr: 'content/agenda.json',
@@ -93,7 +96,33 @@
     state = Object.fromEntries(entries);
   }
 
+  async function loadLocalDraft() {
+    const entries = await Promise.all(Object.entries(FILES).map(async ([key, path]) => {
+      const response = await fetch(`../${path}?t=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Fichier local introuvable : ' + path);
+      return [key, await response.json()];
+    }));
+    state = Object.fromEntries(entries);
+    try {
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (saved && saved.version === 1 && saved.state && Object.keys(FILES).every((key) => key in saved.state)) state = saved.state;
+    } catch (error) {
+      console.warn('Brouillon local illisible, retour aux fichiers du site.');
+    }
+  }
+
   async function commitFiles(updates, message) {
+    if (LOCAL_DRAFT) {
+      const draft = { ...state };
+      for (const update of updates) {
+        const key = Object.keys(FILES).find((name) => FILES[name] === update.path);
+        if (!key) throw new Error('Fichier inconnu dans le brouillon local : ' + update.path);
+        draft[key] = update.data;
+      }
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), state: draft }));
+      await new Promise((resolve) => setTimeout(resolve, 280));
+      return 'local-draft';
+    }
     const ref = await github(`/git/ref/heads/${BRANCH}`);
     const baseCommit = await github(`/git/commits/${ref.object.sha}`);
     const tree = [];
@@ -161,6 +190,11 @@
   }
 
   function logout() {
+    if (LOCAL_DRAFT) {
+      localStorage.removeItem(DRAFT_KEY);
+      window.location.reload();
+      return;
+    }
     localStorage.removeItem(TOKEN_KEY);
     token = '';
     githubUser = null;
@@ -197,7 +231,7 @@
     dirty = value;
     const banner = $('#page-status');
     banner.hidden = !dirty;
-    banner.textContent = 'Modifications non enregistrées. Elles ne seront publiques qu’après « Enregistrer et publier ».';
+    banner.textContent = LOCAL_DRAFT ? 'Modifications non enregistrées dans le brouillon local.' : 'Modifications non enregistrées. Elles ne seront publiques qu’après « Enregistrer et publier ».';
   }
 
   function isoDateObject(iso) {
@@ -331,7 +365,7 @@
     ], `Administration : ${nextValue ? 'afficher' : 'masquer'} la date du ${date}`);
     if (scope === 'agenda') { state.agendaFr = next.fr; state.agendaEn = next.en; }
     else { state.archivesFr = next.fr; state.archivesEn = next.en; }
-    toast(nextValue ? 'Date de nouveau publiée sur le site.' : 'Date masquée. Elle est conservée dans le formulaire.');
+    toast(LOCAL_DRAFT ? (nextValue ? 'Date réaffichée dans le brouillon local.' : 'Date masquée dans le brouillon local.') : (nextValue ? 'Date de nouveau publiée sur le site.' : 'Date masquée. Elle est conservée dans le formulaire.'));
     render();
   }
 
@@ -354,7 +388,7 @@
     ], `Administration : déplacer la date du ${event.date} vers les archives`);
     state.agendaFr = nextAgenda.fr; state.agendaEn = nextAgenda.en;
     state.archivesFr = nextArchives.fr; state.archivesEn = nextArchives.en;
-    toast('Date déplacée dans les archives. Le site public est mis à jour.');
+    toast(LOCAL_DRAFT ? 'Date déplacée dans les archives du brouillon local.' : 'Date déplacée dans les archives. Le site public est mis à jour.');
     render();
   }
 
@@ -426,7 +460,7 @@
           <div class="field"><label for="ac-texte">Texte de présentation</label><textarea id="ac-texte" name="texte" rows="5" required>${esc(doc.texte)}</textarea></div>
         </div>
       </section>
-      <div class="form-footer"><p class="hint">L’enregistrement crée une version dans GitHub. Le site public est actualisé en une à deux minutes.</p><div class="actions"><button type="button" class="btn btn-secondary" id="accueil-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">Enregistrer et publier</button></div></div>
+      <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Votre essai est conservé dans ce navigateur. Le site public ne change pas.' : 'L’enregistrement crée une version dans GitHub. Le site public est actualisé en une à deux minutes.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="accueil-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
     $('#accueil-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
   }
@@ -441,7 +475,7 @@
     await commitFiles([{ path, data: next }], `Administration : modifier la page d’accueil (${lang === 'fr' ? 'français' : 'English'})`);
     state[key] = next;
     dirty = false;
-    toast('Page d’accueil enregistrée. Publication en cours sur GitHub Pages.');
+    toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour la page d’accueil.' : 'Page d’accueil enregistrée. Publication en cours sur GitHub Pages.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -487,7 +521,7 @@
           ${fieldHtml('gr-histoire-complete', 'Texte intégral de Tristan', doc.histoire_complete, { rows: 16, hint: 'Conserver une ligne vide entre deux paragraphes. Ce texte est signé par Tristan : mieux vaut ne pas le réécrire.' })}
         </div>
       </section>
-      <div class="form-footer"><p class="hint">Les changements concernent uniquement la langue affichée. Pensez à enregistrer aussi l’autre langue si le fond change.</p><div class="actions"><button type="button" class="btn btn-secondary" id="groupe-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">Enregistrer et publier</button></div></div>
+      <div class="form-footer"><p class="hint">Les changements concernent uniquement la langue affichée. Pensez à enregistrer aussi l’autre langue si le fond change.${LOCAL_DRAFT ? ' Les essais restent dans ce navigateur.' : ''}</p><div class="actions"><button type="button" class="btn btn-secondary" id="groupe-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
     $('#groupe-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
   }
@@ -514,7 +548,7 @@
     await commitFiles([{ path, data: next }], `Administration : modifier la page Le groupe (${lang === 'fr' ? 'français' : 'English'})`);
     state[key] = next;
     dirty = false;
-    toast('Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
+    toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour Le groupe.' : 'Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
     render();
   }
 
@@ -572,7 +606,7 @@
             <div class="field span-6"><label for="ev-desc-en"><span class="lang-tag">EN</span>Additional information</label><textarea id="ev-desc-en" name="descriptionEn" rows="4" placeholder="Times, free entry, support act…">${esc(enDesc)}</textarea></div>
             ${base.image ? `<div class="field"><p class="info-box">Une affiche est déjà associée à cette date ; elle est conservée.</p></div>` : ''}
           </div><p class="form-error" id="modal-error" role="alert" hidden></p></div>
-          <div class="modal-foot"><p class="confirm-note">Un seul enregistrement met à jour les versions française et anglaise.</p><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="submit" class="btn btn-primary">Enregistrer et publier</button></div>
+          <div class="modal-foot"><p class="confirm-note">Un seul enregistrement met à jour les versions française et anglaise.</p><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div>
         </form>
       </div>
     </div>`;
@@ -591,7 +625,7 @@
         await saveEvent(scope, index, values);
         saving = false;
         closeModal(true);
-        toast(index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.');
+        toast(LOCAL_DRAFT ? (index === null ? 'Date ajoutée au brouillon local.' : 'Date modifiée dans le brouillon local.') : (index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.'));
         render();
       } catch (error) {
         saving = false;
@@ -610,14 +644,14 @@
     const parts = dateParts(event.date);
     modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
       <div class="modal-head"><div><p class="eyebrow">Suppression définitive</p><h2 id="delete-modal-title">Supprimer cette date ?</h2></div><button type="button" class="modal-close" aria-label="Fermer">×</button></div>
-      <div class="modal-body"><p class="delete-summary"><strong>${esc(parts.long)}</strong><br>${esc(event.salle || 'Lieu à confirmer')}${event.ville ? ' — ' + esc(event.ville) : ''}</p><p>La date sera retirée du site, dans les versions française et anglaise. L’enregistrement est immédiat.</p><p class="info-box">Pour simplement la retirer sans la perdre, fermez cette fenêtre et choisissez « Masquer ». En cas de suppression, l’historique GitHub permet de restaurer une version précédente.</p><p class="form-error" id="delete-error" role="alert" hidden></p></div>
+      <div class="modal-body"><p class="delete-summary"><strong>${esc(parts.long)}</strong><br>${esc(event.salle || 'Lieu à confirmer')}${event.ville ? ' — ' + esc(event.ville) : ''}</p><p>${LOCAL_DRAFT ? 'La date sera retirée du brouillon local, dans les versions française et anglaise. Le site public n’est pas modifié.' : 'La date sera retirée du site, dans les versions française et anglaise. L’enregistrement est immédiat.'}</p><p class="info-box">Pour simplement la retirer sans la perdre, fermez cette fenêtre et choisissez « Masquer ». ${LOCAL_DRAFT ? 'Vous pouvez aussi tout remettre à zéro avec « Effacer le brouillon ».' : 'En cas de suppression, l’historique GitHub permet de restaurer une version précédente.'}</p><p class="form-error" id="delete-error" role="alert" hidden></p></div>
       <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="button" class="btn btn-danger" id="confirm-delete">Supprimer définitivement</button></div>
     </div></div>`;
     modalDirty = false; document.body.style.overflow = 'hidden';
     $('#confirm-delete').addEventListener('click', async (event) => {
       const button = event.currentTarget; const errorBox = $('#delete-error');
       if (saving) return;
-      try { saving = true; busyButton(button, true, 'Suppression…'); await deleteEvent(scope, index); saving = false; closeModal(true); toast('Date supprimée du site.'); render(); }
+      try { saving = true; busyButton(button, true, 'Suppression…'); await deleteEvent(scope, index); saving = false; closeModal(true); toast(LOCAL_DRAFT ? 'Date supprimée du brouillon local.' : 'Date supprimée du site.'); render(); }
       catch (error) { saving = false; busyButton(button, false); errorBox.textContent = readableError(error); errorBox.hidden = false; }
     });
   }
@@ -690,6 +724,32 @@
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
     window.addEventListener('beforeunload', (event) => { if (dirty || modalDirty) { event.preventDefault(); event.returnValue = ''; } });
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+    if (LOCAL_DRAFT) {
+      try {
+        await loadLocalDraft();
+        authScreen.hidden = true;
+        appShell.hidden = false;
+        $('#draft-banner').hidden = false;
+        document.title = 'Mode brouillon local — Administration';
+        const account = $('#github-login').closest('.side-account > span');
+        account.innerHTML = '<span class="status-dot"></span> <strong>Mode brouillon local</strong>';
+        $('#logout-btn').textContent = 'Effacer le brouillon';
+        $('#reset-draft').addEventListener('click', () => {
+          if (confirm('Effacer toutes les modifications du brouillon local et revenir aux fichiers d’origine ?')) {
+            localStorage.removeItem(DRAFT_KEY);
+            window.location.reload();
+          }
+        });
+        section = 'agenda';
+        lang = 'fr';
+        dirty = false;
+        render();
+      } catch (error) {
+        showLoginError('Impossible de charger le mode brouillon local : ' + error.message);
+      }
+      return;
+    }
 
     const stored = localStorage.getItem(TOKEN_KEY);
     if (stored) await connect(stored, true);

@@ -4,9 +4,9 @@ Site du groupe **Charade Breeze Bend, Pink Floyd Tribute Band**, autour de son c
 
 Adresse publique : <https://CharadeBreezeBend.github.io/charade-breeze-bend/>
 
-Interface d’administration maison : <https://charadebreezebend.github.io/charade-breeze-bend/admin/>
+Interface d’administration maison, **en test local uniquement** : <http://localhost:8765/admin/>
 
-> Cette interface est statique et se connecte directement à l’API GitHub avec une clé personnelle limitée au dépôt. Les contenus restent stockés dans GitHub, pas chez un prestataire CMS.
+> La branche `admin-locale` contient l’administration en cours de validation. Elle n’est pas publiée : sur `main` et sur le site public, `/admin/` n’existe pas. En local, l’interface s’ouvre automatiquement en mode brouillon : les essais restent dans le navigateur et aucune clé GitHub n’est demandée.
 
 ## Les pages
 
@@ -41,7 +41,7 @@ Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne
 
 ## Modifier le contenu
 
-Les textes et dates se modifient dans l’**interface d’administration maison** (`/admin/`), sans écrire de code. Un clic sur « Enregistrer et publier » crée un commit GitHub puis GitHub Pages actualise le site.
+Les textes et dates se modifient dans l’**interface d’administration maison** (`/admin/`), sans écrire de code. En local, le mode brouillon enregistre les essais uniquement dans le navigateur. Dans la future version publiée, un clic sur « Enregistrer et publier » créera un commit GitHub puis GitHub Pages actualisera le site.
 
 - **Agenda** : les dates à venir sont présentées en cartes lisibles, avec les boutons `＋ Ajouter une date` en haut, `Modifier`, `Masquer/Afficher` et `Supprimer`. Le formulaire gère ensemble le français et l’anglais : la date, l’heure, la salle, la ville et le statut sont communs, les descriptions sont saisies dans les deux langues.
 - **Archives** : les 49 concerts passés sont consultables et modifiables dans un espace séparé.
@@ -49,7 +49,7 @@ Les textes et dates se modifient dans l’**interface d’administration maison*
 - **Le groupe** : présentation, cinq musiciens (nom, rôle, biographie), résumé de l’histoire et texte intégral de Tristan, avec un sélecteur Français / English.
 - **Portfolio** : consultation du nombre de photos ; l’ajout et le classement des images ne sont pas encore gérés dans cette première version.
 
-La connexion utilise une clé GitHub fine-grained limitée à ce dépôt (`Contents: Read and write`), stockée uniquement dans le navigateur. Le code de l’interface est dans `admin/`. L’ancienne configuration `.pages.yml` reste disponible à titre de secours, mais Pages CMS n’est plus l’outil d’administration principal.
+La future version publiée utilisera une clé GitHub fine-grained limitée à ce dépôt (`Contents: Read and write`), stockée uniquement dans le navigateur. Le code de l’interface est dans `admin/`. L’ancienne configuration `.pages.yml` reste disponible à titre de secours, mais Pages CMS n’est plus l’outil d’administration principal.
 
 ## Technique
 

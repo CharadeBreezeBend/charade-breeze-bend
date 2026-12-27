@@ -6,13 +6,13 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#0b0b0f">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'self'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'self'; object-src 'none'">
   <title>Administration — Charade Breeze Bend</title>
   <link rel="icon" type="image/png" href="../assets/img/favicon-256.png">
   <link rel="stylesheet" href="../assets/fonts/Dosis.css">
   <link rel="stylesheet" href="../assets/fonts/Catamaran.css">
-  <link rel="stylesheet" href="admin.css?v=4">
-  <script defer src="admin.js?v=4"></script>
+  <link rel="stylesheet" href="admin.css?v=5">
+  <script defer src="admin.js?v=5"></script>
 </head>
 <body class="admin-body">
   <!-- Connexion à GitHub : jeton limité au dépôt, conservé uniquement par le navigateur. -->
@@ -82,6 +82,10 @@
           </div>
         </div>
       </header>
+      <div class="draft-banner" id="draft-banner" hidden>
+        <div><strong>Mode brouillon local</strong><span>Vos essais restent dans ce navigateur. Rien n’est envoyé sur GitHub et le site public ne change pas.</span></div>
+        <button type="button" id="reset-draft">Effacer le brouillon</button>
+      </div>
       <div id="page-status" class="page-status" role="status" hidden></div>
       <div id="view-root"></div>
     </main>

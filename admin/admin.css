@@ -101,6 +101,10 @@ input:focus, textarea:focus { border-color: rgba(255,255,255,.65); box-shadow: 0
 .lang-switch button:hover { color: #fff; }
 .lang-switch button.is-active { color: #101014; background: #fff; }
 .page-status { max-width: 1150px; margin: 21px auto -5px; padding: 10px 14px; border: 1px solid rgba(255,211,90,.25); border-radius: 10px; color: #ffe6a4; background: rgba(255,211,90,.065); font-size: 12px; }
+.draft-banner { display: flex; align-items: center; justify-content: space-between; gap: 15px 24px; flex-wrap: wrap; max-width: 1150px; margin: 23px auto -9px; padding: 13px 16px; border: 1px solid rgba(94,216,242,.3); border-radius: 11px; background: rgba(94,216,242,.07); color: rgba(222,247,252,.86); font-size: 12px; }
+.draft-banner strong { margin-right: 9px; color: #b7f1ff; font-weight: 800; letter-spacing: .035em; }
+.draft-banner button { flex: none; padding: 6px 11px; border: 1px solid rgba(94,216,242,.35); border-radius: 99px; background: transparent; color: #b7f1ff; font-size: 11px; font-weight: 600; }
+.draft-banner button:hover { background: rgba(94,216,242,.12); color: #fff; }
 .view { max-width: 1150px; margin: 29px auto 0; }
 .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 17px; }
 .section-summary { margin: 0; color: var(--faint); font-size: 12px; }
