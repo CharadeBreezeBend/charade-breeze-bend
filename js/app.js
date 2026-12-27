@@ -405,11 +405,21 @@
       getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
       getJson(IS_EN ? '../content/pages.json' : 'content/pages.json')
     ]);
-    if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
-    if (results[4].status === 'fulfilled') applySiteSettings(results[4].value);
-    if (results[5].status === 'fulfilled') applyCustomPages(results[5].value);
+    // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
+    // Le site public GitHub n’utilise jamais ce stockage du navigateur.
+    let localTest = null;
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+      try { const saved = JSON.parse(localStorage.getItem('cbb-admin-draft-v1') || 'null'); if (saved && saved.version === 1 && saved.state) localTest = saved.state; } catch (_) { localTest = null; }
+    }
+    const hasLocal = (key) => !!localTest && Object.prototype.hasOwnProperty.call(localTest, key);
+    const localOr = (key, fallback) => hasLocal(key) ? localTest[key] : fallback;
+    if (localTest || results[0].status === 'fulfilled') applyHomeContent(localOr(IS_EN ? 'accueilEn' : 'accueilFr', results[0].value));
+    if (localTest || results[4].status === 'fulfilled') applySiteSettings(localOr('reglages', results[4].value));
+    if (localTest || results[5].status === 'fulfilled') applyCustomPages(localOr('pages', results[5].value));
     try {
-      if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
+      const localAgenda = [...((IS_EN ? localTest && localTest.agendaEn : localTest && localTest.agendaFr) || []), ...((IS_EN ? localTest && localTest.archivesEn : localTest && localTest.archivesFr) || [])];
+      if (hasLocal(IS_EN ? 'agendaEn' : 'agendaFr')) renderAgenda(localAgenda);
+      else if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
       else throw new Error(tr('Agenda indisponible', 'Agenda unavailable'));
     } catch (error) {
       console.error(tr('Erreur de chargement de l’agenda', 'Unable to load the tour dates'), error);
@@ -417,9 +427,10 @@
         agendaList.innerHTML = '<div class="agenda-empty"><strong>' + tr('Agenda momentanément indisponible.', 'Tour dates temporarily unavailable.') + '</strong><span>' + tr('Revenez dans quelques instants.', 'Please check back shortly.') + '</span></div>';
       }
     }
-    if (results[2].status === 'fulfilled') applyGroupContent(results[2].value);
+    if (localTest || results[2].status === 'fulfilled') applyGroupContent(localOr(IS_EN ? 'groupeEn' : 'groupeFr', results[2].value));
     try {
-      if (results[3].status === 'fulfilled') renderPortfolio(results[3].value);
+      if (hasLocal('portfolio')) renderPortfolio(localTest.portfolio);
+      else if (results[3].status === 'fulfilled') renderPortfolio(results[3].value);
       else throw new Error(tr('Portfolio indisponible', 'Portfolio unavailable'));
     } catch (error) {
       console.error(tr('Erreur de chargement du portfolio', 'Unable to load the portfolio'), error);

@@ -28,9 +28,15 @@
   async function loadLegal() {
     if (!main) return;
     try {
-      const response = await fetch(base + 'content/legal-' + (isEn ? 'en' : 'fr') + '.json', { cache: 'no-cache' });
-      if (!response.ok) return;
-      const data = await response.json();
+      let data = null;
+      if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+        try { const saved = JSON.parse(localStorage.getItem('cbb-admin-draft-v1') || 'null'); if (saved && saved.version === 1 && saved.state) data = saved.state[isEn ? 'legalEn' : 'legalFr'] || null; } catch (_) { data = null; }
+      }
+      if (!data) {
+        const response = await fetch(base + 'content/legal-' + (isEn ? 'en' : 'fr') + '.json', { cache: 'no-cache' });
+        if (!response.ok) return;
+        data = await response.json();
+      }
       const title = String(data.titre || '').split('\n').map(esc).join('<br>');
       main.innerHTML = `<p class="kicker"><span class="beam" aria-hidden="true"></span>${esc(data.kicker)}</p>
         <h1>${title}</h1>
@@ -44,9 +50,15 @@
 
   async function loadBrandLogo() {
     try {
-      const response = await fetch(base + 'content/reglages.json', { cache: 'no-cache' });
-      if (!response.ok) return;
-      const settings = await response.json();
+      let settings = null;
+      if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+        try { const saved = JSON.parse(localStorage.getItem('cbb-admin-draft-v1') || 'null'); if (saved && saved.version === 1 && saved.state) settings = saved.state.reglages || null; } catch (_) { settings = null; }
+      }
+      if (!settings) {
+        const response = await fetch(base + 'content/reglages.json', { cache: 'no-cache' });
+        if (!response.ok) return;
+        settings = await response.json();
+      }
       const path = String(settings.logo_entete || '').trim();
       if (!path) return;
       const url = /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(path) ? path : base + path;

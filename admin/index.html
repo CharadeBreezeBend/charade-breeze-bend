@@ -11,8 +11,8 @@
   <link rel="icon" type="image/png" href="../assets/img/favicon-256.png">
   <link rel="stylesheet" href="../assets/fonts/Dosis.css">
   <link rel="stylesheet" href="../assets/fonts/Catamaran.css">
-  <link rel="stylesheet" href="admin.css?v=16">
-  <script defer src="admin.js?v=16"></script>
+  <link rel="stylesheet" href="admin.css?v=17">
+  <script defer src="admin.js?v=17"></script>
 </head>
 <body class="admin-body">
   <!-- Connexion à GitHub : jeton limité au dépôt, conservé uniquement par le navigateur. -->
@@ -67,7 +67,7 @@
         <button type="button" data-nav="pages"><span class="nav-ico" aria-hidden="true">▤</span><span>Pages</span></button>
       </nav>
       <div class="side-bottom">
-        <a class="side-link" href="../index.html" target="_blank" rel="noopener">Voir le site public <span aria-hidden="true">↗</span></a>
+        <a class="side-link" id="site-preview-link" href="../index.html" target="_blank" rel="noopener">Voir le site local <span aria-hidden="true">↗</span></a>
         <div class="side-account"><span><span class="status-dot"></span> Connecté : <strong id="github-login">…</strong></span><button type="button" id="logout-btn">Se déconnecter</button></div>
       </div>
     </aside>
@@ -87,8 +87,8 @@
         </div>
       </header>
       <div class="draft-banner" id="draft-banner" hidden>
-        <div><strong>Mode test local</strong><span>Vos essais restent dans ce navigateur. Rien n’est envoyé sur GitHub et le site public ne change pas.</span></div>
-        <button type="button" id="reset-draft">Effacer les essais locaux</button>
+        <div><strong>Mode test local</strong><span>Vos essais sont enregistrés dans ce navigateur et affichés sur le site local. Rien n’est envoyé sur GitHub : le vrai site public reste inchangé.</span></div>
+        <button type="button" id="reset-draft">Supprimer les tests</button>
       </div>
       <div id="page-status" class="page-status" role="status" hidden></div>
       <div id="view-root"></div>

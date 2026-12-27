@@ -10,7 +10,7 @@
   const TOKEN_KEY = 'cbb-admin-token-v1';
   const DRAFT_KEY = 'cbb-admin-draft-v1';
   const LOCAL_DRAFT = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-  const SAVE_LABEL = LOCAL_DRAFT ? 'Enregistrer pour tester' : 'Enregistrer et publier';
+  const SAVE_LABEL = LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Enregistrer et publier';
   const PUBLIC_URL = 'https://charadebreezebend.github.io/charade-breeze-bend/';
   const FILES = {
     agendaFr: 'content/agenda.json',
@@ -215,8 +215,10 @@
 
   function logout() {
     if (LOCAL_DRAFT) {
-      localStorage.removeItem(DRAFT_KEY);
-      window.location.reload();
+      if (confirm('Supprimer tous les tests locaux et revenir au contenu d’origine ?')) {
+        localStorage.removeItem(DRAFT_KEY);
+        window.location.reload();
+      }
       return;
     }
     localStorage.removeItem(TOKEN_KEY);
@@ -908,7 +910,7 @@
     const isNew = editingPageIndex === null;
     setPage({ eyebrow: 'Contenu · Pages personnalisées', title: isNew ? 'Nouvelle page' : 'Modifier la page', sub: 'Composez la page avec des blocs. Elle sera accessible à l’adresse ' + PUBLIC_URL + '#page/' + (pageDraft.slug || 'adresse-simple') + '.' }, false);
     const blocks = pageDraft.sections.map((section, index) => pageSectionHtml(section, index, pageDraft.sections.length)).join('');
-    viewRoot.innerHTML = `<div class="form-layout"><section class="form-section"><div class="form-section-head"><h2>Informations de la page</h2><p>Le contenu d’une page personnalisée est le même dans les versions française et anglaise.</p></div><div class="form-grid"><div class="field span-6"><label for="page-titre">Titre de la page</label><input id="page-titre" type="text" value="${esc(pageDraft.titre || '')}" placeholder="Exemple : Actualités"></div><div class="field span-6"><label for="page-slug">Adresse de la page (fin de l’URL)</label><input id="page-slug" type="text" value="${esc(pageDraft.slug || '')}" placeholder="adresse-simple" autocomplete="off"><small class="address-help">Exemple : <strong>monsite.fr/adresse-simple</strong>. Lettres minuscules, chiffres et tirets uniquement. Adresse complète de cette page : <strong id="page-address-preview">${esc(PUBLIC_URL)}#page/${esc(pageDraft.slug || 'adresse-simple')}</strong></small></div><div class="field span-6"><label for="page-menu">Affichage dans le menu principal</label><select id="page-menu"><option value="off"${pageDraft.menu ? '' : ' selected'}>Hors menu — accessible par son adresse seulement</option><option value="on"${pageDraft.menu ? ' selected' : ''}>Ajouter dans le menu principal</option></select></div></div></section><div class="page-blocks">${blocks || '<div class="empty-state"><strong>Page vide</strong>Ajoutez un premier bloc de contenu ci-dessous.</div>'}</div><div class="page-add-blocks"><span>Ajouter un bloc :</span><button type="button" class="btn btn-secondary" data-add-section="texte">＋ Texte</button><button type="button" class="btn btn-secondary" data-add-section="box">＋ Encadré</button><button type="button" class="btn btn-secondary" data-add-section="diaporama">＋ Diaporama d’images</button></div><div class="page-save-footer"><div><strong>Enregistrer la page</strong><p>${LOCAL_DRAFT ? 'Mode test : la page est enregistrée sur cet ordinateur uniquement. Le vrai site ne change pas.' : 'La page et son éventuel lien dans le menu seront publiés sur le site.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="page-cancel">Quitter sans enregistrer</button><button type="button" class="btn btn-primary" id="page-save">${LOCAL_DRAFT ? 'Enregistrer la page' : 'Publier la page'}</button></div></div></div>`;
+    viewRoot.innerHTML = `<div class="form-layout"><section class="form-section"><div class="form-section-head"><h2>Informations de la page</h2><p>Le contenu d’une page personnalisée est le même dans les versions française et anglaise.</p></div><div class="form-grid"><div class="field span-6"><label for="page-titre">Titre de la page</label><input id="page-titre" type="text" value="${esc(pageDraft.titre || '')}" placeholder="Exemple : Actualités"></div><div class="field span-6"><label for="page-slug">Adresse de la page (fin de l’URL)</label><input id="page-slug" type="text" value="${esc(pageDraft.slug || '')}" placeholder="adresse-simple" autocomplete="off"><small class="address-help">Exemple : <strong>monsite.fr/adresse-simple</strong>. Lettres minuscules, chiffres et tirets uniquement. Adresse complète de cette page : <strong id="page-address-preview">${esc(PUBLIC_URL)}#page/${esc(pageDraft.slug || 'adresse-simple')}</strong></small></div><div class="field span-6"><label for="page-menu">Affichage dans le menu principal</label><select id="page-menu"><option value="off"${pageDraft.menu ? '' : ' selected'}>Hors menu — accessible par son adresse seulement</option><option value="on"${pageDraft.menu ? ' selected' : ''}>Ajouter dans le menu principal</option></select></div></div></section><div class="page-blocks">${blocks || '<div class="empty-state"><strong>Page vide</strong>Ajoutez un premier bloc de contenu ci-dessous.</div>'}</div><div class="page-add-blocks"><span>Ajouter un bloc :</span><button type="button" class="btn btn-secondary" data-add-section="texte">＋ Texte</button><button type="button" class="btn btn-secondary" data-add-section="box">＋ Encadré</button><button type="button" class="btn btn-secondary" data-add-section="diaporama">＋ Diaporama d’images</button></div><div class="page-save-footer"><div><strong>Enregistrer la page</strong><p>${LOCAL_DRAFT ? 'Mode test : la page est enregistrée sur cet ordinateur uniquement. Le vrai site ne change pas.' : 'La page et son éventuel lien dans le menu seront publiés sur le site.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="page-cancel">Quitter sans enregistrer</button><button type="button" class="btn btn-primary" id="page-save">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier la page'}</button></div></div></div>`;
     $('#page-titre').addEventListener('input', (event) => { markDirty(true); if (isNew && !pageDraft.slug) { $('#page-slug').value = slugifyPage(event.target.value); $('#page-address-preview').textContent = PUBLIC_URL + '#page/' + $('#page-slug').value; } });
     $('#page-slug').addEventListener('input', () => { markDirty(true); $('#page-address-preview').textContent = PUBLIC_URL + '#page/' + (slugifyPage($('#page-slug').value) || 'adresse-simple'); });
     $('#page-menu').addEventListener('change', () => markDirty(true));
@@ -1151,9 +1153,10 @@
         document.title = 'Mode test local — Administration';
         const account = $('#github-login').closest('.side-account > span');
         account.innerHTML = '<span class="status-dot"></span> <strong>Mode test local</strong>';
-        $('#logout-btn').textContent = 'Effacer les essais locaux';
+        $('#logout-btn').textContent = 'Supprimer les tests';
+        $('#site-preview-link').innerHTML = 'Voir le site local <span aria-hidden="true">↗</span>';
         $('#reset-draft').addEventListener('click', () => {
-          if (confirm('Effacer tous les essais locaux et revenir aux fichiers d’origine ?')) {
+          if (confirm('Supprimer tous les tests locaux et revenir au contenu d’origine ?')) {
             localStorage.removeItem(DRAFT_KEY);
             window.location.reload();
           }
