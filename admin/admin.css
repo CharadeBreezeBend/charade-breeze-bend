@@ -209,6 +209,8 @@ input[type="file"]::file-selector-button { margin-right: 11px; padding: 7px 11px
 .page-save-footer p { margin: 0; max-width: 470px; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
 .page-save-footer .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-left: auto; }
 .page-save-footer .btn-primary { min-height: 47px; padding-inline: 23px; font-size: 13.5px; }
+.address-help { line-height: 1.65 !important; }
+.address-help strong { color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
 .portfolio-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 20px; max-height: 420px; overflow: auto; padding: 2px; }
 .portfolio-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); opacity: .8; }
 .info-box { margin-top: 15px; padding: 11px 14px; border-left: 2px solid var(--cyan); border-radius: 0 8px 8px 0; background: rgba(94,216,242,.055); color: var(--muted); font-size: 12px; }
