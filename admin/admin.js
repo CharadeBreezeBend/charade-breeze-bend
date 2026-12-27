@@ -25,7 +25,9 @@
     reglages: 'content/reglages.json',
     legalFr: 'content/legal-fr.json',
     legalEn: 'content/legal-en.json',
-    pages: 'content/pages.json'
+    pages: 'content/pages.json',
+    contactFr: 'content/contact.json',
+    contactEn: 'content/en/contact.json'
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -121,6 +123,7 @@
         state = { ...baseState, ...saved.state };
         state.accueilFr = { ...baseState.accueilFr, ...state.accueilFr };
         state.accueilEn = { ...baseState.accueilEn, ...state.accueilEn };
+        state.reglages = { ...baseState.reglages, ...state.reglages };
       }
     } catch (error) {
       console.warn('Essai local illisible, retour aux fichiers du site.');
@@ -778,6 +781,88 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Page Contact, réseaux sociaux et email                              */
+  /* ------------------------------------------------------------------ */
+
+  function decodeContactEmail(code) {
+    if (!Array.isArray(code) || !code.length) return '';
+    try { return String.fromCharCode(...code.slice().reverse()); } catch (_) { return ''; }
+  }
+
+  function encodeContactEmail(email) {
+    return email ? Array.from(email).reverse().map((char) => char.charCodeAt(0)) : [];
+  }
+
+  function renderContact() {
+    const doc = lang === 'fr' ? state.contactFr : state.contactEn;
+    const settings = state.reglages;
+    setPage({ eyebrow: 'Contenu · Page Contact', title: 'Contact', sub: 'Les textes de la page, les réseaux sociaux et l’adresse email de contact.' }, true);
+    const networks = (Array.isArray(settings.reseaux) ? settings.reseaux : []).map((network) => `<div class="contact-network" data-network-id="${esc(network.id)}">
+      <div class="form-grid">
+        <div class="field"><label>Nom affiché</label><input class="contact-network-nom" type="text" value="${esc(network.nom || '')}"></div>
+        <div class="field"><label>Pseudo ou texte affiché à droite</label><input class="contact-network-pseudo" type="text" value="${esc(network.pseudo || '')}"></div>
+        <div class="field span-6"><label>Adresse du lien</label><input class="contact-network-url" type="url" value="${esc(network.url || '')}" placeholder="https://…"></div>
+        <label class="contact-network-active"><input class="contact-network-visible" type="checkbox"${network.actif !== false ? ' checked' : ''}> <span>Afficher ce réseau sur le site</span></label>
+      </div>
+    </div>`).join('');
+    const email = decodeContactEmail(settings.email_code);
+    viewRoot.innerHTML = `<form id="contact-form" class="form-layout" novalidate>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Textes de la page</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="contact-kicker">Petite phrase au-dessus du titre</label><input id="contact-kicker" type="text" value="${esc(doc.kicker || '')}"></div>
+          <div class="field span-6"><label for="contact-titre">Titre de la page</label><input id="contact-titre" type="text" value="${esc(doc.titre || '')}"></div>
+          <div class="field span-6"><label for="contact-intro">Texte d’introduction</label><textarea id="contact-intro" rows="4">${esc(doc.intro || '')}</textarea></div>
+          <div class="field span-6"><label for="contact-intro-fort">Fin de l’introduction en gras</label><textarea id="contact-intro-fort" rows="4">${esc(doc.intro_fort || '')}</textarea></div>
+          <div class="field span-6"><label for="contact-carte-eyebrow">Petite ligne de la carte principale</label><input id="contact-carte-eyebrow" type="text" value="${esc(doc.carte_eyebrow || '')}"></div>
+          <div class="field span-6"><label for="contact-carte-titre">Titre de la carte principale</label><input id="contact-carte-titre" type="text" value="${esc(doc.carte_titre || '')}"></div>
+          <div class="field"><label for="contact-carte-texte">Texte de la carte principale</label><textarea id="contact-carte-texte" rows="5">${esc(doc.carte_texte || '')}</textarea></div>
+          <div class="field"><label for="contact-bouton">Texte du bouton du formulaire</label><input id="contact-bouton" type="text" value="${esc(doc.bouton || '')}"></div>
+          <div class="field span-6"><label for="contact-bouton-lien">Lien du formulaire de contact</label><input id="contact-bouton-lien" type="url" value="${esc(doc.bouton_lien || '')}" placeholder="https://…"></div>
+          <div class="field span-6"><label for="contact-note">Petite note sous le bouton</label><input id="contact-note" type="text" value="${esc(doc.note || '')}"></div>
+          <div class="field"><label for="contact-reseaux-titre">Titre de la colonne des réseaux</label><input id="contact-reseaux-titre" type="text" value="${esc(doc.reseaux_titre || '')}"></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Réseaux sociaux et liens</h2><p>Ces réglages sont communs aux versions française et anglaise. Modifiez le nom affiché, le pseudo et l’adresse du lien. Décochez « Afficher » pour retirer un réseau du site.</p></div>
+        <div class="contact-networks">${networks}</div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Email de contact</h2><p>Une seule adresse. Elle n’apparaît pas en clair dans la page publique : elle est enregistrée brouillée et reconstituée au clic sur « Écrire par email ».</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="contact-email">Adresse email</label><input id="contact-email" type="email" value="${esc(email)}" placeholder="adresse@gmail.com" autocomplete="off"><small>Laisser vide pour ne pas proposer de contact par email.</small></div>
+          <div class="field"><div class="info-box">Cette protection gêne les robots simples, sans être une garantie absolue contre le spam. Le bouton public ouvre le logiciel de messagerie avec l’adresse reconstituée uniquement au clic.</div></div>
+        </div>
+      </section>
+      <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Les modifications sont visibles sur le site local après enregistrement. Rien n’est envoyé sur GitHub.' : 'L’enregistrement met à jour la page publique après publication GitHub Pages.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="contact-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
+    </form>`;
+    $('#contact-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées de la page Contact ?')) { dirty = false; render(); } });
+  }
+
+  async function saveContact(form) {
+    const value = (id) => $('#' + id).value.trim();
+    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-bouton', 'contact-bouton-lien', 'contact-note', 'contact-reseaux-titre'];
+    for (const id of keys) { if (!value(id)) throw new Error('Tous les textes de la page Contact sont nécessaires.'); }
+    if (!/^https?:\/\//i.test(value('contact-bouton-lien'))) throw new Error('Le lien du formulaire doit commencer par https://.');
+    const old = lang === 'fr' ? state.contactFr : state.contactEn;
+    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), bouton: value('contact-bouton'), bouton_lien: value('contact-bouton-lien'), note: value('contact-note'), reseaux_titre: value('contact-reseaux-titre') };
+    const networks = $$('.contact-network').map((row) => {
+      const read = (selector) => row.querySelector(selector).value.trim();
+      const url = read('.contact-network-url'); const nom = read('.contact-network-nom');
+      if (!nom || !/^https?:\/\//i.test(url)) throw new Error('Chaque réseau doit avoir un nom et un lien commençant par https://.');
+      return { id: row.dataset.networkId, nom, pseudo: read('.contact-network-pseudo'), url, actif: row.querySelector('.contact-network-visible').checked };
+    });
+    const email = value('contact-email');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('L’adresse email n’est pas valide. Exemple : adresse@gmail.com.');
+    const nextSettings = { ...state.reglages, reseaux: networks, email_code: encodeContactEmail(email) };
+    const key = lang === 'fr' ? 'contactFr' : 'contactEn';
+    const path = lang === 'fr' ? FILES.contactFr : FILES.contactEn;
+    await commitFiles([{ path, data: next }, { path: FILES.reglages, data: nextSettings }], `Administration : modifier la page Contact (${lang === 'fr' ? 'français' : 'English'})`);
+    state[key] = next; state.reglages = nextSettings; dirty = false;
+    toast(LOCAL_DRAFT ? 'Contact enregistré. Ouvre « Voir le site local » pour voir le résultat.' : 'Contact enregistré. Publication en cours sur GitHub Pages.');
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Mentions légales & CGU                                              */
   /* ------------------------------------------------------------------ */
 
@@ -1194,6 +1279,7 @@
     if (section === 'agenda' || section === 'archives') renderAgendaView(section);
     else if (section === 'accueil') renderAccueil();
     else if (section === 'groupe') renderGroupe();
+    else if (section === 'contact') renderContact();
     else if (section === 'legal') renderLegal();
     else if (section === 'pages') { if (pageDraft) renderPageEditor(); else renderPages(); }
     else renderPortfolio();
@@ -1228,11 +1314,11 @@
       else if (button.dataset.action === 'archive-event') { if (saving) return; try { saving = true; button.disabled = true; await archiveEvent(index); } catch (error) { toast(readableError(error), 'error'); } finally { saving = false; } }
       else if (button.dataset.action === 'toggle-event') { if (saving) return; try { saving = true; button.disabled = true; await toggleEvent(scope, index); } catch (error) { toast(readableError(error), 'error'); render(); } finally { saving = false; } }
     });
-    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form')) markDirty(true); });
+    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form, #contact-form')) markDirty(true); });
     viewRoot.addEventListener('submit', async (event) => {
-      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
+      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form', 'contact-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
       const button = $('button[type="submit"]', form);
-      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else await saveGroupe(form); dirty = false; render(); }
+      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else if (form.id === 'contact-form') await saveContact(form); else await saveGroupe(form); dirty = false; render(); }
       catch (error) { toast(readableError(error), 'error'); if (form.id === 'groupe-form') { /* les champs restent en place */ } }
       finally { saving = false; busyButton(button, false); }
     });

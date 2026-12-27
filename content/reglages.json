@@ -1,4 +1,35 @@
 {
   "logo_accueil": "assets/img/logo-transparent.png",
-  "logo_entete": "assets/img/logo-transparent.png"
+  "logo_entete": "assets/img/logo-transparent.png",
+  "reseaux": [
+    {
+      "id": "youtube",
+      "nom": "YouTube",
+      "pseudo": "@charadebreezebend",
+      "url": "https://www.youtube.com/@charadebreezebend",
+      "actif": true
+    },
+    {
+      "id": "facebook",
+      "nom": "Facebook",
+      "pseudo": "CBB92",
+      "url": "https://www.facebook.com/CBB92",
+      "actif": true
+    },
+    {
+      "id": "instagram",
+      "nom": "Instagram",
+      "pseudo": "@cbb_floyd",
+      "url": "https://www.instagram.com/cbb_floyd",
+      "actif": true
+    },
+    {
+      "id": "site",
+      "nom": "Site historique",
+      "pseudo": "charade-breeze-bend.jimdosite.com",
+      "url": "https://charade-breeze-bend.jimdosite.com/",
+      "actif": true
+    }
+  ],
+  "email_code": []
 }

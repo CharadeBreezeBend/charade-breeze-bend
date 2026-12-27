@@ -260,6 +260,58 @@
     if (typeof settings.logo_entete === 'string' && settings.logo_entete.trim()) {
       document.querySelectorAll('.brand-logo').forEach((image) => { image.src = assetUrl(settings.logo_entete); });
     }
+    if (Array.isArray(settings.reseaux)) {
+      const activeNetworks = settings.reseaux.filter((network) => network && network.id && network.actif !== false && /^https?:\/\//i.test(network.url || ''));
+      const navSocials = $$('.nav-social');
+      ['youtube', 'facebook', 'instagram'].forEach((id, index) => {
+        const network = activeNetworks.find((item) => item.id === id);
+        if (navSocials[index]) {
+          navSocials[index].hidden = !network;
+          if (network) { navSocials[index].href = network.url; navSocials[index].title = network.nom || id; navSocials[index].setAttribute('aria-label', (network.nom || id) + ' — ' + tr('nouvel onglet', 'new tab')); }
+        }
+      });
+      const links = $('#contact-links');
+      const icons = { youtube: 'assets/img/symboles/cochon.png', facebook: 'assets/img/symboles/vache.png', instagram: 'assets/img/symboles/pyramide.svg' };
+      if (links) links.innerHTML = activeNetworks.map((network) => `<a href="${esc(network.url)}" target="_blank" rel="noopener"><span class="contact-link-label">${icons[network.id] ? `<img class="contact-link-icon" src="${esc(assetUrl(icons[network.id]))}" alt="" width="34" height="30" aria-hidden="true">` : ''}<span class="contact-link-name">${esc(network.nom || network.id)}</span></span><span class="contact-link-handle">${esc(network.pseudo || '')} <span class="ext-arrow" aria-hidden="true">→</span></span></a>`).join('');
+      const schema = document.querySelector('script[type="application/ld+json"]');
+      if (schema) {
+        try { const data = JSON.parse(schema.textContent); if (data && typeof data === 'object') { data.sameAs = activeNetworks.filter((network) => network.id !== 'site').map((network) => network.url); schema.textContent = JSON.stringify(data); } } catch (_) { /* le référencement reste inchangé */ }
+      }
+    }
+    const slot = $('#contact-email-slot');
+    if (slot) {
+      slot.innerHTML = '';
+      let email = '';
+      if (Array.isArray(settings.email_code) && settings.email_code.length) {
+        try { email = String.fromCharCode(...settings.email_code.slice().reverse()); } catch (_) { email = ''; }
+      }
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'btn btn-secondary contact-email-button'; button.id = 'contact-email-button';
+        button.innerHTML = `<span aria-hidden="true">✉</span> ${tr('Écrire par email', 'Send an email')} <span class="ext-arrow" aria-hidden="true">→</span>`;
+        button.addEventListener('click', () => { window.location.href = 'mailto:' + email; });
+        const hint = document.createElement('p'); hint.className = 'contact-email-hint'; hint.textContent = tr('Ouvre votre logiciel de messagerie. L’adresse est reconstituée uniquement au clic.', 'Opens your email app. The address is reconstructed only when clicked.');
+        slot.append(button, hint);
+      }
+    }
+  }
+
+  function applyContactContent(content) {
+    if (!content || typeof content !== 'object') return;
+    const setText = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string') element.textContent = value; };
+    setText('contact-kicker', content.kicker);
+    setText('contact-intro', content.intro);
+    setText('contact-intro-fort', content.intro_fort);
+    setText('contact-carte-eyebrow', content.carte_eyebrow);
+    setText('contact-carte-texte', content.carte_texte);
+    setText('contact-form-button-text', content.bouton);
+    setText('contact-form-note', content.note);
+    setText('contact-reseaux-titre', content.reseaux_titre);
+    const title = document.getElementById('contact-title');
+    if (title && typeof content.titre === 'string' && content.titre.trim()) { const text = title.firstChild; if (text && text.nodeType === Node.TEXT_NODE) text.textContent = content.titre.trim() + ' '; else title.insertBefore(document.createTextNode(content.titre.trim() + ' '), title.firstChild); }
+    const cardTitle = document.getElementById('contact-carte-titre'); if (cardTitle && typeof content.carte_titre === 'string') cardTitle.textContent = content.carte_titre;
+    const link = document.getElementById('contact-form-link');
+    if (link && typeof content.bouton_lien === 'string' && /^https?:\/\//i.test(content.bouton_lien)) link.href = content.bouton_lien;
   }
 
   function applyCustomPages(pages) {
@@ -410,7 +462,8 @@
       getJson(CONTENT_BASE + 'groupe.json'),
       getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json'),
       getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
-      getJson(IS_EN ? '../content/pages.json' : 'content/pages.json')
+      getJson(IS_EN ? '../content/pages.json' : 'content/pages.json'),
+      getJson(CONTENT_BASE + 'contact.json')
     ]);
     // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
     // Le site public GitHub n’utilise jamais ce stockage du navigateur.
@@ -423,6 +476,7 @@
     if (localTest || results[0].status === 'fulfilled') applyHomeContent(localOr(IS_EN ? 'accueilEn' : 'accueilFr', results[0].value));
     if (localTest || results[4].status === 'fulfilled') applySiteSettings(localOr('reglages', results[4].value));
     if (localTest || results[5].status === 'fulfilled') applyCustomPages(localOr('pages', results[5].value));
+    if (localTest || results[6].status === 'fulfilled') applyContactContent(localOr(IS_EN ? 'contactEn' : 'contactFr', results[6].value));
     try {
       const localAgenda = [...((IS_EN ? localTest && localTest.agendaEn : localTest && localTest.agendaFr) || []), ...((IS_EN ? localTest && localTest.archivesEn : localTest && localTest.archivesFr) || [])];
       if (hasLocal(IS_EN ? 'agendaEn' : 'agendaFr')) renderAgenda(localAgenda);

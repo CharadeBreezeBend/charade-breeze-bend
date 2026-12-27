@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Aperçu du site Charade Breeze Bend : logo, prisme arc-en-ciel et concert filmé à Bel Ébat.">
   <link rel="apple-touch-icon" href="assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="assets/img/favicon-256.png">
-  <link rel="stylesheet" href="css/style.css?v=20261226-refonte53">
-  <script defer src="js/chapters.js?v=20261226-refonte53"></script>
-  <script defer src="js/app.js?v=20261226-refonte53"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261226-refonte55">
+  <script defer src="js/chapters.js?v=20261226-refonte55"></script>
+  <script defer src="js/app.js?v=20261226-refonte55"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,7 +152,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg?v=20261226-refonte53" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg?v=20261226-refonte55" aria-hidden="true" tabindex="-1">
         <source src="assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -542,26 +542,24 @@ On parle, on parle, mais voilà que notre « band » est au complet ! La vie n'e
       <div class="wrap">
         <header class="page-head page-head-contact">
           <div>
-            <p class="kicker"><span class="beam" aria-hidden="true"></span>Une question, un projet, une date ?</p>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="contact-kicker">Une question, un projet, une date ?</span></p>
             <h2 id="contact-title">Contact<img class="title-symbol title-symbol-main" src="assets/img/symboles/poignee-de-main.svg" alt="" width="24" height="24" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            Une demande d’information, une envie de nous faire jouer ou simplement de nous laisser un message ?
-            <strong>Écrivez-nous directement.</strong>
-          </p>
+          <p class="page-intro"><span id="contact-intro">Une demande d’information, une envie de nous faire jouer ou simplement de nous laisser un message ?</span> <strong id="contact-intro-fort">Écrivez-nous directement.</strong></p>
         </header>
 
         <div class="contact-grid">
           <article class="contact-main">
-            <p class="contact-eyebrow">Formulaire officiel</p>
-            <h3>Nous écrire</h3>
-            <p>Nous recevons les messages envoyés depuis le formulaire de contact de notre site. C’est notre canal officiel pour toute demande de concert, de partenariat ou d’information.</p>
-            <a class="btn btn-solid" href="https://charade-breeze-bend.jimdosite.com/contact/" target="_blank" rel="noopener">Ouvrir le formulaire de contact <span class="ext-arrow" aria-hidden="true">→</span></a>
-            <p class="contact-small">Le formulaire s’ouvre sur notre ancien site.</p>
+            <p class="contact-eyebrow" id="contact-carte-eyebrow">Formulaire officiel</p>
+            <h3 id="contact-carte-titre">Nous écrire</h3>
+            <p id="contact-carte-texte">Nous recevons les messages envoyés depuis le formulaire de contact de notre site. C’est notre canal officiel pour toute demande de concert, de partenariat ou d’information.</p>
+            <a class="btn btn-solid" id="contact-form-link" href="https://charade-breeze-bend.jimdosite.com/contact/" target="_blank" rel="noopener"><span id="contact-form-button-text">Ouvrir le formulaire de contact</span> <span class="ext-arrow" aria-hidden="true">→</span></a>
+            <p class="contact-small" id="contact-form-note">Le formulaire s’ouvre sur notre ancien site.</p>
+            <div class="contact-email-slot" id="contact-email-slot"></div>
           </article>
           <aside class="contact-aside" aria-label="Nos réseaux officiels">
-            <p class="contact-eyebrow">Nous suivre et nous retrouver</p>
-            <div class="contact-links">
+            <p class="contact-eyebrow" id="contact-reseaux-titre">Nous suivre et nous retrouver</p>
+            <div class="contact-links" id="contact-links">
               <a href="https://www.youtube.com/@charadebreezebend" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="assets/img/symboles/cochon.png" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">YouTube</span></span><span class="contact-link-handle">@charadebreezebend <span class="ext-arrow" aria-hidden="true">→</span></span></a>
               <a href="https://www.facebook.com/CBB92" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="assets/img/symboles/vache.png" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">Facebook</span></span><span class="contact-link-handle">CBB92 <span class="ext-arrow" aria-hidden="true">→</span></span></a>
               <a href="https://www.instagram.com/cbb_floyd" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="assets/img/symboles/pyramide.svg" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">Instagram</span></span><span class="contact-link-handle">@cbb_floyd <span class="ext-arrow" aria-hidden="true">→</span></span></a>
