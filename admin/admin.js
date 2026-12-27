@@ -40,6 +40,9 @@
   let modalDirty = false;
   let saving = false;
   let pendingLogos = { accueil: null, entete: null };
+  let pendingPortraits = new Map();
+  let memberSeq = 0;
+  const MEMBER_COLOR_NAMES = ['', 'rouge', 'orange', 'jaune', 'vert', 'cyan', 'violet'];
 
   const authScreen = $('#auth-screen');
   const appShell = $('#admin-shell');
@@ -594,17 +597,43 @@
     return `<div class="${fieldClass}"><label for="${id}">${esc(label)}</label><textarea id="${id}" rows="${rows}">${esc(value || '')}</textarea>${hint ? `<small>${hint}</small>` : ''}</div>`;
   }
 
+  function memberEditorHtml(frMember, enMember, index, uid, forcedColor) {
+    const fr = frMember || {};
+    const en = enMember || {};
+    const base = frMember ? fr : (enMember || {});
+    const guessed = Number.isInteger(base.couleur) && base.couleur >= 1 && base.couleur <= 6 ? base.couleur : (index % 6) + 1;
+    const color = forcedColor || (Number.isInteger(en.couleur) && !frMember ? en.couleur : guessed);
+    const portrait = base.portrait || '';
+    const mediaUrl = (path) => /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(String(path || '')) ? path : '../' + path;
+    const preview = portrait ? mediaUrl(portrait) : '../assets/img/logo-transparent.png';
+    const colorName = MEMBER_COLOR_NAMES[color] || 'colorée';
+    return `<details class="member-edit" data-member-uid="${uid}" data-original-portrait="${esc(portrait)}" data-color="${color}">
+      <summary><span class="member-thumb c${color}"><img src="${esc(preview)}" alt=""></span><strong class="member-summary-name">${esc(base.nom || 'Nouveau musicien')}</strong> <span class="member-summary-role">${esc(fr.role || en.role || '')}</span><small>${esc(colorName)} · Fiche ${index + 1}</small></summary>
+      <div class="member-edit-body"><div class="form-grid">
+        <div class="field span-6"><label for="gm-nom-${uid}">Nom</label><input id="gm-nom-${uid}" class="member-nom" type="text" value="${esc(base.nom || '')}" placeholder="Nom du musicien"></div>
+        <div class="field span-6"><label for="gm-portrait-${uid}">Portrait</label><div class="member-portrait-edit"><img class="member-portrait-preview" src="${esc(preview)}" alt=""><div><input id="gm-portrait-${uid}" class="member-portrait-input" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG, JPG ou WebP · 3 Mo maximum.<br>La lueur ${esc(colorName)} derrière le portrait est conservée automatiquement.</small></div></div></div>
+        <div class="field span-6"><label for="gm-role-fr-${uid}"><span class="lang-tag">FR</span>Rôle</label><input id="gm-role-fr-${uid}" class="member-role-fr" type="text" value="${esc(fr.role || '')}" placeholder="Chant / Guitare rythmique"></div>
+        <div class="field span-6"><label for="gm-role-en-${uid}"><span class="lang-tag">EN</span>Role</label><input id="gm-role-en-${uid}" class="member-role-en" type="text" value="${esc(en.role || '')}" placeholder="Vocals / Rhythm guitar"></div>
+        <div class="field span-6"><label for="gm-bio-fr-${uid}"><span class="lang-tag">FR</span>Biographie</label><textarea id="gm-bio-fr-${uid}" class="member-bio-fr" rows="6">${esc(fr.bio || '')}</textarea></div>
+        <div class="field span-6"><label for="gm-bio-en-${uid}"><span class="lang-tag">EN</span>Biography</label><textarea id="gm-bio-en-${uid}" class="member-bio-en" rows="6">${esc(en.bio || '')}</textarea></div>
+        <div class="field"><div class="member-edit-bottom"><span>Pastille derrière le portrait : <strong>${esc(colorName)}</strong></span><button type="button" class="btn btn-danger member-delete">Supprimer ce musicien</button></div></div>
+      </div></div>
+    </details>`;
+  }
+
   function renderGroupe() {
     const doc = lang === 'fr' ? state.groupeFr : state.groupeEn;
-    setPage({ eyebrow: 'Contenu · Le groupe', title: 'Le groupe', sub: 'Les textes présentant les musiciens et leur histoire. Les portraits restent inchangés.' }, true);
-    const members = doc.membres.map((member, index) => `<details class="member-edit">
-      <summary><strong>${esc(member.nom)}</strong> <span>${esc(member.role)}</span><small>Fiche ${index + 1}</small></summary>
-      <div class="member-edit-body"><div class="form-grid">
-        <div class="field span-6"><label for="gr-m-nom-${index}">Nom</label><input id="gr-m-nom-${index}" type="text" value="${esc(member.nom)}"></div>
-        <div class="field span-6"><label for="gr-m-role-${index}">Rôle</label><input id="gr-m-role-${index}" type="text" value="${esc(member.role)}"></div>
-        <div class="field"><label for="gr-m-bio-${index}">Biographie</label><textarea id="gr-m-bio-${index}" rows="5">${esc(member.bio)}</textarea><small>Portrait conservé : <code>${esc(member.portrait)}</code></small></div>
-      </div></div>
-    </details>`).join('');
+    setPage({ eyebrow: 'Contenu · Le groupe', title: 'Le groupe', sub: 'Les textes, les musiciens et leurs portraits. Les fiches musiciens sont communes aux deux langues.' }, true);
+    pendingPortraits = new Map();
+    memberSeq = 0;
+    const frMembers = Array.isArray(state.groupeFr.membres) ? state.groupeFr.membres : [];
+    const enMembers = Array.isArray(state.groupeEn.membres) ? state.groupeEn.membres : [];
+    const count = Math.max(frMembers.length, enMembers.length);
+    let members = '';
+    for (let index = 0; index < count; index += 1) {
+      const uid = 'member-' + (++memberSeq);
+      members += memberEditorHtml(frMembers[index] || null, enMembers[index] || null, index, uid);
+    }
     viewRoot.innerHTML = `<form id="groupe-form" class="form-layout" novalidate>
       <section class="form-section">
         <div class="form-section-head"><h2>Présentation</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
@@ -616,8 +645,8 @@
         </div>
       </section>
       <section class="form-section">
-        <div class="form-section-head"><h2>Les cinq musiciens</h2><p>Ouvrez une fiche pour modifier le nom, le rôle ou la biographie.</p></div>
-        <div class="member-list">${members}</div>
+        <div class="form-section-head members-head"><div><h2>Les musiciens</h2><p>Ouvrez une fiche pour changer le nom, les rôles, les biographies ou le portrait. Les boutons « Ajouter » et « Supprimer » modifient les versions française et anglaise ensemble.</p></div><button type="button" class="btn btn-secondary" id="member-add"><span class="btn-plus" aria-hidden="true">＋</span> Ajouter un musicien</button></div>
+        <div class="member-list" id="members-edit-list">${members || '<div class="empty-state"><strong>Aucun musicien</strong>Cliquez sur « Ajouter un musicien » pour créer la première fiche.</div>'}</div>
       </section>
       <section class="form-section">
         <div class="form-section-head"><h2>L’histoire du groupe</h2><p>Le résumé apparaît sous le titre ; le texte intégral s’ouvre dans le cadre déroulant.</p></div>
@@ -628,32 +657,109 @@
           ${fieldHtml('gr-histoire-complete', 'Texte intégral de Tristan', doc.histoire_complete, { rows: 16, hint: 'Conserver une ligne vide entre deux paragraphes. Ce texte est signé par Tristan : mieux vaut ne pas le réécrire.' })}
         </div>
       </section>
-      <div class="form-footer"><p class="hint">Les changements concernent uniquement la langue affichée. Pensez à enregistrer aussi l’autre langue si le fond change.${LOCAL_DRAFT ? ' Les essais restent dans ce navigateur.' : ''}</p><div class="actions"><button type="button" class="btn btn-secondary" id="groupe-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
+      <div class="form-footer"><p class="hint">Les textes de présentation et d’histoire concernent la langue affichée. Les musiciens et leurs portraits sont communs aux deux langues.${LOCAL_DRAFT ? ' Les essais restent dans ce navigateur.' : ''}</p><div class="actions"><button type="button" class="btn btn-secondary" id="groupe-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
-    $('#groupe-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
+    const list = $('#members-edit-list');
+    $('#member-add').addEventListener('click', () => {
+      if (list.querySelector('.empty-state')) list.innerHTML = '';
+      const rows = $$('.member-edit', list);
+      const used = rows.map((row) => Number(row.dataset.color));
+      let color = 1;
+      while (color <= 6 && used.includes(color)) color += 1;
+      if (color > 6) color = (rows.length % 6) + 1;
+      const uid = 'member-' + (++memberSeq);
+      list.insertAdjacentHTML('beforeend', memberEditorHtml(null, null, rows.length, uid, color));
+      const details = list.lastElementChild;
+      details.open = true;
+      markDirty(true);
+      details.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      details.querySelector('.member-nom').focus();
+    });
+    list.addEventListener('click', (event) => {
+      const button = event.target.closest('.member-delete');
+      if (!button) return;
+      const details = button.closest('.member-edit');
+      const name = details.querySelector('.member-nom').value.trim() || 'ce musicien';
+      if (confirm(`Supprimer ${name} ? La fiche sera retirée des versions française et anglaise après enregistrement.`)) {
+        pendingPortraits.delete(details.dataset.memberUid);
+        details.remove();
+        if (!list.querySelector('.member-edit')) list.innerHTML = '<div class="empty-state"><strong>Aucun musicien</strong>Cliquez sur « Ajouter un musicien » pour créer la première fiche.</div>';
+        markDirty(true);
+      }
+    });
+    list.addEventListener('change', (event) => {
+      const input = event.target.closest('.member-portrait-input');
+      if (!input) return;
+      const details = input.closest('.member-edit');
+      const file = input.files && input.files[0];
+      if (!file) { pendingPortraits.delete(details.dataset.memberUid); return; }
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('Format non reconnu. Choisissez un portrait PNG, JPG ou WebP.', 'error'); input.value = ''; return; }
+      if (file.size > 3 * 1024 * 1024) { toast('Ce portrait dépasse 3 Mo. Choisissez une image plus légère.', 'error'); input.value = ''; return; }
+      pendingPortraits.set(details.dataset.memberUid, file);
+      const url = URL.createObjectURL(file);
+      details.querySelectorAll('.member-thumb img, .member-portrait-preview').forEach((image) => { image.src = url; });
+      markDirty(true);
+    });
+    list.addEventListener('input', (event) => {
+      const details = event.target.closest('.member-edit');
+      if (!details) return;
+      if (event.target.classList.contains('member-nom')) details.querySelector('.member-summary-name').textContent = event.target.value.trim() || 'Nouveau musicien';
+      if (event.target.classList.contains('member-role-fr') || event.target.classList.contains('member-role-en')) {
+        const frRole = details.querySelector('.member-role-fr').value.trim();
+        const enRole = details.querySelector('.member-role-en').value.trim();
+        details.querySelector('.member-summary-role').textContent = (lang === 'fr' ? frRole : enRole) || frRole || enRole;
+      }
+    });
+    $('#groupe-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { pendingPortraits = new Map(); dirty = false; render(); } });
   }
 
   async function saveGroupe(form) {
     const value = (id) => $('#' + id).value.trim();
-    const old = lang === 'fr' ? state.groupeFr : state.groupeEn;
+    const oldFr = state.groupeFr;
+    const oldEn = state.groupeEn;
+    const doc = lang === 'fr' ? oldFr : oldEn;
     for (const id of ['gr-titre', 'gr-kicker', 'gr-accroche', 'gr-presentation', 'gr-histoire-kicker', 'gr-histoire-titre', 'gr-histoire']) {
       if (!value(id)) throw new Error('Un texte obligatoire de la fiche est vide. Vérifiez la présentation et l’histoire.');
     }
-    const next = { ...old,
-      titre: value('gr-titre'), kicker: value('gr-kicker'), accroche: value('gr-accroche'), presentation: value('gr-presentation'),
-      histoire_kicker: value('gr-histoire-kicker'), histoire_titre: value('gr-histoire-titre'), histoire: value('gr-histoire'), histoire_complete: value('gr-histoire-complete')
-    };
-    next.membres = old.membres.map((member, index) => ({
-      ...member,
-      nom: value('gr-m-nom-' + index),
-      role: value('gr-m-role-' + index),
-      bio: value('gr-m-bio-' + index)
-    }));
-    if (next.membres.some((member) => !member.nom || !member.role || !member.bio)) throw new Error('Chaque musicien doit avoir un nom, un rôle et une biographie.');
-    const key = lang === 'fr' ? 'groupeFr' : 'groupeEn';
-    const path = lang === 'fr' ? FILES.groupeFr : FILES.groupeEn;
-    await commitFiles([{ path, data: next }], `Administration : modifier la page Le groupe (${lang === 'fr' ? 'français' : 'English'})`);
-    state[key] = next;
+    const top = { titre: value('gr-titre'), kicker: value('gr-kicker'), accroche: value('gr-accroche'), presentation: value('gr-presentation'), histoire_kicker: value('gr-histoire-kicker'), histoire_titre: value('gr-histoire-titre'), histoire: value('gr-histoire'), histoire_complete: value('gr-histoire-complete') };
+    const rows = $$('#members-edit-list .member-edit');
+    if (!rows.length) throw new Error('Il faut au moins un musicien dans la présentation du groupe.');
+    const frMembers = [];
+    const enMembers = [];
+    const updates = [];
+    let portraitNumber = 0;
+    for (const row of rows) {
+      const read = (selector) => row.querySelector(selector).value.trim();
+      const nom = read('.member-nom');
+      const roleFr = read('.member-role-fr');
+      const roleEn = read('.member-role-en');
+      const bioFr = read('.member-bio-fr');
+      const bioEn = read('.member-bio-en');
+      if (!nom || !roleFr || !roleEn || !bioFr || !bioEn) throw new Error('Chaque musicien doit avoir un nom, un rôle et une biographie dans les deux langues.');
+      const color = Number(row.dataset.color) || ((frMembers.length % 6) + 1);
+      let portrait = row.dataset.originalPortrait || '';
+      const file = pendingPortraits.get(row.dataset.memberUid);
+      if (file) {
+        const dataUrl = await fileAsDataUrl(file);
+        if (LOCAL_DRAFT) portrait = dataUrl;
+        else {
+          const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type];
+          const target = `assets/img/uploads/portrait-${Date.now()}-${++portraitNumber}.${extension}`;
+          updates.push({ path: target, rawBase64: dataUrl.split(',')[1] });
+          portrait = target;
+        }
+      }
+      if (!portrait) throw new Error(`Choisissez un portrait pour ${nom}.`);
+      frMembers.push({ nom, role: roleFr, portrait, bio: bioFr, couleur: color });
+      enMembers.push({ nom, role: roleEn, portrait, bio: bioEn, couleur: color });
+    }
+    const nextFr = { ...oldFr, ...(lang === 'fr' ? top : {}), membres: frMembers };
+    const nextEn = { ...oldEn, ...(lang === 'en' ? top : {}), membres: enMembers };
+    updates.push({ path: FILES.groupeFr, data: nextFr }, { path: FILES.groupeEn, data: nextEn });
+    await commitFiles(updates, `Administration : modifier la page Le groupe (${lang === 'fr' ? 'français' : 'English'})`);
+    state.groupeFr = nextFr;
+    state.groupeEn = nextEn;
+    pendingPortraits = new Map();
     dirty = false;
     toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour Le groupe.' : 'Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
     render();

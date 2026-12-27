@@ -8,31 +8,36 @@
       "nom": "Stella",
       "role": "Chant / Guitare rythmique",
       "portrait": "assets/img/membres/membre-1.jpg",
-      "bio": "Voix emblématique de Charade Breeze Bend, Stella apporte au répertoire du groupe une interprétation puissante et nuancée, capable de naviguer avec aisance dans les univers vocaux de David Gilmour et Roger Waters. Sa présence et sa sensibilité musicale donnent une dimension singulière aux compositions de Pink Floyd, entre finesse et intensité émotionnelle."
+      "bio": "Voix emblématique de Charade Breeze Bend, Stella apporte au répertoire du groupe une interprétation puissante et nuancée, capable de naviguer avec aisance dans les univers vocaux de David Gilmour et Roger Waters. Sa présence et sa sensibilité musicale donnent une dimension singulière aux compositions de Pink Floyd, entre finesse et intensité émotionnelle.",
+      "couleur": 1
     },
     {
       "nom": "Jean-Baptiste",
       "role": "Batterie / Chant",
       "portrait": "assets/img/membres/membre-2.jpg",
-      "bio": "À la batterie comme au chant, Jean-Baptiste constitue l’un des piliers de l’identité musicale du groupe. Son jeu assure la solidité rythmique et la dynamique des morceaux, tandis que sa voix vient enrichir les arrangements vocaux. Une double compétence qui contribue pleinement à la richesse et à la cohésion du projet."
+      "bio": "À la batterie comme au chant, Jean-Baptiste constitue l’un des piliers de l’identité musicale du groupe. Son jeu assure la solidité rythmique et la dynamique des morceaux, tandis que sa voix vient enrichir les arrangements vocaux. Une double compétence qui contribue pleinement à la richesse et à la cohésion du projet.",
+      "couleur": 2
     },
     {
       "nom": "Tristan",
       "role": "Guitare lead",
       "portrait": "assets/img/membres/membre-3.jpg",
-      "bio": "Passionné par les textures sonores et les arrangements guitaristiques, Tristan explore avec exigence les multiples nuances de l’univers de Pink Floyd. Attentif au moindre détail, il façonne les parties de guitare qui donnent au répertoire toute sa profondeur, entre envolées mélodiques, atmosphères planantes et solos expressifs."
+      "bio": "Passionné par les textures sonores et les arrangements guitaristiques, Tristan explore avec exigence les multiples nuances de l’univers de Pink Floyd. Attentif au moindre détail, il façonne les parties de guitare qui donnent au répertoire toute sa profondeur, entre envolées mélodiques, atmosphères planantes et solos expressifs.",
+      "couleur": 3
     },
     {
       "nom": "Romain",
       "role": "Claviers",
       "portrait": "assets/img/membres/membre-4.jpg",
-      "bio": "Véritable architecte des ambiances sonores, Romain façonne les paysages musicaux qui caractérisent l’univers de Pink Floyd. Aux claviers, il travaille avec précision les textures, les nappes et les sonorités qui donnent aux morceaux leur dimension immersive. Son exigence technique et musicale contribue à restituer toute la richesse des arrangements originaux."
+      "bio": "Véritable architecte des ambiances sonores, Romain façonne les paysages musicaux qui caractérisent l’univers de Pink Floyd. Aux claviers, il travaille avec précision les textures, les nappes et les sonorités qui donnent aux morceaux leur dimension immersive. Son exigence technique et musicale contribue à restituer toute la richesse des arrangements originaux.",
+      "couleur": 4
     },
     {
       "nom": "Nicolas",
       "role": "Basse",
       "portrait": "assets/img/membres/membre-5.jpg",
-      "bio": "Fort d’une longue expérience musicale, Nicolas apporte au groupe une assise rythmique solide et une écoute particulièrement attentive aux équilibres d’ensemble. À la basse, il privilégie la précision, la musicalité et la cohésion avec la batterie, contribuant ainsi à la profondeur et au groove qui portent le répertoire de Charade Breeze Bend."
+      "bio": "Fort d’une longue expérience musicale, Nicolas apporte au groupe une assise rythmique solide et une écoute particulièrement attentive aux équilibres d’ensemble. À la basse, il privilégie la précision, la musicalité et la cohésion avec la batterie, contribuant ainsi à la profondeur et au groove qui portent le répertoire de Charade Breeze Bend.",
+      "couleur": 5
     }
   ],
   "histoire_kicker": "Set the controls…",

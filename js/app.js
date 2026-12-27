@@ -276,8 +276,9 @@
     if (aboutHistory && typeof content.histoire === 'string') aboutHistory.textContent = content.histoire;
     if (aboutHistoryFull && typeof content.histoire_complete === 'string') aboutHistoryFull.textContent = content.histoire_complete.replace(/\r\n/g, '\n').trim();
     if (membersGrid && Array.isArray(content.membres)) {
-      membersGrid.innerHTML = content.membres.map((member, index) =>
-        '<article class="member-card c' + ((index % 6) + 1) + '">' +
+      membersGrid.innerHTML = content.membres.map((member, index) => {
+        const colorIndex = Number.isInteger(member.couleur) && member.couleur >= 1 && member.couleur <= 6 ? member.couleur : (index % 6) + 1;
+        return '<article class="member-card c' + colorIndex + '">' +
           '<div class="member-portrait">' +
             '<img src="' + esc(assetUrl(member.portrait || '')) + '" alt="' + tr('Portrait de ', 'Portrait of ') + esc(member.nom || tr('musicien', 'musician')) + '" loading="lazy" width="560" height="560">' +
           '</div>' +
@@ -287,8 +288,8 @@
             '<h3>' + esc(member.nom || '') + '</h3>' +
             '<p>' + esc(member.bio || '') + '</p>' +
           '</div>' +
-        '</article>'
-      ).join('');
+        '</article>';
+      }).join('');
     }
   }
 

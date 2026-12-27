@@ -8,31 +8,36 @@
       "nom": "Stella",
       "role": "Vocals / Rhythm guitar",
       "portrait": "assets/img/membres/membre-1.jpg",
-      "bio": "Charade Breeze Bend’s signature voice, Stella brings a powerful, nuanced interpretation to the band’s repertoire, moving effortlessly between the vocal worlds of David Gilmour and Roger Waters. Her stage presence and musical sensitivity give Pink Floyd’s compositions a singular dimension, somewhere between finesse and emotional intensity."
+      "bio": "Charade Breeze Bend’s signature voice, Stella brings a powerful, nuanced interpretation to the band’s repertoire, moving effortlessly between the vocal worlds of David Gilmour and Roger Waters. Her stage presence and musical sensitivity give Pink Floyd’s compositions a singular dimension, somewhere between finesse and emotional intensity.",
+      "couleur": 1
     },
     {
       "nom": "Jean-Baptiste",
       "role": "Drums / Vocals",
       "portrait": "assets/img/membres/membre-2.jpg",
-      "bio": "On drums and vocals alike, Jean-Baptiste is one of the pillars of the band’s musical identity. His playing gives each song its rhythmic foundation and drive, while his voice enriches the vocal arrangements. This dual role makes a full contribution to the project’s richness and cohesion."
+      "bio": "On drums and vocals alike, Jean-Baptiste is one of the pillars of the band’s musical identity. His playing gives each song its rhythmic foundation and drive, while his voice enriches the vocal arrangements. This dual role makes a full contribution to the project’s richness and cohesion.",
+      "couleur": 2
     },
     {
       "nom": "Tristan",
       "role": "Lead guitar",
       "portrait": "assets/img/membres/membre-3.jpg",
-      "bio": "Passionate about sound textures and guitar arrangements, Tristan explores the many nuances of the Pink Floyd universe with rigour. Attentive to the smallest detail, he shapes the guitar parts that give the repertoire its depth, from soaring melodies and atmospheric soundscapes to expressive solos."
+      "bio": "Passionate about sound textures and guitar arrangements, Tristan explores the many nuances of the Pink Floyd universe with rigour. Attentive to the smallest detail, he shapes the guitar parts that give the repertoire its depth, from soaring melodies and atmospheric soundscapes to expressive solos.",
+      "couleur": 3
     },
     {
       "nom": "Romain",
       "role": "Keyboards",
       "portrait": "assets/img/membres/membre-4.jpg",
-      "bio": "A true architect of soundscapes, Romain shapes the musical landscapes that define the Pink Floyd universe. On keyboards, he works with precision on textures, pads and tones that give each song its immersive quality. His technical and musical standards help recreate the full richness of the original arrangements."
+      "bio": "A true architect of soundscapes, Romain shapes the musical landscapes that define the Pink Floyd universe. On keyboards, he works with precision on textures, pads and tones that give each song its immersive quality. His technical and musical standards help recreate the full richness of the original arrangements.",
+      "couleur": 4
     },
     {
       "nom": "Nicolas",
       "role": "Bass",
       "portrait": "assets/img/membres/membre-5.jpg",
-      "bio": "With a wealth of musical experience, Nicolas brings a solid rhythmic foundation and a particularly attentive ear for the balance of the ensemble. On bass, he favours precision, musicality and cohesion with the drums, contributing to the depth and groove that drive Charade Breeze Bend’s repertoire."
+      "bio": "With a wealth of musical experience, Nicolas brings a solid rhythmic foundation and a particularly attentive ear for the balance of the ensemble. On bass, he favours precision, musicality and cohesion with the drums, contributing to the depth and groove that drive Charade Breeze Bend’s repertoire.",
+      "couleur": 5
     }
   ],
   "histoire_kicker": "Set the controls…",
