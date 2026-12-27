@@ -272,10 +272,11 @@
       if (page.menu && nav) nav.insertAdjacentHTML('beforebegin', `<a class="nav-custom" href="#${route}" data-route="${route}">${esc(page.titre)}</a>`);
       const blocks = (page.sections || []).map((block) => {
         const title = block.titre ? `<h2>${esc(block.titre)}</h2>` : '';
-        if (block.type === 'texte') return `<section class="custom-block custom-text">${title}${(block.texte || '').split(/\n\s*\n/).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('')}</section>`;
-        if (block.type === 'box') {
+        if (block.type === 'texte' || block.type === 'box') {
           const link = block.bouton_texte && /^https?:\/\//i.test(block.bouton_lien || '') ? `<a class="btn btn-solid custom-box-btn" href="${esc(block.bouton_lien)}" target="_blank" rel="noopener">${esc(block.bouton_texte)} →</a>` : '';
-          return `<section class="custom-block custom-box"><div><h2>${esc(block.titre || '')}</h2><p>${esc(block.texte || '').replace(/\n/g, '<br>')}</p></div>${link}</section>`;
+          const paragraphs = (block.texte || '').split(/\n\s*\n/).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
+          if (block.encadre === true || block.type === 'box') return `<section class="custom-block custom-box"><div>${title}${paragraphs}</div>${link}</section>`;
+          return `<section class="custom-block custom-text">${title}${paragraphs}${link ? `<div class="custom-text-action">${link}</div>` : ''}</section>`;
         }
         if (block.type === 'diaporama' && Array.isArray(block.images) && block.images.length) return `<section class="custom-block custom-slideshow-block">${title}<div class="custom-slideshow" data-slideshow><div class="custom-slides">${block.images.map((src, i) => `<img src="${esc(assetUrl(src))}" alt="${esc(block.legende || block.titre || '')} — ${i + 1}" loading="lazy"${i === 0 ? '' : ' hidden'}>`).join('')}</div><button type="button" class="custom-slide-btn prev" data-slide="-1" aria-label="${tr('Image précédente', 'Previous image')}">‹</button><button type="button" class="custom-slide-btn next" data-slide="1" aria-label="${tr('Image suivante', 'Next image')}">›</button><div class="custom-slide-dots">${block.images.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${tr('Image', 'Image')} ${i + 1}"${i === 0 ? ' class="is-active"' : ''}></button>`).join('')}</div></div>${block.legende ? `<p class="custom-slide-caption">${esc(block.legende)}</p>` : ''}</section>`;
         return '';
