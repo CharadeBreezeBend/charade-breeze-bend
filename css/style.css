@@ -1305,7 +1305,7 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
 .contact-copy-area .contact-small { margin-top: 11px; }
 
 /* Bandeau d’annonce exceptionnelle, affiché sur toutes les pages quand il est activé */
-.site-announcement { position: fixed; top: 76px; left: 0; right: 0; z-index: 99; display: flex; align-items: center; height: 32px; overflow: hidden; border-bottom: 1px solid rgba(255,236,67,.16); background: linear-gradient(90deg, rgba(9,9,12,.94), rgba(22,21,16,.94), rgba(9,9,12,.94)); color: var(--yellow); font-size: 11.5px; font-weight: 700; letter-spacing: .09em; line-height: 1; text-transform: uppercase; }
+.site-announcement { position: fixed; top: 76px; left: 0; right: 0; z-index: 99; display: flex; align-items: center; height: 32px; overflow: hidden; border: 0; background: transparent; color: var(--yellow); font-size: 11.5px; font-weight: 700; letter-spacing: .09em; line-height: 1; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
 .site-announcement-track { display: flex; align-items: center; width: max-content; height: 100%; white-space: nowrap; will-change: transform; animation: annonce-defile 18s linear infinite; }
 .site-announcement-item { display: inline-flex; align-items: center; gap: 18px; padding-right: clamp(140px, 35vw, 560px); }
 .site-announcement a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
