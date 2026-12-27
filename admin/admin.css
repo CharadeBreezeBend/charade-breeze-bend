@@ -211,6 +211,26 @@ input[type="file"]::file-selector-button { margin-right: 11px; padding: 7px 11px
 .page-save-footer .btn-primary { min-height: 47px; padding-inline: 23px; font-size: 13.5px; }
 .address-help { line-height: 1.65 !important; }
 .address-help strong { color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
+.portfolio-manager-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 22px; flex-wrap: wrap; }
+.portfolio-manager-head > div { flex: 1 1 360px; min-width: 0; }
+.portfolio-add-label { flex: none; margin-top: 2px; cursor: pointer; }
+.portfolio-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 12px; }
+.portfolio-edit-card { overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: rgba(0,0,0,.22); }
+.portfolio-edit-image { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: #08080b; }
+.portfolio-edit-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.portfolio-edit-number { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; min-width: 29px; height: 24px; padding: 0 6px; border: 1px solid rgba(255,255,255,.24); border-radius: 99px; background: rgba(0,0,0,.68); color: #fff; font: 700 11px/1 var(--display); letter-spacing: .05em; backdrop-filter: blur(4px); }
+.portfolio-edit-tools { display: flex; align-items: center; gap: 5px; padding: 7px; border-top: 1px solid var(--line); }
+.portfolio-edit-tools button { height: 29px; min-width: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 12px; font-weight: 700; }
+.portfolio-edit-tools button:hover:not(:disabled) { color: #fff; border-color: var(--line-strong); background: rgba(255,255,255,.09); }
+.portfolio-edit-tools button:disabled { opacity: .25; cursor: default; }
+.portfolio-edit-tools .portfolio-edit-delete { margin-left: auto; border-color: rgba(255,107,98,.22); color: #ffaaa3; font-size: 10px; font-weight: 600; }
+.portfolio-edit-tools .portfolio-edit-delete:hover { color: #fff; background: rgba(220,68,60,.27); border-color: rgba(255,107,98,.6); }
+.portfolio-edit-count { margin: 16px 0 0; color: var(--faint); font-size: 11.5px; }
+.portfolio-edit-count strong { color: var(--muted); }
+@media (max-width: 540px) {
+  .portfolio-edit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .portfolio-add-label { width: 100%; justify-content: center; }
+}
 .portfolio-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 20px; max-height: 420px; overflow: auto; padding: 2px; }
 .portfolio-thumbs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); opacity: .8; }
 .info-box { margin-top: 15px; padding: 11px 14px; border-left: 2px solid var(--cyan); border-radius: 0 8px 8px 0; background: rgba(94,216,242,.055); color: var(--muted); font-size: 12px; }

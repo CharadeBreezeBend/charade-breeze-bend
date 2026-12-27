@@ -45,6 +45,7 @@
   let memberSeq = 0;
   let pageDraft = null;
   let editingPageIndex = null;
+  let portfolioDraft = null;
   const MEMBER_COLOR_NAMES = ['', 'rouge', 'orange', 'jaune', 'vert', 'cyan', 'violet'];
 
   const authScreen = $('#auth-screen');
@@ -134,7 +135,12 @@
         if (!key) throw new Error('Fichier inconnu dans le brouillon local : ' + update.path);
         draft[key] = update.data;
       }
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), state: draft }));
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ version: 1, savedAt: new Date().toISOString(), state: draft }));
+      } catch (error) {
+        if (error && error.name === 'QuotaExceededError') throw new Error('La mémoire du navigateur est pleine. Retirez quelques photos ajoutées ou cliquez sur « Supprimer les tests » avant de réessayer.');
+        throw error;
+      }
       await new Promise((resolve) => setTimeout(resolve, 280));
       return 'local-draft';
     }
@@ -964,16 +970,113 @@
   /* Portfolio                                                           */
   /* ------------------------------------------------------------------ */
 
+  function portfolioPreviewUrl(photo) {
+    if (photo && photo.preview) return photo.preview;
+    const value = photo && photo.src ? photo.src : '';
+    return /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(value) ? value : '../' + value;
+  }
+
+  function loadLocalImage(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error('Impossible de préparer cette image. Choisissez une photo JPG, PNG ou WebP valide.'));
+      image.src = dataUrl;
+    });
+  }
+
+  async function localPhotoData(file, dataUrl) {
+    const source = dataUrl || await fileAsDataUrl(file);
+    // En mode test, les grosses photos sont allégées pour tenir dans le stockage du navigateur.
+    if (file.size <= 320 * 1024) return source;
+    const image = await loadLocalImage(source);
+    const maxSide = 1600;
+    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL(file.type === 'image/png' ? 'image/webp' : 'image/jpeg', 0.82);
+  }
+
   function renderPortfolio() {
-    setPage({ eyebrow: 'Contenu · Galerie', title: 'Portfolio', sub: 'La galerie de photos, partagée par les versions française et anglaise.' }, false);
-    const photos = Array.isArray(state.portfolio.photos) ? state.portfolio.photos : [];
-    viewRoot.innerHTML = `<section class="portfolio-info">
-      <h2>${esc(state.portfolio.titre || 'Portfolio')}</h2>
-      <p>${esc(state.portfolio.accroche || '')}</p>
-      <p><strong>${photos.length} photographies</strong> sont enregistrées et visibles sur le site.</p>
-      <div class="info-box">La première version de cette administration se concentre sur l’agenda et les textes. L’ajout, le remplacement et le classement des photos demandent un traitement d’images plus lourd : la galerie reste telle quelle pour le moment.</div>
-      <div class="portfolio-thumbs" aria-label="Aperçu des photographies du portfolio">${photos.slice(0, 84).map((photo) => `<img src="../${esc(photo)}" alt="" loading="lazy" width="110" height="110">`).join('')}</div>
-    </section>`;
+    if (!portfolioDraft) portfolioDraft = { titre: state.portfolio.titre || '', accroche: state.portfolio.accroche || '', photos: (Array.isArray(state.portfolio.photos) ? state.portfolio.photos : []).map((src) => ({ src })) };
+    setPage({ eyebrow: 'Contenu · Galerie', title: 'Portfolio', sub: 'Les textes et les photographies de la galerie. Les photos sont communes aux versions française et anglaise.' }, false);
+    const photos = portfolioDraft.photos;
+    const cards = photos.map((photo, index) => `<article class="portfolio-edit-card">
+      <div class="portfolio-edit-image"><img src="${esc(portfolioPreviewUrl(photo))}" alt="" loading="lazy"><span class="portfolio-edit-number">${String(index + 1).padStart(2, '0')}</span></div>
+      <div class="portfolio-edit-tools"><button type="button" data-portfolio-move="-1" data-index="${index}" ${index === 0 ? 'disabled' : ''} aria-label="Placer la photo ${index + 1} plus tôt" title="Plus tôt">←</button><button type="button" data-portfolio-move="1" data-index="${index}" ${index === photos.length - 1 ? 'disabled' : ''} aria-label="Placer la photo ${index + 1} plus tard" title="Plus tard">→</button><button type="button" class="portfolio-edit-delete" data-portfolio-delete="${index}" aria-label="Supprimer la photo ${index + 1}">Supprimer</button></div>
+    </article>`).join('');
+    viewRoot.innerHTML = `<div class="form-layout portfolio-manager">
+      <section class="form-section">
+        <div class="form-section-head"><h2>Textes du portfolio</h2><p>Le titre et la petite phrase au-dessus de la galerie.</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="portfolio-titre">Titre de la page</label><input id="portfolio-titre" type="text" value="${esc(portfolioDraft.titre)}" placeholder="Portfolio"></div>
+          <div class="field span-6"><label for="portfolio-accroche">Petite phrase au-dessus du titre</label><input id="portfolio-accroche" type="text" value="${esc(portfolioDraft.accroche)}" placeholder="Exposed in the light"></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head portfolio-manager-head"><div><h2>Photos de la galerie</h2><p>La photo n° 1 apparaît en premier sur le site. Utilisez les flèches pour changer l’ordre.</p></div><label for="portfolio-add" class="btn btn-primary portfolio-add-label"><span aria-hidden="true">＋</span> Ajouter des photos</label><input id="portfolio-add" type="file" multiple accept="image/png,image/jpeg,image/webp" hidden></div>
+        ${photos.length ? `<div class="portfolio-edit-grid" id="portfolio-edit-grid">${cards}</div>` : '<div class="empty-state"><strong>Aucune photo</strong>Cliquez sur « Ajouter des photos » pour commencer la galerie.</div>'}
+        <p class="portfolio-edit-count"><strong>${photos.length}</strong> photographie${photos.length > 1 ? 's' : ''} dans la galerie · format PNG, JPG ou WebP</p>
+      </section>
+      <div class="page-save-footer"><div><strong>Enregistrer le portfolio</strong><p>${LOCAL_DRAFT ? 'Mode test : les photos ajoutées restent sur cet ordinateur. Elles sont visibles sur le site local, mais pas sur le vrai site.' : 'Les textes, les photos ajoutées et leur ordre seront publiés sur le site.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="portfolio-cancel">Quitter sans enregistrer</button><button type="button" class="btn btn-primary" id="portfolio-save">${LOCAL_DRAFT ? 'Enregistrer le portfolio' : 'Publier le portfolio'}</button></div></div>
+    </div>`;
+    $('#portfolio-titre').addEventListener('input', (event) => { portfolioDraft.titre = event.target.value; markDirty(true); });
+    $('#portfolio-accroche').addEventListener('input', (event) => { portfolioDraft.accroche = event.target.value; markDirty(true); });
+    $('#portfolio-add').addEventListener('change', (event) => {
+      const files = Array.from(event.target.files || []); let added = 0;
+      for (const file of files) {
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('« ' + file.name + ' » n’est pas une image PNG, JPG ou WebP.', 'error'); continue; }
+        if (file.size > 20 * 1024 * 1024) { toast('« ' + file.name + ' » dépasse 20 Mo et n’a pas été ajoutée.', 'error'); continue; }
+        portfolioDraft.photos.push({ src: '', file, preview: URL.createObjectURL(file) }); added += 1;
+      }
+      if (added) { markDirty(true); toast(added === 1 ? 'Photo ajoutée à la galerie. Pensez à enregistrer.' : added + ' photos ajoutées à la galerie. Pensez à enregistrer.'); render(); }
+    });
+    const manager = $('.portfolio-manager');
+    manager.addEventListener('click', (event) => {
+      const move = event.target.closest('[data-portfolio-move]');
+      if (move) {
+        const index = Number(move.dataset.index); const other = index + Number(move.dataset.portfolioMove);
+        if (other >= 0 && other < portfolioDraft.photos.length) { const temp = portfolioDraft.photos[index]; portfolioDraft.photos[index] = portfolioDraft.photos[other]; portfolioDraft.photos[other] = temp; markDirty(true); render(); }
+        return;
+      }
+      const remove = event.target.closest('[data-portfolio-delete]');
+      if (remove) {
+        const index = Number(remove.dataset.portfolioDelete);
+        if (confirm(`Supprimer la photo n° ${index + 1} de la galerie ? Les autres photos restent à leur place.`)) { portfolioDraft.photos.splice(index, 1); markDirty(true); render(); }
+      }
+    });
+    $('#portfolio-cancel').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées du portfolio ?')) { portfolioDraft = null; dirty = false; render(); } });
+    $('#portfolio-save').addEventListener('click', async () => {
+      if (saving) return; const button = $('#portfolio-save'); const errorBox = $('#page-status');
+      try {
+        saving = true; busyButton(button, true, LOCAL_DRAFT ? 'Enregistrement…' : 'Publication…');
+        portfolioDraft.titre = $('#portfolio-titre').value.trim(); portfolioDraft.accroche = $('#portfolio-accroche').value.trim();
+        if (!portfolioDraft.titre || !portfolioDraft.accroche) throw new Error('Le titre et la petite phrase du portfolio sont nécessaires.');
+        const updates = []; const savedPhotos = []; let addedNumber = 0;
+        for (const photo of portfolioDraft.photos) {
+          if (!photo.file) { if (photo.src) savedPhotos.push(photo.src); continue; }
+          const dataUrl = await fileAsDataUrl(photo.file);
+          if (LOCAL_DRAFT) savedPhotos.push(await localPhotoData(photo.file, dataUrl));
+          else {
+            const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[photo.file.type];
+            const target = `assets/img/uploads/portfolio-${Date.now()}-${++addedNumber}.${extension}`;
+            updates.push({ path: target, rawBase64: dataUrl.split(',')[1] }); savedPhotos.push(target);
+          }
+        }
+        const next = { ...state.portfolio, titre: portfolioDraft.titre, accroche: portfolioDraft.accroche, photos: savedPhotos };
+        updates.push({ path: FILES.portfolio, data: next });
+        await commitFiles(updates, 'Administration : modifier le portfolio');
+        state.portfolio = next; portfolioDraft = null; dirty = false; saving = false;
+        toast(LOCAL_DRAFT ? 'Portfolio enregistré. Ouvre « Voir le site local » pour voir le résultat.' : 'Portfolio enregistré. Publication en cours sur GitHub Pages.'); render(); window.scrollTo(0, 0);
+      } catch (error) {
+        saving = false; busyButton(button, false);
+        if (errorBox) { errorBox.textContent = readableError(error); errorBox.hidden = false; }
+        toast(readableError(error), 'error');
+      }
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -1110,7 +1213,7 @@
     $('#logout-btn').addEventListener('click', logout);
     $$('.side-nav button').forEach((button) => button.addEventListener('click', () => {
       if (!state || button.dataset.nav === section || !confirmDiscard()) return;
-      section = button.dataset.nav; dirty = false; if (section !== 'pages') { pageDraft = null; editingPageIndex = null; } render(); window.scrollTo({ top: 0, behavior: 'instant' });
+      section = button.dataset.nav; dirty = false; if (section !== 'pages') { pageDraft = null; editingPageIndex = null; } if (section !== 'portfolio') portfolioDraft = null; render(); window.scrollTo({ top: 0, behavior: 'instant' });
     }));
     $$('#lang-switch button').forEach((button) => button.addEventListener('click', () => {
       if (button.dataset.lang === lang || !confirmDiscard()) return;

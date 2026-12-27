@@ -337,6 +337,12 @@
     if (!content || !Array.isArray(content.photos)) throw new Error('Format portfolio invalide');
     portfolioPhotos = content.photos.filter((photo) => typeof photo === 'string' && photo.trim()).map((photo) => photo.trim());
     if (portfolioKicker && typeof content.accroche === 'string') portfolioKicker.textContent = content.accroche;
+    const portfolioTitle = $('#portfolio-title');
+    if (portfolioTitle && typeof content.titre === 'string' && content.titre.trim()) {
+      const titleText = portfolioTitle.firstChild;
+      if (titleText && titleText.nodeType === Node.TEXT_NODE) titleText.textContent = content.titre.trim() + ' ';
+      else portfolioTitle.insertBefore(document.createTextNode(content.titre.trim() + ' '), portfolioTitle.firstChild);
+    }
     if (!portfolioPhotos.length) {
       portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>' + tr('Les photos arrivent bientôt.', 'Photos coming soon.') + '</strong><span>' + tr('Le portfolio sera complété prochainement.', 'The gallery will be filled shortly.') + '</span></div>';
       if (portfolioCount) portfolioCount.textContent = '';
