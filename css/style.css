@@ -1305,9 +1305,10 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
 .contact-copy-area .contact-small { margin-top: 11px; }
 
 /* Bandeau d’annonce exceptionnelle, affiché sur toutes les pages quand il est activé */
-.site-announcement { position: relative; z-index: 120; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px; min-height: 42px; padding: 9px clamp(16px, 3vw, 38px); background: #ffec43; color: #0b0b0e; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center; }
+.site-announcement { position: fixed; top: 0; left: 0; right: 0; z-index: 120; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px; min-height: 42px; padding: 9px clamp(16px, 3vw, 38px); background: #ffec43; color: #0b0b0e; font-size: 13px; font-weight: 700; line-height: 1.5; text-align: center; }
 .site-announcement a { color: #0b0b0e; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 html.has-announcement .site-header { top: var(--annonce-height, 0px); }
+html.has-announcement body { padding-top: var(--annonce-height, 0px); }
 html.has-announcement .view-home,
 html.has-announcement .view-inner,
 html.has-announcement .view-player { min-height: calc(100svh - var(--annonce-height, 0px)); }
