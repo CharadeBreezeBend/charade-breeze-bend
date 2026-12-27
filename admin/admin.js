@@ -124,6 +124,8 @@
         state.accueilFr = { ...baseState.accueilFr, ...state.accueilFr };
         state.accueilEn = { ...baseState.accueilEn, ...state.accueilEn };
         state.reglages = { ...baseState.reglages, ...state.reglages };
+        state.contactFr = { ...baseState.contactFr, ...state.contactFr };
+        state.contactEn = { ...baseState.contactEn, ...state.contactEn };
       }
     } catch (error) {
       console.warn('Essai local illisible, retour aux fichiers du site.');
@@ -817,9 +819,10 @@
           <div class="field span-6"><label for="contact-carte-eyebrow">Petite ligne de la carte principale</label><input id="contact-carte-eyebrow" type="text" value="${esc(doc.carte_eyebrow || '')}"></div>
           <div class="field span-6"><label for="contact-carte-titre">Titre de la carte principale</label><input id="contact-carte-titre" type="text" value="${esc(doc.carte_titre || '')}"></div>
           <div class="field"><label for="contact-carte-texte">Texte de la carte principale</label><textarea id="contact-carte-texte" rows="5">${esc(doc.carte_texte || '')}</textarea></div>
-          <div class="field"><label for="contact-bouton">Texte du bouton du formulaire</label><input id="contact-bouton" type="text" value="${esc(doc.bouton || '')}"></div>
-          <div class="field span-6"><label for="contact-bouton-lien">Lien du formulaire de contact</label><input id="contact-bouton-lien" type="url" value="${esc(doc.bouton_lien || '')}" placeholder="https://…"></div>
-          <div class="field span-6"><label for="contact-note">Petite note sous le bouton</label><input id="contact-note" type="text" value="${esc(doc.note || '')}"></div>
+          <div class="field"><label for="contact-bouton">Texte du bouton d’envoi</label><input id="contact-bouton" type="text" value="${esc(doc.bouton || '')}"></div>
+          <div class="field span-6"><label for="contact-note">Petite note sous le formulaire</label><input id="contact-note" type="text" value="${esc(doc.note || '')}"></div>
+          <div class="field span-6"><label for="contact-formulaire-succes">Message après un envoi réussi</label><textarea id="contact-formulaire-succes" rows="3">${esc(doc.formulaire_succes || '')}</textarea></div>
+          <div class="field span-6"><label for="contact-formulaire-erreur">Message si l’envoi échoue</label><textarea id="contact-formulaire-erreur" rows="3">${esc(doc.formulaire_erreur || '')}</textarea></div>
           <div class="field"><label for="contact-reseaux-titre">Titre de la colonne des réseaux</label><input id="contact-reseaux-titre" type="text" value="${esc(doc.reseaux_titre || '')}"></div>
         </div>
       </section>
@@ -828,10 +831,10 @@
         <div class="contact-networks">${networks}</div>
       </section>
       <section class="form-section">
-        <div class="form-section-head"><h2>Email de contact</h2><p>Une seule adresse. Elle n’apparaît pas en clair dans la page publique : elle est enregistrée brouillée et reconstituée au clic sur « Écrire par email ».</p></div>
+        <div class="form-section-head"><h2>Email de contact</h2><p>Une seule adresse, qui reçoit les messages du formulaire intégré à la page Contact. Elle n’est pas affichée sur le site et reste enregistrée sous forme brouillée.</p></div>
         <div class="form-grid">
           <div class="field span-6"><label for="contact-email">Adresse email</label><input id="contact-email" type="email" value="${esc(email)}" placeholder="adresse@gmail.com" autocomplete="off"><small>Laisser vide pour ne pas proposer de contact par email.</small></div>
-          <div class="field"><div class="info-box">Cette protection gêne les robots simples, sans être une garantie absolue contre le spam. Le bouton public ouvre le logiciel de messagerie avec l’adresse reconstituée uniquement au clic.</div></div>
+          <div class="field"><div class="info-box"><strong>Fonctionnement de l’envoi :</strong> le formulaire utilise le service gratuit <strong>FormSubmit</strong> (formsubmit.co) pour transmettre les messages à cette adresse Gmail. À la première utilisation, FormSubmit envoie un email d’activation à cette adresse : cliquer sur le lien contenu dans cet email pour que les messages suivants arrivent. L’adresse est reconstituée uniquement au moment de l’envoi ; un visiteur techniquement avancé peut néanmoins la voir dans la requête envoyée à FormSubmit.</div></div>
         </div>
       </section>
       <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Les modifications sont visibles sur le site local après enregistrement. Rien n’est envoyé sur GitHub.' : 'L’enregistrement met à jour la page publique après publication GitHub Pages.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="contact-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
@@ -841,11 +844,11 @@
 
   async function saveContact(form) {
     const value = (id) => $('#' + id).value.trim();
-    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-bouton', 'contact-bouton-lien', 'contact-note', 'contact-reseaux-titre'];
+    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-bouton', 'contact-note', 'contact-formulaire-succes', 'contact-formulaire-erreur', 'contact-reseaux-titre'];
     for (const id of keys) { if (!value(id)) throw new Error('Tous les textes de la page Contact sont nécessaires.'); }
-    if (!/^https?:\/\//i.test(value('contact-bouton-lien'))) throw new Error('Le lien du formulaire doit commencer par https://.');
     const old = lang === 'fr' ? state.contactFr : state.contactEn;
-    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), bouton: value('contact-bouton'), bouton_lien: value('contact-bouton-lien'), note: value('contact-note'), reseaux_titre: value('contact-reseaux-titre') };
+    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), bouton: value('contact-bouton'), note: value('contact-note'), formulaire_succes: value('contact-formulaire-succes'), formulaire_erreur: value('contact-formulaire-erreur'), reseaux_titre: value('contact-reseaux-titre') };
+    delete next.bouton_lien;
     const networks = $$('.contact-network').map((row) => {
       const read = (selector) => row.querySelector(selector).value.trim();
       const url = read('.contact-network-url'); const nom = read('.contact-network-nom');

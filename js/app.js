@@ -81,6 +81,8 @@
   let ignoreChapterSyncUntil = 0;
   let portfolioPhotos = [];
   let lightboxIndex = 0;
+  let contactRecipient = '';
+  let contactMessages = {};
 
   /* ---------------------------------------------------------------------
      OUTILS
@@ -278,21 +280,9 @@
         try { const data = JSON.parse(schema.textContent); if (data && typeof data === 'object') { data.sameAs = activeNetworks.filter((network) => network.id !== 'site').map((network) => network.url); schema.textContent = JSON.stringify(data); } } catch (_) { /* le référencement reste inchangé */ }
       }
     }
-    const slot = $('#contact-email-slot');
-    if (slot) {
-      slot.innerHTML = '';
-      let email = '';
-      if (Array.isArray(settings.email_code) && settings.email_code.length) {
-        try { email = String.fromCharCode(...settings.email_code.slice().reverse()); } catch (_) { email = ''; }
-      }
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        const button = document.createElement('button');
-        button.type = 'button'; button.className = 'btn btn-secondary contact-email-button'; button.id = 'contact-email-button';
-        button.innerHTML = `<span aria-hidden="true">✉</span> ${tr('Écrire par email', 'Send an email')} <span class="ext-arrow" aria-hidden="true">→</span>`;
-        button.addEventListener('click', () => { window.location.href = 'mailto:' + email; });
-        const hint = document.createElement('p'); hint.className = 'contact-email-hint'; hint.textContent = tr('Ouvre votre logiciel de messagerie. L’adresse est reconstituée uniquement au clic.', 'Opens your email app. The address is reconstructed only when clicked.');
-        slot.append(button, hint);
-      }
+    contactRecipient = '';
+    if (Array.isArray(settings.email_code) && settings.email_code.length) {
+      try { const decoded = String.fromCharCode(...settings.email_code.slice().reverse()); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decoded)) contactRecipient = decoded; } catch (_) { contactRecipient = ''; }
     }
   }
 
@@ -304,14 +294,13 @@
     setText('contact-intro-fort', content.intro_fort);
     setText('contact-carte-eyebrow', content.carte_eyebrow);
     setText('contact-carte-texte', content.carte_texte);
-    setText('contact-form-button-text', content.bouton);
+    setText('contact-submit-text', content.bouton);
     setText('contact-form-note', content.note);
     setText('contact-reseaux-titre', content.reseaux_titre);
     const title = document.getElementById('contact-title');
     if (title && typeof content.titre === 'string' && content.titre.trim()) { const text = title.firstChild; if (text && text.nodeType === Node.TEXT_NODE) text.textContent = content.titre.trim() + ' '; else title.insertBefore(document.createTextNode(content.titre.trim() + ' '), title.firstChild); }
     const cardTitle = document.getElementById('contact-carte-titre'); if (cardTitle && typeof content.carte_titre === 'string') cardTitle.textContent = content.carte_titre;
-    const link = document.getElementById('contact-form-link');
-    if (link && typeof content.bouton_lien === 'string' && /^https?:\/\//i.test(content.bouton_lien)) link.href = content.bouton_lien;
+    contactMessages = { succes: content.formulaire_succes || tr('Merci, votre message a bien été envoyé.', 'Thank you, your message has been sent.'), erreur: content.formulaire_erreur || tr('Le message n’a pas pu être envoyé. Réessayez.', 'Your message could not be sent. Please try again.'), indisponible: content.formulaire_indisponible || tr('Le formulaire est momentanément indisponible.', 'The form is temporarily unavailable.'), envoi: content.formulaire_envoi || tr('Envoi en cours…', 'Sending…') };
   }
 
   function applyCustomPages(pages) {
@@ -964,6 +953,35 @@
       if (event.key === 'ArrowRight') { event.preventDefault(); showLightboxPhoto(lightboxIndex + 1); }
     });
     lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
+  }
+
+  /* Formulaire de contact intégré : envoi AJAX vers la messagerie du groupe via FormSubmit. */
+  const contactForm = $('#contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const statusEl = $('#contact-form-status'); const submit = $('#contact-submit'); const label = $('#contact-submit-text');
+      const showStatus = (message, kind) => { if (statusEl) { statusEl.textContent = message; statusEl.classList.toggle('is-error', kind === 'error'); statusEl.classList.toggle('is-success', kind === 'success'); } };
+      if (contactForm.querySelector('[name="_honey"]').value) { contactForm.reset(); showStatus(contactMessages.succes || '', 'success'); return; }
+      if (!contactForm.checkValidity()) { contactForm.reportValidity(); return; }
+      if (!contactRecipient) { showStatus(contactMessages.indisponible || tr('Le formulaire est momentanément indisponible.', 'The form is temporarily unavailable.'), 'error'); return; }
+      const data = new FormData(contactForm);
+      const name = String(data.get('name') || '').trim(); const email = String(data.get('email') || '').trim(); const subject = String(data.get('subject') || '').trim(); const message = String(data.get('message') || '').trim();
+      if (!name || !email || !subject || !message) { contactForm.reportValidity(); return; }
+      const originalLabel = label.textContent; submit.disabled = true; label.textContent = contactMessages.envoi || tr('Envoi en cours…', 'Sending…'); showStatus('', '');
+      try {
+        const endpoint = 'https://formsubmit.co/ajax/' + encodeURIComponent(contactRecipient);
+        const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ name, email, subject, message, _subject: 'Contact site — ' + subject, _template: 'table', _captcha: 'false' }) });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.success === false || result.success === 'false') throw new Error(result.message || ('HTTP ' + response.status));
+        contactForm.reset(); showStatus(contactMessages.succes || tr('Merci, votre message a bien été envoyé.', 'Thank you, your message has been sent.'), 'success');
+      } catch (error) {
+        console.warn('Envoi du formulaire de contact impossible :', error);
+        showStatus(contactMessages.erreur || tr('Le message n’a pas pu être envoyé. Réessayez.', 'Your message could not be sent. Please try again.'), 'error');
+      } finally {
+        submit.disabled = false; label.textContent = originalLabel;
+      }
+    });
   }
 
   window.setInterval(() => {

@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Charade Breeze Bend website preview: logo, rainbow prism and concert filmed at Bel Ébat.">
   <link rel="apple-touch-icon" href="../assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="../assets/img/favicon-256.png">
-  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte55">
-  <script defer src="../js/chapters.js?v=20261226-refonte55"></script>
-  <script defer src="../js/app.js?v=20261226-refonte55"></script>
+  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte56">
+  <script defer src="../js/chapters.js?v=20261226-refonte56"></script>
+  <script defer src="../js/app.js?v=20261226-refonte56"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,7 +152,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte55" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte56" aria-hidden="true" tabindex="-1">
         <source src="../assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -551,12 +551,22 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
 
         <div class="contact-grid">
           <article class="contact-main">
-            <p class="contact-eyebrow" id="contact-carte-eyebrow">Official form</p>
-            <h3 id="contact-carte-titre">Write to us</h3>
-            <p id="contact-carte-texte">We receive the messages sent through the contact form on our website. It is our official channel for all concert, partnership and information requests.</p>
-            <a class="btn btn-solid" id="contact-form-link" href="https://charade-breeze-bend.jimdosite.com/contact/" target="_blank" rel="noopener"><span id="contact-form-button-text">Open the contact form</span> <span class="ext-arrow" aria-hidden="true">→</span></a>
-            <p class="contact-small" id="contact-form-note">The form opens on our previous website.</p>
-            <div class="contact-email-slot" id="contact-email-slot"></div>
+            <p class="contact-eyebrow" id="contact-carte-eyebrow">Contact form</p>
+            <h3 id="contact-carte-titre">Send us a message</h3>
+            <p id="contact-carte-texte">Fill in the form below. Your message is sent directly to the band’s inbox.</p>
+            <form class="contact-form" id="contact-form" novalidate>
+              <div class="contact-form-row">
+                <div class="contact-field"><label for="contact-name">Name</label><input id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" required></div>
+                <div class="contact-field"><label for="contact-email-input">Your email address</label><input id="contact-email-input" name="email" type="email" autocomplete="email" maxlength="180" required></div>
+              </div>
+              <div class="contact-field"><label for="contact-subject">Subject</label><input id="contact-subject" name="subject" type="text" maxlength="160" required></div>
+              <div class="contact-field"><label for="contact-message">Message</label><textarea id="contact-message" name="message" rows="6" maxlength="5000" required></textarea></div>
+              <input class="contact-hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <label class="contact-consent"><input id="contact-consent" type="checkbox" required> <span>I agree that this information will be used only to reply to me.</span></label>
+              <button type="submit" class="btn btn-solid contact-submit" id="contact-submit"><span id="contact-submit-text">Send message</span> <span class="ext-arrow" aria-hidden="true">→</span></button>
+              <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p>
+              <p class="contact-small" id="contact-form-note">All fields are required. Your details are used only to reply to your request.</p>
+            </form>
           </article>
           <aside class="contact-aside" aria-label="Our official social media">
             <p class="contact-eyebrow" id="contact-reseaux-titre">Follow and find us</p>
