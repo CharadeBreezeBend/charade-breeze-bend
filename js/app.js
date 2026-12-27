@@ -287,6 +287,19 @@
     }
   }
 
+  function youtubeIdFromUrl(value) {
+    try {
+      const url = new URL(String(value || '').trim()); const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '');
+      let id = '';
+      if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+      else if (['youtube.com', 'youtube-nocookie.com', 'music.youtube.com'].includes(host)) {
+        if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+        else { const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/); if (match) id = match[1]; }
+      }
+      return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : '';
+    } catch (_) { return ''; }
+  }
+
   function applyContactContent(content) {
     if (!content || typeof content !== 'object') return;
     const setText = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string') element.textContent = value; };
@@ -319,6 +332,12 @@
           const paragraphs = (block.texte || '').split(/\n\s*\n/).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
           if (block.encadre === true || block.type === 'box') return `<section class="custom-block custom-box"><div>${title}${paragraphs}</div>${link}</section>`;
           return `<section class="custom-block custom-text">${title}${paragraphs}${link ? `<div class="custom-text-action">${link}</div>` : ''}</section>`;
+        }
+        if (block.type === 'video') {
+          const videoId = youtubeIdFromUrl(block.video_url);
+          if (!videoId) return '';
+          const videoParagraphs = (block.texte || '').split(/\n\s*\n/).filter((part) => part.trim()).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
+          return `<section class="custom-block custom-video-block">${title}<div class="custom-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="${esc(block.titre || tr('Vidéo', 'Video'))}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${videoParagraphs ? `<div class="custom-video-text">${videoParagraphs}</div>` : ''}</section>`;
         }
         if (block.type === 'diaporama' && Array.isArray(block.images) && block.images.length) return `<section class="custom-block custom-slideshow-block">${title}<div class="custom-slideshow" data-slideshow><div class="custom-slides">${block.images.map((src, i) => `<img src="${esc(assetUrl(src))}" alt="${esc(block.legende || block.titre || '')} — ${i + 1}" loading="lazy"${i === 0 ? '' : ' hidden'}>`).join('')}</div><button type="button" class="custom-slide-btn prev" data-slide="-1" aria-label="${tr('Image précédente', 'Previous image')}">‹</button><button type="button" class="custom-slide-btn next" data-slide="1" aria-label="${tr('Image suivante', 'Next image')}">›</button><div class="custom-slide-dots">${block.images.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${tr('Image', 'Image')} ${i + 1}"${i === 0 ? ' class="is-active"' : ''}></button>`).join('')}</div></div>${block.legende ? `<p class="custom-slide-caption">${esc(block.legende)}</p>` : ''}</section>`;
         return '';
@@ -453,7 +472,8 @@
       getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json'),
       getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
       getJson(IS_EN ? '../content/pages.json' : 'content/pages.json'),
-      getJson(CONTENT_BASE + 'contact.json')
+      getJson(CONTENT_BASE + 'contact.json'),
+      getJson(IS_EN ? '../content/concert.json' : 'content/concert.json')
     ]);
     // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
     // Le site public GitHub n’utilise jamais ce stockage du navigateur.
@@ -467,6 +487,14 @@
     if (localTest || results[4].status === 'fulfilled') applySiteSettings(localOr('reglages', results[4].value));
     if (localTest || results[5].status === 'fulfilled') applyCustomPages(localOr('pages', results[5].value));
     if (localTest || results[6].status === 'fulfilled') applyContactContent(localOr(IS_EN ? 'contactEn' : 'contactFr', results[6].value));
+    if (localTest || results[7].status === 'fulfilled') {
+      const concertTitles = localOr('concert', results[7].value);
+      if (concertTitles && concertTitles.titres) {
+        let titlesChanged = false;
+        chapters.forEach((chapter) => { const title = concertTitles.titres[chapter.slug]; if (typeof title === 'string' && title.trim() && title.trim() !== chapter.title) { chapter.title = title.trim(); titlesChanged = true; } });
+        if (titlesChanged) buildChapterGrid();
+      }
+    }
     try {
       const localAgenda = [...((IS_EN ? localTest && localTest.agendaEn : localTest && localTest.agendaFr) || []), ...((IS_EN ? localTest && localTest.archivesEn : localTest && localTest.archivesFr) || [])];
       if (hasLocal(IS_EN ? 'agendaEn' : 'agendaFr')) renderAgenda(localAgenda);

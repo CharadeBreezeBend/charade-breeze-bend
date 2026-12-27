@@ -27,7 +27,8 @@
     legalEn: 'content/legal-en.json',
     pages: 'content/pages.json',
     contactFr: 'content/contact.json',
-    contactEn: 'content/en/contact.json'
+    contactEn: 'content/en/contact.json',
+    concert: 'content/concert.json'
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -784,6 +785,75 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Page du concert : lecture seule sauf les titres des chapitres       */
+  /* ------------------------------------------------------------------ */
+
+  let concertBase = null;
+
+  function concertClock(seconds) {
+    const value = Math.max(0, Math.round(seconds));
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    const secs = String(value % 60).padStart(2, '0');
+    return hours > 0 ? hours + ':' + String(minutes).padStart(2, '0') + ':' + secs : String(minutes).padStart(2, '0') + ':' + secs;
+  }
+
+  async function loadConcertBase() {
+    if (concertBase) return concertBase;
+    const response = await fetch('../js/chapters.js?t=' + Date.now(), { cache: 'no-store' });
+    if (!response.ok) throw new Error('Données du concert introuvables.');
+    const source = await response.text();
+    const start = source.indexOf('{', source.indexOf('window.CONCERT'));
+    const end = source.lastIndexOf('}');
+    concertBase = JSON.parse(source.slice(start, end + 1));
+    return concertBase;
+  }
+
+  async function renderConcert() {
+    setPage({ eyebrow: 'Contenu · Le concert', title: 'Le concert', sub: 'Voir la vidéo et les 19 chapitres. Les éléments sensibles sont verrouillés ; seuls les titres sont modifiables.' }, false);
+    try { await loadConcertBase(); } catch (error) { viewRoot.innerHTML = '<div class="empty-state"><strong>Données du concert indisponibles</strong>' + esc(error.message) + '</div>'; return; }
+    const titles = state.concert && state.concert.titres ? state.concert.titres : {};
+    const chapters = concertBase.chapters;
+    const rows = chapters.map((chapter, index) => {
+      const title = typeof titles[chapter.slug] === 'string' ? titles[chapter.slug] : chapter.title;
+      return `<article class="concert-admin-row">
+        <div class="concert-thumb"><img src="../${esc(chapter.image)}" alt="" loading="lazy"><span>${String(index + 1).padStart(2, '0')}</span></div>
+        <div class="concert-title-edit"><label for="concert-title-${index}">Titre affiché — modifiable</label><input id="concert-title-${index}" class="concert-title-input" data-slug="${esc(chapter.slug)}" type="text" value="${esc(title)}" maxlength="140"></div>
+        <div class="concert-lock"><span class="concert-lock-icon" aria-hidden="true">🔒</span><div><strong>Horaires verrouillés</strong><span>Début ${concertClock(chapter.start)} · Fin ${concertClock(chapter.end)} · Durée ${concertClock(chapter.end - chapter.start)}</span><small>Modifier un horaire décalerait le lecteur et tous les chapitres suivants.</small></div></div>
+      </article>`;
+    }).join('');
+    viewRoot.innerHTML = `<form id="concert-form" class="form-layout" novalidate>
+      <section class="form-section concert-locks-panel">
+        <div class="form-section-head"><h2>Vidéo et minutage — verrouillés</h2><p>Cette page pilote directement le lecteur YouTube. Les éléments ci-dessous sont donc affichés en lecture seule.</p></div>
+        <div class="concert-fixed-grid">
+          <div class="concert-fixed"><span class="concert-lock-icon" aria-hidden="true">🔒</span><div><strong>Vidéo YouTube</strong><code>${esc(concertBase.videoId)}</code><small>Changer de vidéo obligerait à revérifier les 19 chapitres et leurs horaires.</small></div></div>
+          <div class="concert-fixed"><span class="concert-lock-icon" aria-hidden="true">🔒</span><div><strong>Durée totale</strong><code>${concertClock(concertBase.duration)}</code><small>La durée totale doit correspondre exactement à la vidéo officielle.</small></div></div>
+          <div class="concert-fixed"><span class="concert-lock-icon" aria-hidden="true">🔒</span><div><strong>Nombre et ordre des chapitres</strong><code>${chapters.length} chapitres</code><small>Supprimer, ajouter ou déplacer un chapitre fausserait le minutage du concert.</small></div></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Les ${chapters.length} chapitres</h2><p>Seul le <strong>titre affiché</strong> peut être changé ici. Les horaires, la vidéo, les vignettes et l’ordre restent verrouillés pour éviter de casser la synchronisation du concert.</p></div>
+        <div class="concert-admin-list">${rows}</div>
+      </section>
+      <div class="page-save-footer"><div><strong>Enregistrer les titres des chapitres</strong><p>${LOCAL_DRAFT ? 'Mode test : les titres modifiés sont visibles sur le site local après enregistrement.' : 'Les titres modifiés seront publiés sur le site ; les horaires et la vidéo restent inchangés.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="concert-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier les titres modifiés'}</button></div></div>
+    </form>`;
+    $('#concert-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications de titres non enregistrées ?')) { dirty = false; render(); } });
+  }
+
+  async function saveConcert(form) {
+    const titles = {};
+    for (const input of $$('.concert-title-input')) {
+      const value = input.value.trim();
+      if (!value) throw new Error('Chaque chapitre doit avoir un titre non vide.');
+      titles[input.dataset.slug] = value;
+    }
+    const next = { ...state.concert, titres: titles };
+    await commitFiles([{ path: FILES.concert, data: next }], 'Administration : modifier les titres des chapitres du concert');
+    state.concert = next; dirty = false;
+    toast(LOCAL_DRAFT ? 'Titres du concert enregistrés. Ouvre « Voir le site local » pour voir le résultat.' : 'Titres du concert enregistrés. Publication en cours sur GitHub Pages.');
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Page Contact, réseaux sociaux et email                              */
   /* ------------------------------------------------------------------ */
 
@@ -1015,10 +1085,24 @@
     }
   }
 
+  function youtubeIdFromUrl(value) {
+    try {
+      const url = new URL(String(value || '').trim()); const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '');
+      let id = '';
+      if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+      else if (['youtube.com', 'youtube-nocookie.com', 'music.youtube.com'].includes(host)) {
+        if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+        else { const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/); if (match) id = match[1]; }
+      }
+      return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : '';
+    } catch (_) { return ''; }
+  }
+
   function pageSectionHtml(section, index, total) {
-    const names = { texte: 'Texte', diaporama: 'Diaporama' };
+    const names = { texte: 'Texte', video: 'Vidéo YouTube', diaporama: 'Diaporama' };
     let body = '';
     if (section.type === 'texte') body = `<div class="field span-6"><label>Titre du bloc</label><input data-field="titre" type="text" value="${esc(section.titre || '')}"></div><div class="field span-6"><label for="page-block-style-${index}">Présentation</label><select id="page-block-style-${index}" data-field="encadre"><option value="normal"${section.encadre ? '' : ' selected'}>Texte normal</option><option value="encadre"${section.encadre ? ' selected' : ''}>Encadré — information mise en valeur</option></select><small>L’encadré ajoute un trait couleur sur le côté gauche.</small></div><div class="field"><label>Texte</label><textarea data-field="texte" rows="7">${esc(section.texte || '')}</textarea><small>Une ligne vide sépare deux paragraphes.</small></div><div class="field span-6"><label>Texte du bouton (facultatif)</label><input data-field="bouton_texte" type="text" value="${esc(section.bouton_texte || '')}" placeholder="En savoir plus"></div><div class="field span-6"><label>Lien du bouton (facultatif)</label><input data-field="bouton_lien" type="url" value="${esc(section.bouton_lien || '')}" placeholder="https://…"><small>Le bouton n’apparaît que si un texte et un lien sont renseignés.</small></div>`;
+    if (section.type === 'video') body = `<div class="field span-6"><label>Titre du bloc (facultatif)</label><input data-field="titre" type="text" value="${esc(section.titre || '')}" placeholder="Exemple : Revivez le concert"></div><div class="field span-6"><label>Lien de la vidéo YouTube</label><input data-field="video_url" type="url" value="${esc(section.video_url || '')}" placeholder="https://www.youtube.com/watch?v=…" required><small>Lien YouTube normal, court, Shorts ou intégré. La vidéo s’affiche à l’emplacement du bloc.</small></div><div class="field"><label>Texte sous la vidéo (facultatif)</label><textarea data-field="texte" rows="5">${esc(section.texte || '')}</textarea><small>Une ligne vide sépare deux paragraphes.</small></div>`;
     if (section.type === 'diaporama') {
       const mediaUrl = (path) => /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(String(path || '')) ? path : '../' + path;
       const thumbs = (section.images || []).map((src, i) => `<div class="slideshow-admin-item"><img src="${esc(mediaUrl(src))}" alt=""><button type="button" data-remove-image="saved:${i}" data-section="${index}">Retirer</button></div>`).join('') + (section._files || []).map((file, i) => `<div class="slideshow-admin-item"><img src="${esc(URL.createObjectURL(file))}" alt=""><button type="button" data-remove-image="file:${i}" data-section="${index}">Retirer</button></div>`).join('');
@@ -1035,7 +1119,9 @@
     pageDraft.sections = $$('.page-block-edit').map((section, index) => {
       const read = (name) => { const field = section.querySelector(`[data-field="${name}"]`); return field ? field.value.trim() : ''; };
       const old = pageDraft.sections[index];
-      return { ...old, type: section.dataset.type, titre: read('titre'), ...(old.type === 'diaporama' ? { legende: read('legende'), images: old.images || [], _files: old._files || [] } : { texte: read('texte'), encadre: read('encadre') === 'encadre', bouton_texte: read('bouton_texte'), bouton_lien: read('bouton_lien') }) };
+      if (old.type === 'diaporama') return { ...old, type: section.dataset.type, titre: read('titre'), legende: read('legende'), images: old.images || [], _files: old._files || [] };
+      if (old.type === 'video') return { ...old, type: section.dataset.type, titre: read('titre'), video_url: read('video_url'), texte: read('texte') };
+      return { ...old, type: section.dataset.type, titre: read('titre'), texte: read('texte'), encadre: read('encadre') === 'encadre', bouton_texte: read('bouton_texte'), bouton_lien: read('bouton_lien') };
     });
   }
 
@@ -1043,7 +1129,7 @@
     const isNew = editingPageIndex === null;
     setPage({ eyebrow: 'Contenu · Pages personnalisées', title: isNew ? 'Nouvelle page' : 'Modifier la page', sub: 'Composez la page avec des blocs. Elle sera accessible à l’adresse ' + PUBLIC_URL + '#page/' + (pageDraft.slug || 'adresse-simple') + '.' }, false);
     const blocks = pageDraft.sections.map((section, index) => pageSectionHtml(section, index, pageDraft.sections.length)).join('');
-    viewRoot.innerHTML = `<div class="form-layout"><section class="form-section"><div class="form-section-head"><h2>Informations de la page</h2><p>Le contenu d’une page personnalisée est le même dans les versions française et anglaise.</p></div><div class="form-grid"><div class="field span-6"><label for="page-titre">Titre de la page</label><input id="page-titre" type="text" value="${esc(pageDraft.titre || '')}" placeholder="Exemple : Actualités"></div><div class="field span-6"><label for="page-slug">Adresse de la page (fin de l’URL)</label><input id="page-slug" type="text" value="${esc(pageDraft.slug || '')}" placeholder="adresse-simple" autocomplete="off"><small class="address-help">Exemple : <strong>monsite.fr/adresse-simple</strong>. Lettres minuscules, chiffres et tirets uniquement. Adresse complète de cette page : <strong id="page-address-preview">${esc(PUBLIC_URL)}#page/${esc(pageDraft.slug || 'adresse-simple')}</strong></small></div><div class="field span-6"><label for="page-menu">Affichage dans le menu principal</label><select id="page-menu"><option value="off"${pageDraft.menu ? '' : ' selected'}>Hors menu — accessible par son adresse seulement</option><option value="on"${pageDraft.menu ? ' selected' : ''}>Ajouter dans le menu principal</option></select></div></div></section><div class="page-blocks">${blocks || '<div class="empty-state"><strong>Page vide</strong>Ajoutez un premier bloc de contenu ci-dessous.</div>'}</div><div class="page-add-blocks"><span>Ajouter un bloc :</span><button type="button" class="btn btn-secondary" data-add-section="texte">＋ Texte</button><button type="button" class="btn btn-secondary" data-add-section="diaporama">＋ Diaporama d’images</button></div><div class="page-save-footer"><div><strong>Enregistrer la page</strong><p>${LOCAL_DRAFT ? 'Mode test : la page est enregistrée sur cet ordinateur uniquement. Le vrai site ne change pas.' : 'La page et son éventuel lien dans le menu seront publiés sur le site.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="page-cancel">Quitter sans enregistrer</button><button type="button" class="btn btn-primary" id="page-save">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier la page'}</button></div></div></div>`;
+    viewRoot.innerHTML = `<div class="form-layout"><section class="form-section"><div class="form-section-head"><h2>Informations de la page</h2><p>Le contenu d’une page personnalisée est le même dans les versions française et anglaise.</p></div><div class="form-grid"><div class="field span-6"><label for="page-titre">Titre de la page</label><input id="page-titre" type="text" value="${esc(pageDraft.titre || '')}" placeholder="Exemple : Actualités"></div><div class="field span-6"><label for="page-slug">Adresse de la page (fin de l’URL)</label><input id="page-slug" type="text" value="${esc(pageDraft.slug || '')}" placeholder="adresse-simple" autocomplete="off"><small class="address-help">Exemple : <strong>monsite.fr/adresse-simple</strong>. Lettres minuscules, chiffres et tirets uniquement. Adresse complète de cette page : <strong id="page-address-preview">${esc(PUBLIC_URL)}#page/${esc(pageDraft.slug || 'adresse-simple')}</strong></small></div><div class="field span-6"><label for="page-menu">Affichage dans le menu principal</label><select id="page-menu"><option value="off"${pageDraft.menu ? '' : ' selected'}>Hors menu — accessible par son adresse seulement</option><option value="on"${pageDraft.menu ? ' selected' : ''}>Ajouter dans le menu principal</option></select></div></div></section><div class="page-blocks">${blocks || '<div class="empty-state"><strong>Page vide</strong>Ajoutez un premier bloc de contenu ci-dessous.</div>'}</div><div class="page-add-blocks"><span>Ajouter un bloc :</span><button type="button" class="btn btn-secondary" data-add-section="texte">＋ Texte</button><button type="button" class="btn btn-secondary" data-add-section="video">＋ Vidéo YouTube</button><button type="button" class="btn btn-secondary" data-add-section="diaporama">＋ Diaporama d’images</button></div><div class="page-save-footer"><div><strong>Enregistrer la page</strong><p>${LOCAL_DRAFT ? 'Mode test : la page est enregistrée sur cet ordinateur uniquement. Le vrai site ne change pas.' : 'La page et son éventuel lien dans le menu seront publiés sur le site.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="page-cancel">Quitter sans enregistrer</button><button type="button" class="btn btn-primary" id="page-save">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier la page'}</button></div></div></div>`;
     $('#page-titre').addEventListener('input', (event) => { markDirty(true); if (isNew && !pageDraft.slug) { $('#page-slug').value = slugifyPage(event.target.value); $('#page-address-preview').textContent = PUBLIC_URL + '#page/' + $('#page-slug').value; } });
     $('#page-slug').addEventListener('input', () => { markDirty(true); $('#page-address-preview').textContent = PUBLIC_URL + '#page/' + (slugifyPage($('#page-slug').value) || 'adresse-simple'); });
     $('#page-menu').addEventListener('change', () => markDirty(true));
@@ -1065,6 +1151,7 @@
     for (const section of pageDraft.sections) {
       const clean = { type: section.type, titre: section.titre || '' };
       if (section.type === 'texte') { clean.texte = section.texte || ''; clean.encadre = section.encadre === true; clean.bouton_texte = section.bouton_texte || ''; clean.bouton_lien = section.bouton_lien || ''; if (!clean.texte && !clean.titre) throw new Error('Un bloc Texte est vide : ajoutez un titre ou un texte, ou retirez-le.'); if (clean.bouton_lien && !/^https?:\/\/.+/i.test(clean.bouton_lien)) throw new Error('Le lien d’un bouton doit commencer par https://.'); if (clean.bouton_lien && !clean.bouton_texte) throw new Error('Donnez aussi un texte au bouton.'); if (clean.bouton_texte && !clean.bouton_lien) throw new Error('Ajoutez le lien du bouton, ou effacez son texte.'); }
+      if (section.type === 'video') { clean.texte = section.texte || ''; clean.video_url = section.video_url || ''; if (!youtubeIdFromUrl(clean.video_url)) throw new Error('Le lien de la vidéo doit être une adresse YouTube valide (youtube.com/watch?v=… ou youtu.be/…).'); }
       if (section.type === 'diaporama') { clean.legende = section.legende || ''; clean.images = [...(section.images || [])];
         for (const file of section._files || []) { const dataUrl = await fileAsDataUrl(file); if (LOCAL_DRAFT) clean.images.push(dataUrl); else { const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type]; const target = `assets/img/uploads/page-${pageDraft.slug}-${Date.now()}-${++fileNumber}.${extension}`; updates.push({ path: target, rawBase64: dataUrl.split(',')[1] }); clean.images.push(target); } }
         if (!clean.images.length) throw new Error('Ajoutez au moins une image au diaporama.');
@@ -1322,6 +1409,7 @@
     if (section === 'agenda' || section === 'archives') renderAgendaView(section);
     else if (section === 'accueil') renderAccueil();
     else if (section === 'groupe') renderGroupe();
+    else if (section === 'concert') renderConcert();
     else if (section === 'contact') renderContact();
     else if (section === 'legal') renderLegal();
     else if (section === 'pages') { if (pageDraft) renderPageEditor(); else renderPages(); }
@@ -1357,11 +1445,11 @@
       else if (button.dataset.action === 'archive-event') { if (saving) return; try { saving = true; button.disabled = true; await archiveEvent(index); } catch (error) { toast(readableError(error), 'error'); } finally { saving = false; } }
       else if (button.dataset.action === 'toggle-event') { if (saving) return; try { saving = true; button.disabled = true; await toggleEvent(scope, index); } catch (error) { toast(readableError(error), 'error'); render(); } finally { saving = false; } }
     });
-    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form, #contact-form')) markDirty(true); });
+    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form, #contact-form, #concert-form')) markDirty(true); });
     viewRoot.addEventListener('submit', async (event) => {
-      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form', 'contact-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
+      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form', 'contact-form', 'concert-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
       const button = $('button[type="submit"]', form);
-      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else if (form.id === 'contact-form') await saveContact(form); else await saveGroupe(form); dirty = false; render(); }
+      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else if (form.id === 'contact-form') await saveContact(form); else if (form.id === 'concert-form') await saveConcert(form); else await saveGroupe(form); dirty = false; render(); }
       catch (error) { toast(readableError(error), 'error'); if (form.id === 'groupe-form') { /* les champs restent en place */ } }
       finally { saving = false; busyButton(button, false); }
     });
