@@ -78,6 +78,66 @@ content:
           media: photos
           maxsize: 4MB
 
+  # Archives séparées : le formulaire Agenda reste court, mais les dates passées restent modifiables ici.
+  - name: archives_agenda
+    label: Archives de l’agenda
+    type: file
+    path: content/agenda-archives.json
+    list: true
+    fields:
+      - name: date
+        label: Date du concert
+        type: date
+        required: true
+        description: "Archives des concerts passés, conservées pour l’historique du groupe. Ouvrez une fiche pour corriger sa date, sa salle, sa ville ou ses informations, puis cliquez sur Save. Pour masquer une archive sans la supprimer, désactivez « Afficher cette date sur le site »."
+        options:
+          format: yyyy-MM-dd
+      - name: heure
+        label: Heure
+        type: string
+        description: "Facultatif. Exemple : 20:30. Laissez vide si l’horaire n’est pas encore connu."
+        options:
+          maxlength: 12
+      - name: salle
+        label: Salle
+        type: string
+        required: true
+        description: "Nom du lieu, par exemple PACIFIC ROCK."
+        options:
+          maxlength: 100
+      - name: ville
+        label: Ville
+        type: string
+        required: true
+        description: "Ville et département, par exemple Cergy (95)."
+        options:
+          maxlength: 100
+      - name: lien
+        label: Lien de billetterie
+        type: string
+        description: "Facultatif. Collez ici l’adresse complète commençant par https://."
+        pattern: "^$|^https?://.+"
+        options:
+          maxlength: 400
+      - name: description
+        label: Informations complémentaires
+        type: text
+        description: "Facultatif : horaires, entrée libre, première partie, etc."
+        options:
+          maxlength: 800
+      - name: publie
+        label: Afficher cette date sur le site
+        type: boolean
+        default: true
+        description: "Pour retirer une date simplement, désactivez ce bouton : elle disparaît du site sans être supprimée et pourra être réactivée. La suppression définitive se fait avec le menu ⋯ en haut à droite de la fiche puis « Supprimer l’élément »."
+      - name: image
+        label: Affiche ou photo
+        type: image
+        description: "Facultatif. Format paysage conseillé."
+        options:
+          media: photos
+          maxsize: 4MB
+
   - name: accueil
     label: Page d’accueil
     type: file
@@ -243,6 +303,65 @@ content:
         type: date
         required: true
         description: "Choose the date in the calendar. This list contains upcoming dates only. To add one, click “Ajouter un élément” (Add item). To delete one, open the ⋯ menu at the top right of its card and choose “Supprimer l’élément” (Remove item). Tip: “Tout réduire” collapses the cards so the add button is immediately visible. Past concerts remain visible in the website archive."
+        options:
+          format: yyyy-MM-dd
+      - name: heure
+        label: Time
+        type: string
+        description: "Optional. Example: 20:30. Leave empty if the time is not yet known."
+        options:
+          maxlength: 12
+      - name: salle
+        label: Venue
+        type: string
+        required: true
+        options:
+          maxlength: 100
+      - name: ville
+        label: Town / city
+        type: string
+        required: true
+        description: "Town and county or postcode area, for example Cergy (95)."
+        options:
+          maxlength: 100
+      - name: lien
+        label: Ticketing link
+        type: string
+        description: "Optional. Paste the full URL beginning with https://."
+        pattern: "^$|^https?://.+"
+        options:
+          maxlength: 400
+      - name: description
+        label: Additional information
+        type: text
+        description: "Optional: times, free entry, support act, etc."
+        options:
+          maxlength: 800
+      - name: publie
+        label: Show this date on the website
+        type: boolean
+        default: true
+        description: "To remove a date easily, turn this off: it disappears from the website without being deleted and can be shown again later. To delete it permanently, use the ⋯ menu at the top right of the card then “Supprimer l’élément” (Remove item)."
+      - name: image
+        label: Poster or photo
+        type: image
+        description: "Optional. Landscape format recommended."
+        options:
+          media: photos
+          maxsize: 4MB
+
+  # Archived English dates: editable separately from upcoming English dates.
+  - name: archives_agenda_en
+    label: Archives de l’agenda — English
+    type: file
+    path: content/en/agenda-archives.json
+    list: true
+    fields:
+      - name: date
+        label: Concert date (English page)
+        type: date
+        required: true
+        description: "Archives of past concerts, kept for the band’s history. Open a card to correct its date, venue, town or details, then click Save. To hide an archive without deleting it, turn off “Show this date on the website”."
         options:
           format: yyyy-MM-dd
       - name: heure

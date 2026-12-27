@@ -23,7 +23,7 @@ Les icônes YouTube, Facebook et Instagram figurent aussi dans l’en-tête, à 
 
 Le site existe en **français** (accueil) et en **anglais** (`en/index.html`, adresse `/en/`). Le sélecteur **EN / FR** se trouve dans l’en-tête après les réseaux sociaux. Il conserve la rubrique en cours quand on change de langue.
 
-Les textes anglais sont dans `content/en/accueil.json`, `content/en/agenda.json` et `content/en/groupe.json`. Le **portfolio** et les **chapitres** sont partagés par les deux langues : une photo ou un minutage n’est à modifier qu’une seule fois. Les libellés d’interface anglais sont dans `en/index.html` et dans `js/app.js`.
+Les textes anglais sont dans `content/en/accueil.json`, `content/en/agenda.json`, `content/en/agenda-archives.json` et `content/en/groupe.json`. Le **portfolio** et les **chapitres** sont partagés par les deux langues : une photo ou un minutage n’est à modifier qu’une seule fois. Les libellés d’interface anglais sont dans `en/index.html` et dans `js/app.js`.
 
 ## Clins d’œil discrets
 
@@ -43,7 +43,7 @@ Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne
 
 Les textes, dates et photos se modifient dans **Pages CMS**, sans écrire de code. Les changements sont enregistrés dans GitHub puis publiés par GitHub Pages.
 
-- **Agenda** : le formulaire ne présente que les dates à venir, pour qu’il reste court et facile à utiliser. Le bouton `Tout réduire` replie les fiches ; `Ajouter un élément` crée une date. Pour supprimer une date, ouvrir le menu `⋯` en haut à droite de sa fiche puis `Supprimer l’élément`. Les archives passées sont dans un fichier séparé, pas dans le formulaire.
+- **Agenda** : le formulaire ne présente que les dates à venir, pour qu’il reste court et facile à utiliser. Le bouton `Tout réduire` replie les fiches ; `Ajouter un élément` crée une date. Pour supprimer une date, ouvrir le menu `⋯` en haut à droite de sa fiche puis `Supprimer l’élément`. Les dates passées restent modifiables dans les rubriques séparées `Archives de l’agenda` (français) et `Archives de l’agenda — English`.
 - **Page d’accueil** : modifier la petite ligne, le grand titre, la ligne de lieu et le texte.
 - **Le groupe** : modifier la présentation, le résumé et le **texte intégral de Tristan** (champ `histoire_complete`, paragraphes séparés par une ligne vide), les rôles et biographies des musiciens, remplacer leurs portraits.
 - **Portfolio** : ajouter ou retirer des photos et les glisser pour changer leur ordre.
