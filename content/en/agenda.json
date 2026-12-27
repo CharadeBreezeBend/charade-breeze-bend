@@ -5,5 +5,15 @@
     "ville": "Cergy (95)",
     "description": "Times and ticketing: details coming soon.",
     "publie": true
+  },
+  null,
+  {
+    "date": "2027-12-31",
+    "salle": "TEST ADMIN",
+    "ville": "Paris (75)",
+    "heure": "20:30",
+    "lien": "https://example.org/billetterie",
+    "description": "Administration test — hidden.",
+    "publie": false
   }
 ]

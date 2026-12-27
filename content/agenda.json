@@ -11,5 +11,14 @@
     "salle": "petit gars",
     "ville": "tours",
     "publie": false
+  },
+  {
+    "date": "2027-12-31",
+    "salle": "TEST ADMIN",
+    "ville": "Paris (75)",
+    "heure": "20:30",
+    "lien": "https://example.org/billetterie",
+    "description": "Essai de l’administration — masqué.",
+    "publie": false
   }
 ]
