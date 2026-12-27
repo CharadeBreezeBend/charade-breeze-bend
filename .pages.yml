@@ -29,7 +29,7 @@ content:
         label: Date du concert
         type: date
         required: true
-        description: "Choisissez la date dans le calendrier. Les dates passées rejoignent automatiquement les archives du site."
+        description: "Choisissez la date dans le calendrier. Cette liste ne contient que les dates à venir : pour en ajouter une, cliquez sur Add item. Pour la supprimer, ouvrez le menu ⋯ en haut de sa fiche puis choisissez Remove item. Les concerts passés restent visibles dans les archives du site."
         options:
           format: yyyy-MM-dd
       - name: heure
@@ -69,7 +69,7 @@ content:
         label: Afficher cette date sur le site
         type: boolean
         default: true
-        description: "Désactivez ce bouton pour masquer la date sans la supprimer."
+        description: "Pour retirer une date simplement, désactivez ce bouton : elle disparaît du site sans être supprimée et pourra être réactivée. La suppression définitive se fait avec le menu ⋯ puis Remove item."
       - name: image
         label: Affiche ou photo
         type: image
@@ -242,7 +242,7 @@ content:
         label: Concert date (English page)
         type: date
         required: true
-        description: "Choose the date in the calendar. Past dates move automatically to the English archive."
+        description: "Choose the date in the calendar. This list contains upcoming dates only: click Add item to create one. To delete a date, open the ⋯ menu at the top of its card and choose Remove item. Past concerts remain visible in the website archive."
         options:
           format: yyyy-MM-dd
       - name: heure
@@ -281,7 +281,7 @@ content:
         label: Show this date on the website
         type: boolean
         default: true
-        description: "Turn off to hide the date without deleting it."
+        description: "To remove a date easily, turn this off: it disappears from the website without being deleted and can be shown again later. To delete it permanently, use the ⋯ menu then Remove item."
       - name: image
         label: Poster or photo
         type: image

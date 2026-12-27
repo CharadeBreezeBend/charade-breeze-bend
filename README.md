@@ -12,7 +12,7 @@ Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBe
 
 - **Accueil** : grand titre au nom du groupe sur une seule ligne (« Charade Breeze Bend »), prochaine date, accès au concert, à l’agenda et au portfolio. La taille du titre s’adapte à la largeur disponible. La vidéo d’ambiance montre les cinq musiciens. Le bandeau bas indique « Un concert. Dix-neuf chapitres. A Pink Floyd Journey. » à gauche, précédé du petit trait arc-en-ciel, et renvoie vers « Mentions légales & CGU » à droite.
 - **Le concert** : un seul espace, avec le lecteur YouTube officiel et, juste en dessous, les 19 chapitres intégrés. Cliquer sur un chapitre lance la vidéo au bon moment. En haut au centre du lecteur, le bouton « Voir les 19 chapitres » fait défiler directement jusqu’au programme.
-- **Agenda** : prochaines dates et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site).
+- **Agenda** : prochaines dates dans `content/agenda.json` et archives de tous les concerts passés depuis 2016 (49 dates reprises de l’ancien site, dans `content/agenda-archives.json`).
 - **Portfolio** : 84 photographies de scène reprises du portfolio officiel, avec visionneuse plein écran.
 - **Le groupe** : présentation, fiches détaillées des cinq musiciens (photos, rôles, biographies) et histoire du groupe. Chaque portrait est détouré d’une petite lueur couleur très légère, différente pour chaque musicien (rouge, orange, jaune, vert, cyan), qui s’accentue à peine au survol de la fiche. Sous le résumé, un cadre déroulant **« Lire le texte intégral écrit par Tristan »** révèle le récit original complet, en dix paragraphes et signé par le musicien ; il est fermé par défaut pour ne pas alourdir la page. La version anglaise propose la traduction de ce texte. Les anciens boutons de bas de page (Site historique, YouTube, Facebook, Instagram, Revoir le concert) ont été retirés de cette page.
 - **Contact** : accès au formulaire officiel du groupe et aux réseaux, sans adresse e-mail publique inventée.
@@ -43,7 +43,7 @@ Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne
 
 Les textes, dates et photos se modifient dans **Pages CMS**, sans écrire de code. Les changements sont enregistrés dans GitHub puis publiés par GitHub Pages.
 
-- **Agenda** : ajouter, modifier, masquer ou supprimer une date. Les concerts futurs s’affichent en tête ; les dates passées rejoignent automatiquement les archives.
+- **Agenda** : le formulaire ne présente que les dates à venir, pour qu’il reste court et facile à utiliser. Ajouter, modifier, masquer ou supprimer une date ; pour supprimer, ouvrir le menu `⋯` de la fiche puis `Remove item`. Les archives passées sont dans un fichier séparé, pas dans le formulaire.
 - **Page d’accueil** : modifier la petite ligne, le grand titre, la ligne de lieu et le texte.
 - **Le groupe** : modifier la présentation, le résumé et le **texte intégral de Tristan** (champ `histoire_complete`, paragraphes séparés par une ligne vide), les rôles et biographies des musiciens, remplacer leurs portraits.
 - **Portfolio** : ajouter ou retirer des photos et les glisser pour changer leur ordre.
@@ -54,8 +54,8 @@ La configuration des formulaires se trouve dans `.pages.yml`. Les images ajouté
 
 - Site statique HTML/CSS/JS, sans framework, polices et images locales.
 - Hébergement prévu : GitHub Pages, branche `main`, dossier racine.
-- Contenus français : `content/accueil.json`, `content/agenda.json`, `content/groupe.json`, `content/portfolio.json`.
-- Contenus anglais : `content/en/accueil.json`, `content/en/agenda.json`, `content/en/groupe.json`.
+- Contenus français : `content/accueil.json`, `content/agenda.json` (dates à venir), `content/agenda-archives.json` (archives), `content/groupe.json`, `content/portfolio.json`.
+- Contenus anglais : `content/en/accueil.json`, `content/en/agenda.json` (dates à venir), `content/en/agenda-archives.json` (archives), `content/en/groupe.json`.
 - Chapitres : `js/chapters.js` (horaires vérifiés ; ne pas modifier sans nécessité).
 - Vidéo d’ambiance : `assets/video/menu-loop-quintette.mp4`, extraite du master 4K. Elle montre Tristan, Stella, Romain, Nicolas et Jean-Baptiste, puis un plan large du groupe. Le master 4K reste hors dépôt.
 - Photos des membres : `assets/img/membres/`.

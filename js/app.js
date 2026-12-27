@@ -343,9 +343,15 @@
       if (!response.ok) throw new Error(path + ' : ' + response.status);
       return response.json();
     };
+    // L’agenda éditable ne contient que les dates à venir ; les archives restent un fichier à part,
+    // pour que le formulaire d’administration reste court et lisible.
+    const agendaRequest = Promise.all([
+      getJson(CONTENT_BASE + 'agenda.json'),
+      getJson(CONTENT_BASE + 'agenda-archives.json').catch(() => [])
+    ]).then(([upcoming, archives]) => [...upcoming, ...archives]);
     const results = await Promise.allSettled([
       getJson(CONTENT_BASE + 'accueil.json'),
-      getJson(CONTENT_BASE + 'agenda.json'),
+      agendaRequest,
       getJson(CONTENT_BASE + 'groupe.json'),
       getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json')
     ]);
