@@ -285,6 +285,26 @@
     if (Array.isArray(settings.email_code) && settings.email_code.length) {
       try { const decoded = String.fromCharCode(...settings.email_code.slice().reverse()); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decoded)) contactRecipient = decoded; } catch (_) { contactRecipient = ''; }
     }
+    applyAnnouncement(settings.annonce);
+  }
+
+  function applyAnnouncement(annonce) {
+    let banner = document.getElementById('site-announcement');
+    const message = annonce && annonce.actif === true ? String(IS_EN ? annonce.message_en || '' : annonce.message_fr || '').trim() : '';
+    if (!message) {
+      if (banner) banner.remove();
+      document.documentElement.classList.remove('has-announcement');
+      document.documentElement.style.removeProperty('--annonce-height');
+      return;
+    }
+    if (!banner) { banner = document.createElement('div'); banner.id = 'site-announcement'; banner.className = 'site-announcement'; document.body.insertBefore(banner, document.body.firstChild); }
+    banner.innerHTML = '';
+    const text = document.createElement('span'); text.textContent = message; banner.appendChild(text);
+    const linkLabel = IS_EN ? annonce.lien_texte_en || annonce.lien_texte : annonce.lien_texte;
+    if (linkLabel && /^https?:\/\//i.test(annonce.lien_url || '')) { const link = document.createElement('a'); link.href = annonce.lien_url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = linkLabel + ' →'; banner.appendChild(link); }
+    document.documentElement.classList.add('has-announcement');
+    const updateHeight = () => { document.documentElement.style.setProperty('--annonce-height', banner.offsetHeight + 'px'); };
+    updateHeight(); window.addEventListener('resize', updateHeight);
   }
 
   function youtubeIdFromUrl(value) {
@@ -315,6 +335,14 @@
     if (title && typeof content.titre === 'string' && content.titre.trim()) { const text = title.firstChild; if (text && text.nodeType === Node.TEXT_NODE) text.textContent = content.titre.trim() + ' '; else title.insertBefore(document.createTextNode(content.titre.trim() + ' '), title.firstChild); }
     const cardTitle = document.getElementById('contact-carte-titre'); if (cardTitle && typeof content.carte_titre === 'string') cardTitle.textContent = content.carte_titre;
     contactCopy = { bouton: content.bouton || tr('Prendre contact', 'Get in touch'), succes: content.copie_succes || tr('Adresse email copiée !', 'Email address copied!'), erreur: content.copie_erreur || tr('La copie automatique n’a pas fonctionné. Voici l’adresse à recopier :', 'Automatic copying failed. Here is the address to copy:') };
+  }
+
+  function applyPageIntros(intros) {
+    if (!intros || typeof intros !== 'object') return;
+    const langKey = IS_EN ? 'en' : 'fr';
+    const setIntro = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string' && value.trim()) element.textContent = value.trim(); };
+    if (intros.agenda) setIntro('agenda-intro', intros.agenda[langKey]);
+    if (intros.portfolio) { setIntro('portfolio-intro', intros.portfolio[langKey]); const credits = document.getElementById('portfolio-credits'); if (credits) { const value = String(intros.portfolio.credits || '').trim(); credits.textContent = value; credits.hidden = !value; } }
   }
 
   function applyCustomPages(pages) {
@@ -473,7 +501,8 @@
       getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
       getJson(IS_EN ? '../content/pages.json' : 'content/pages.json'),
       getJson(CONTENT_BASE + 'contact.json'),
-      getJson(IS_EN ? '../content/concert.json' : 'content/concert.json')
+      getJson(IS_EN ? '../content/concert.json' : 'content/concert.json'),
+      getJson('content/intros.json')
     ]);
     // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
     // Le site public GitHub n’utilise jamais ce stockage du navigateur.
@@ -495,6 +524,7 @@
         if (titlesChanged) buildChapterGrid();
       }
     }
+    if (localTest || results[8].status === 'fulfilled') applyPageIntros(localOr('intros', results[8].value));
     try {
       const localAgenda = [...((IS_EN ? localTest && localTest.agendaEn : localTest && localTest.agendaFr) || []), ...((IS_EN ? localTest && localTest.archivesEn : localTest && localTest.archivesFr) || [])];
       if (hasLocal(IS_EN ? 'agendaEn' : 'agendaFr')) renderAgenda(localAgenda);

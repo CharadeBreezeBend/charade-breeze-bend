@@ -63,7 +63,22 @@
       if (!path) return;
       const url = /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(path) ? path : base + path;
       document.querySelectorAll('.brand-logo').forEach((image) => { image.src = url; });
+      applyAnnouncement(settings.annonce);
     } catch (error) { /* Le logo statique reste affiché. */ }
+  }
+
+  function applyAnnouncement(annonce) {
+    let banner = document.getElementById('site-announcement');
+    const message = annonce && annonce.actif === true ? String(isEn ? annonce.message_en || '' : annonce.message_fr || '').trim() : '';
+    if (!message) return;
+    if (!banner) { banner = document.createElement('div'); banner.id = 'site-announcement'; banner.className = 'site-announcement'; document.body.insertBefore(banner, document.body.firstChild); }
+    banner.innerHTML = '';
+    const text = document.createElement('span'); text.textContent = message; banner.appendChild(text);
+    const linkLabel = isEn ? annonce.lien_texte_en || annonce.lien_texte : annonce.lien_texte;
+    if (linkLabel && /^https?:\/\//i.test(annonce.lien_url || '')) { const link = document.createElement('a'); link.href = annonce.lien_url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = linkLabel + ' →'; banner.appendChild(link); }
+    document.documentElement.classList.add('has-announcement');
+    const updateHeight = () => { document.documentElement.style.setProperty('--annonce-height', banner.offsetHeight + 'px'); };
+    updateHeight(); window.addEventListener('resize', updateHeight);
   }
 
   loadLegal();

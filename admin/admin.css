@@ -308,6 +308,8 @@ input[type="file"]::file-selector-button { margin-right: 11px; padding: 7px 11px
 .page-editor .page-add-blocks .btn { min-height: 40px; padding-inline: 16px; font-size: 12.5px; }
 .page-editor .page-add-blocks strong { color: #fff; font-size: 13px; }
 .page-editor .page-save-footer { margin-top: 3px; }
+.agenda-intro-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.agenda-intro-editor .form-grid { gap: 15px 18px; }
 @media (max-width: 760px) {
   .page-editor .form-section { padding: 22px 19px 24px; }
   .page-editor .page-block-edit { padding: 21px 17px 23px; }

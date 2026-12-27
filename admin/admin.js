@@ -28,7 +28,8 @@
     pages: 'content/pages.json',
     contactFr: 'content/contact.json',
     contactEn: 'content/en/contact.json',
-    concert: 'content/concert.json'
+    concert: 'content/concert.json',
+    intros: 'content/intros.json'
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -509,8 +510,22 @@
         </div>
       </article>`;
     }).join('') : '<div class="empty-state"><strong>Aucune date pour l’instant</strong>Utilisez « Ajouter une date » pour créer la première.</div>';
-    viewRoot.innerHTML = `<div class="section-bar"><p class="section-summary">${summary}</p>${scope === 'agenda' ? '<button type="button" class="btn btn-primary" id="add-event"><span class="btn-plus" aria-hidden="true">＋</span> Ajouter une date</button>' : ''}</div><div class="event-list">${rows}</div>`;
-    if (scope === 'agenda') $('#add-event').addEventListener('click', () => openEventModal('agenda', null));
+    const agendaIntro = state.intros && state.intros.agenda ? state.intros.agenda : { fr: '', en: '' };
+    const introEditor = scope === 'agenda' ? `<details class="form-section advanced-section agenda-intro-editor"><summary><strong>Texte d’introduction de la page Agenda</strong><span>Français et anglais — panneau replié</span></summary><form id="agenda-intro-form" class="form-grid" novalidate><div class="field"><label for="agenda-intro-fr">Texte d’introduction en français</label><textarea id="agenda-intro-fr" rows="3">${esc(agendaIntro.fr || '')}</textarea></div><div class="field"><label for="agenda-intro-en">Texte d’introduction en anglais</label><textarea id="agenda-intro-en" rows="3">${esc(agendaIntro.en || '')}</textarea></div><div class="field"><div class="agenda-intro-actions"><button type="button" class="btn btn-secondary" id="agenda-intro-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div></form></details>` : '';
+    viewRoot.innerHTML = `<div class="section-bar"><p class="section-summary">${summary}</p>${scope === 'agenda' ? '<button type="button" class="btn btn-primary" id="add-event"><span class="btn-plus" aria-hidden="true">＋</span> Ajouter une date</button>' : ''}</div><div class="event-list">${rows}</div>${introEditor}`;
+    if (scope === 'agenda') {
+      $('#add-event').addEventListener('click', () => openEventModal('agenda', null));
+      $('#agenda-intro-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées du texte Agenda ?')) { dirty = false; render(); } });
+    }
+  }
+
+  async function saveAgendaIntro(form) {
+    const fr = $('#agenda-intro-fr').value.trim(); const en = $('#agenda-intro-en').value.trim();
+    if (!fr || !en) throw new Error('Les textes d’introduction français et anglais de l’agenda sont nécessaires.');
+    const next = { ...state.intros, agenda: { ...state.intros.agenda, fr, en } };
+    await commitFiles([{ path: FILES.intros, data: next }], 'Administration : modifier le texte d’introduction de l’agenda');
+    state.intros = next; dirty = false;
+    toast(LOCAL_DRAFT ? 'Texte de l’agenda enregistré. Ouvre « Voir le site local » pour voir le résultat.' : 'Texte de l’agenda enregistré. Publication en cours sur GitHub Pages.');
   }
 
   function selectedLangPrefix() {
@@ -782,6 +797,47 @@
     dirty = false;
     toast(LOCAL_DRAFT ? 'Essai local enregistré pour Le groupe.' : 'Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
     render();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bandeau d’annonce exceptionnelle                                   */
+  /* ------------------------------------------------------------------ */
+
+  function renderAnnonce() {
+    const annonce = state.reglages.annonce || { actif: false, message_fr: '', message_en: '', lien_texte: '', lien_url: '' };
+    setPage({ eyebrow: 'Réglages · Site', title: 'Annonce', sub: 'Un message exceptionnel affiché en haut du site, sur toutes les pages, uniquement quand vous l’activez.' }, false);
+    viewRoot.innerHTML = `<form id="annonce-form" class="form-layout" novalidate>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Bandeau d’annonce</h2><p>Par exemple : « Concert complet », « Nouvelle date ajoutée » ou « Annulation ». Laisser masqué le reste du temps.</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="annonce-actif">Affichage</label><select id="annonce-actif"><option value="off"${annonce.actif ? '' : ' selected'}>Masquer l’annonce</option><option value="on"${annonce.actif ? ' selected' : ''}>Afficher l’annonce en haut du site</option></select></div>
+          <div class="field"><label for="annonce-message-fr">Message en français</label><textarea id="annonce-message-fr" rows="3" maxlength="240">${esc(annonce.message_fr || '')}</textarea></div>
+          <div class="field"><label for="annonce-message-en">Message en anglais</label><textarea id="annonce-message-en" rows="3" maxlength="240">${esc(annonce.message_en || '')}</textarea><small>Les deux messages sont nécessaires quand l’annonce est affichée.</small></div>
+          <div class="field span-6"><label for="annonce-lien-texte">Texte du lien en français (facultatif)</label><input id="annonce-lien-texte" type="text" value="${esc(annonce.lien_texte || '')}" placeholder="Voir l’agenda"></div>
+          <div class="field span-6"><label for="annonce-lien-texte-en">Texte du lien en anglais (facultatif)</label><input id="annonce-lien-texte-en" type="text" value="${esc(annonce.lien_texte_en || '')}" placeholder="View the tour dates"><small>Si ce champ est vide, le texte français du lien est utilisé en anglais.</small></div>
+          <div class="field span-6"><label for="annonce-lien-url">Adresse du lien (facultatif)</label><input id="annonce-lien-url" type="url" value="${esc(annonce.lien_url || '')}" placeholder="https://…"></div>
+          <div class="field"><div class="info-box">Le bandeau apparaît en jaune sous forme d’une fine ligne en haut de toutes les pages. Le lien est facultatif : laissez son texte et son adresse vides si vous voulez seulement afficher un message.</div></div>
+        </div>
+      </section>
+      <div class="page-save-footer"><div><strong>Enregistrer le bandeau d’annonce</strong><p>${LOCAL_DRAFT ? 'Mode test : vous seul le verrez sur le site local. Le vrai site public reste inchangé.' : 'Le bandeau sera affiché ou masqué sur le site public après publication.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="annonce-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Enregistrer et publier'}</button></div></div>
+    </form>`;
+    $('#annonce-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications de l’annonce ?')) { dirty = false; render(); } });
+  }
+
+  async function saveAnnonce(form) {
+    const value = (id) => $('#' + id).value.trim();
+    const actif = $('#annonce-actif').value === 'on';
+    const messageFr = value('annonce-message-fr'); const messageEn = value('annonce-message-en');
+    const lienTexte = value('annonce-lien-texte'); const lienTexteEn = value('annonce-lien-texte-en'); const lienUrl = value('annonce-lien-url');
+    if (actif && (!messageFr || !messageEn)) throw new Error('Pour afficher l’annonce, remplissez le message en français et le message en anglais.');
+    if (lienTexte && !lienUrl) throw new Error('Ajoutez l’adresse du lien, ou effacez son texte.');
+    if (lienUrl && !lienTexte) throw new Error('Donnez un texte au lien, ou effacez son adresse.');
+    if (lienUrl && !/^https:\/\/.+/i.test(lienUrl)) throw new Error('L’adresse du lien doit commencer par https://.');
+    const annonce = { actif, message_fr: messageFr, message_en: messageEn, lien_texte: lienTexte, lien_texte_en: lienTexteEn, lien_url: lienUrl };
+    const nextSettings = { ...state.reglages, annonce };
+    await commitFiles([{ path: FILES.reglages, data: nextSettings }], 'Administration : modifier le bandeau d’annonce');
+    state.reglages = nextSettings; dirty = false;
+    toast(LOCAL_DRAFT ? (actif ? 'Annonce enregistrée et affichée sur le site local.' : 'Annonce enregistrée et masquée.') : 'Annonce enregistrée. Publication en cours sur GitHub Pages.');
   }
 
   /* ------------------------------------------------------------------ */
@@ -1230,6 +1286,11 @@
           <div class="field span-6"><label for="portfolio-titre">Titre de la page</label><input id="portfolio-titre" type="text" value="${esc(portfolioDraft.titre)}" placeholder="Portfolio"></div>
           <div class="field span-6"><label for="portfolio-accroche">Petite phrase au-dessus du titre</label><input id="portfolio-accroche" type="text" value="${esc(portfolioDraft.accroche)}" placeholder="Exposed in the light"></div>
         </div>
+        <details class="advanced-fields"><summary>Options avancées — texte d’introduction et crédits photo</summary><div class="form-grid">
+          <div class="field"><label for="portfolio-intro-fr">Texte d’introduction en français</label><textarea id="portfolio-intro-fr" rows="3">${esc(state.intros.portfolio.fr || '')}</textarea></div>
+          <div class="field"><label for="portfolio-intro-en">Texte d’introduction en anglais</label><textarea id="portfolio-intro-en" rows="3">${esc(state.intros.portfolio.en || '')}</textarea></div>
+          <div class="field"><label for="portfolio-credits">Crédits photo (facultatif)</label><input id="portfolio-credits" type="text" value="${esc(state.intros.portfolio.credits || '')}" placeholder="Photos : Nom du photographe"><small>Affiché en petit sous la galerie. Laisser vide pour ne rien afficher.</small></div>
+        </div></details>
       </section>
       <section class="form-section">
         <div class="form-section-head portfolio-manager-head"><div><h2>Photos de la galerie</h2><p>La photo n° 1 apparaît en premier sur le site. Utilisez les flèches pour changer l’ordre.</p></div><label for="portfolio-add" class="btn btn-primary portfolio-add-label"><span aria-hidden="true">＋</span> Ajouter des photos</label><input id="portfolio-add" type="file" multiple accept="image/png,image/jpeg,image/webp" hidden></div>
@@ -1282,9 +1343,12 @@
           }
         }
         const next = { ...state.portfolio, titre: portfolioDraft.titre, accroche: portfolioDraft.accroche, photos: savedPhotos };
-        updates.push({ path: FILES.portfolio, data: next });
+        const introFr = $('#portfolio-intro-fr').value.trim(); const introEn = $('#portfolio-intro-en').value.trim(); const credits = $('#portfolio-credits').value.trim();
+        if (!introFr || !introEn) throw new Error('Les textes d’introduction français et anglais du portfolio sont nécessaires.');
+        const nextIntros = { ...state.intros, portfolio: { ...state.intros.portfolio, fr: introFr, en: introEn, credits } };
+        updates.push({ path: FILES.portfolio, data: next }, { path: FILES.intros, data: nextIntros });
         await commitFiles(updates, 'Administration : modifier le portfolio');
-        state.portfolio = next; portfolioDraft = null; dirty = false; saving = false;
+        state.portfolio = next; state.intros = nextIntros; portfolioDraft = null; dirty = false; saving = false;
         toast(LOCAL_DRAFT ? 'Portfolio enregistré. Ouvre « Voir le site local » pour voir le résultat.' : 'Portfolio enregistré. Publication en cours sur GitHub Pages.'); render(); window.scrollTo(0, 0);
       } catch (error) {
         saving = false; busyButton(button, false);
@@ -1409,6 +1473,7 @@
     if (section === 'agenda' || section === 'archives') renderAgendaView(section);
     else if (section === 'accueil') renderAccueil();
     else if (section === 'groupe') renderGroupe();
+    else if (section === 'annonce') renderAnnonce();
     else if (section === 'concert') renderConcert();
     else if (section === 'contact') renderContact();
     else if (section === 'legal') renderLegal();
@@ -1445,11 +1510,11 @@
       else if (button.dataset.action === 'archive-event') { if (saving) return; try { saving = true; button.disabled = true; await archiveEvent(index); } catch (error) { toast(readableError(error), 'error'); } finally { saving = false; } }
       else if (button.dataset.action === 'toggle-event') { if (saving) return; try { saving = true; button.disabled = true; await toggleEvent(scope, index); } catch (error) { toast(readableError(error), 'error'); render(); } finally { saving = false; } }
     });
-    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form, #contact-form, #concert-form')) markDirty(true); });
+    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form, #legal-form, #contact-form, #concert-form, #annonce-form, #agenda-intro-form')) markDirty(true); });
     viewRoot.addEventListener('submit', async (event) => {
-      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form', 'contact-form', 'concert-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
+      const form = event.target; if (!['accueil-form', 'groupe-form', 'legal-form', 'contact-form', 'concert-form', 'annonce-form', 'agenda-intro-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
       const button = $('button[type="submit"]', form);
-      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else if (form.id === 'contact-form') await saveContact(form); else if (form.id === 'concert-form') await saveConcert(form); else await saveGroupe(form); dirty = false; render(); }
+      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else if (form.id === 'legal-form') await saveLegal(form); else if (form.id === 'contact-form') await saveContact(form); else if (form.id === 'concert-form') await saveConcert(form); else if (form.id === 'annonce-form') await saveAnnonce(form); else if (form.id === 'agenda-intro-form') await saveAgendaIntro(form); else await saveGroupe(form); dirty = false; render(); }
       catch (error) { toast(readableError(error), 'error'); if (form.id === 'groupe-form') { /* les champs restent en place */ } }
       finally { saving = false; busyButton(button, false); }
     });

@@ -35,5 +35,13 @@
       "icone": ""
     }
   ],
-  "email_code": []
+  "email_code": [],
+  "annonce": {
+    "actif": false,
+    "message_fr": "",
+    "message_en": "",
+    "lien_texte": "",
+    "lien_url": "",
+    "lien_texte_en": ""
+  }
 }
