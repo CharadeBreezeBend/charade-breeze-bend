@@ -24,7 +24,8 @@
     portfolio: 'content/portfolio.json',
     reglages: 'content/reglages.json',
     legalFr: 'content/legal-fr.json',
-    legalEn: 'content/legal-en.json'
+    legalEn: 'content/legal-en.json',
+    pages: 'content/pages.json'
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -42,6 +43,8 @@
   let pendingLogos = { accueil: null, entete: null };
   let pendingPortraits = new Map();
   let memberSeq = 0;
+  let pageDraft = null;
+  let editingPageIndex = null;
   const MEMBER_COLOR_NAMES = ['', 'rouge', 'orange', 'jaune', 'vert', 'cyan', 'violet'];
 
   const authScreen = $('#auth-screen');
@@ -654,7 +657,8 @@
           <div class="field span-6"><label for="gr-histoire-kicker">Petite phrase de l’histoire</label><input id="gr-histoire-kicker" type="text" value="${esc(doc.histoire_kicker)}"></div>
           <div class="field span-6"><label for="gr-histoire-titre">Titre de l’histoire</label><input id="gr-histoire-titre" type="text" value="${esc(doc.histoire_titre)}"></div>
           ${fieldHtml('gr-histoire', 'Résumé de l’histoire', doc.histoire, { rows: 5 })}
-          ${fieldHtml('gr-histoire-complete', 'Texte intégral de Tristan', doc.histoire_complete, { rows: 16, hint: 'Conserver une ligne vide entre deux paragraphes. Ce texte est signé par Tristan : mieux vaut ne pas le réécrire.' })}
+          <div class="field span-6"><label for="gr-histoire-signature">Signature du texte intégral</label><input id="gr-histoire-signature" type="text" value="${esc(doc.histoire_signature || 'Tristan')}"><small>Le nom affiché sous le texte. Le récit actuel est écrit par Tristan ; modifiez aussi le texte et la signature si une autre personne écrit à sa place.</small></div>
+          ${fieldHtml('gr-histoire-complete', 'Texte intégral de l’histoire', doc.histoire_complete, { rows: 16, hint: 'Champ modifiable. Conserver une ligne vide entre deux paragraphes ; penser à adapter la signature si le texte change d’auteur.' })}
         </div>
       </section>
       <div class="form-footer"><p class="hint">Les textes de présentation et d’histoire concernent la langue affichée. Les musiciens et leurs portraits sont communs aux deux langues.${LOCAL_DRAFT ? ' Les essais restent dans ce navigateur.' : ''}</p><div class="actions"><button type="button" class="btn btn-secondary" id="groupe-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
@@ -721,7 +725,7 @@
     for (const id of ['gr-titre', 'gr-kicker', 'gr-accroche', 'gr-presentation', 'gr-histoire-kicker', 'gr-histoire-titre', 'gr-histoire']) {
       if (!value(id)) throw new Error('Un texte obligatoire de la fiche est vide. Vérifiez la présentation et l’histoire.');
     }
-    const top = { titre: value('gr-titre'), kicker: value('gr-kicker'), accroche: value('gr-accroche'), presentation: value('gr-presentation'), histoire_kicker: value('gr-histoire-kicker'), histoire_titre: value('gr-histoire-titre'), histoire: value('gr-histoire'), histoire_complete: value('gr-histoire-complete') };
+    const top = { titre: value('gr-titre'), kicker: value('gr-kicker'), accroche: value('gr-accroche'), presentation: value('gr-presentation'), histoire_kicker: value('gr-histoire-kicker'), histoire_titre: value('gr-histoire-titre'), histoire: value('gr-histoire'), histoire_complete: value('gr-histoire-complete'), histoire_signature: value('gr-histoire-signature') };
     const rows = $$('#members-edit-list .member-edit');
     if (!rows.length) throw new Error('Il faut au moins un musicien dans la présentation du groupe.');
     const frMembers = [];
@@ -809,6 +813,149 @@
     state[key] = next;
     dirty = false;
     toast(LOCAL_DRAFT ? 'Brouillon local enregistré pour les mentions légales.' : 'Mentions légales enregistrées. Publication en cours sur GitHub Pages.');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Pages personnalisées                                                */
+  /* ------------------------------------------------------------------ */
+
+  function slugifyPage(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'nouvelle-page';
+  }
+
+  function renderPages() {
+    pageDraft = null; editingPageIndex = null;
+    setPage({ eyebrow: 'Contenu · Pages personnalisées', title: 'Pages', sub: 'Créer des pages supplémentaires avec des blocs de texte, des encadrés ou des diaporamas. Les pages historiques du site sont protégées.' }, false);
+    const pages = state.pages;
+    const rows = pages.length ? pages.map((page, index) => `<article class="admin-event page-row">
+      <div class="event-datebox"><strong>${String(index + 1).padStart(2, '0')}</strong><span>Page</span></div>
+      <div class="event-info"><div class="event-topline"><span class="badge ${page.publie === false ? 'badge-off' : 'badge-on'}">${page.publie === false ? 'Masquée' : 'Publiée'}</span>${page.menu ? '<span class="badge badge-warn">Dans le menu</span>' : '<span class="badge badge-off">Hors menu</span>'}</div><h2 class="event-title">${esc(page.titre)}</h2><p class="event-place">#page/${esc(page.slug)} · ${page.sections.length} bloc${page.sections.length > 1 ? 's' : ''}</p></div>
+      <div class="event-actions"><button type="button" class="btn btn-secondary" data-page-action="edit" data-index="${index}">Modifier</button><button type="button" class="btn btn-danger" data-page-action="delete" data-index="${index}">Supprimer</button></div>
+    </article>`).join('') : '<div class="empty-state"><strong>Aucune page personnalisée</strong>Vous pouvez en créer une quand vous en aurez besoin. Le site fonctionne très bien sans.</div>';
+    viewRoot.innerHTML = `<div class="section-bar"><p class="section-summary"><strong>${pages.length}</strong> page${pages.length > 1 ? 's' : ''} personnalisée${pages.length > 1 ? 's' : ''} · les pages historiques sont protégées</p><button type="button" class="btn btn-primary" id="page-add"><span class="btn-plus" aria-hidden="true">＋</span> Nouvelle page</button></div><div class="event-list">${rows}</div>`;
+    $('#page-add').addEventListener('click', () => { pageDraft = { slug: '', titre: '', menu: false, publie: true, sections: [{ type: 'texte', titre: '', texte: '', _files: [] }] }; editingPageIndex = null; dirty = false; render(); });
+  }
+
+  function pageClickHandler(event) {
+    const action = event.target.closest('[data-page-action]');
+    if (action) {
+      const index = Number(action.dataset.index);
+      if (action.dataset.pageAction === 'edit') { pageDraft = JSON.parse(JSON.stringify(state.pages[index])); pageDraft.sections.forEach((s) => { s._files = []; }); editingPageIndex = index; dirty = false; render(); }
+      if (action.dataset.pageAction === 'delete') openDeletePageModal(index);
+      return;
+    }
+    const add = event.target.closest('[data-add-section]');
+    if (add) {
+      syncPageDraft();
+      const type = add.dataset.addSection;
+      pageDraft.sections.push({ type, titre: '', texte: '', ...(type === 'box' ? { bouton_texte: '', bouton_lien: '' } : {}), ...(type === 'diaporama' ? { images: [], legende: '', _files: [] } : {}) });
+      markDirty(true); render(); return;
+    }
+    const remove = event.target.closest('[data-remove-section]');
+    if (remove) {
+      syncPageDraft(); const index = Number(remove.dataset.removeSection);
+      if (confirm('Retirer ce bloc de la page ?')) { pageDraft.sections.splice(index, 1); markDirty(true); render(); }
+      return;
+    }
+    const move = event.target.closest('[data-move-section]');
+    if (move) {
+      syncPageDraft(); const index = Number(move.dataset.index); const dir = move.dataset.moveSection === 'up' ? -1 : 1;
+      if (index + dir >= 0 && index + dir < pageDraft.sections.length) { const temp = pageDraft.sections[index]; pageDraft.sections[index] = pageDraft.sections[index + dir]; pageDraft.sections[index + dir] = temp; markDirty(true); render(); }
+      return;
+    }
+    const removeImage = event.target.closest('[data-remove-image]');
+    if (removeImage) {
+      syncPageDraft(); const index = Number(removeImage.dataset.section); const [kind, raw] = removeImage.dataset.removeImage.split(':');
+      if (kind === 'file') pageDraft.sections[index]._files.splice(Number(raw), 1); else pageDraft.sections[index].images.splice(Number(raw), 1);
+      markDirty(true); render(); return;
+    }
+    const removePage = event.target.closest('[data-delete-page-confirm]');
+    if (removePage) return;
+    const save = event.target.closest('#page-save');
+    if (save) { savePage().catch((error) => toast(readableError(error), 'error')); return; }
+    const cancel = event.target.closest('#page-cancel');
+    if (cancel) {
+      if (!dirty || confirm('Abandonner les modifications de cette page ?')) { pageDraft = null; editingPageIndex = null; dirty = false; render(); }
+    }
+  }
+
+  function pageSectionHtml(section, index, total) {
+    const names = { texte: 'Texte', box: 'Encadré', diaporama: 'Diaporama' };
+    let body = '';
+    if (section.type === 'texte') body = `<div class="field"><label>Titre du bloc</label><input data-field="titre" type="text" value="${esc(section.titre || '')}"></div><div class="field"><label>Texte</label><textarea data-field="texte" rows="7">${esc(section.texte || '')}</textarea><small>Une ligne vide sépare deux paragraphes.</small></div>`;
+    if (section.type === 'box') body = `<div class="field"><label>Titre de l’encadré</label><input data-field="titre" type="text" value="${esc(section.titre || '')}"></div><div class="field"><label>Texte de l’encadré</label><textarea data-field="texte" rows="5">${esc(section.texte || '')}</textarea></div><div class="field span-6"><label>Texte du bouton (facultatif)</label><input data-field="bouton_texte" type="text" value="${esc(section.bouton_texte || '')}"></div><div class="field span-6"><label>Lien du bouton</label><input data-field="bouton_lien" type="url" value="${esc(section.bouton_lien || '')}" placeholder="https://…"></div>`;
+    if (section.type === 'diaporama') {
+      const mediaUrl = (path) => /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(String(path || '')) ? path : '../' + path;
+      const thumbs = (section.images || []).map((src, i) => `<div class="slideshow-admin-item"><img src="${esc(mediaUrl(src))}" alt=""><button type="button" data-remove-image="saved:${i}" data-section="${index}">Retirer</button></div>`).join('') + (section._files || []).map((file, i) => `<div class="slideshow-admin-item"><img src="${esc(URL.createObjectURL(file))}" alt=""><button type="button" data-remove-image="file:${i}" data-section="${index}">Retirer</button></div>`).join('');
+      body = `<div class="field"><label>Titre du diaporama (facultatif)</label><input data-field="titre" type="text" value="${esc(section.titre || '')}"></div><div class="field"><label>Légende commune (facultatif)</label><input data-field="legende" type="text" value="${esc(section.legende || '')}"></div><div class="field"><label>Photos du diaporama</label><div class="slideshow-admin-grid">${thumbs || '<span class="slideshow-admin-empty">Aucune photo pour l’instant.</span>'}</div><input type="file" class="slideshow-file-input" data-section="${index}" accept="image/png,image/jpeg,image/webp" multiple><small>PNG, JPG ou WebP · 3 Mo maximum par photo. Elles défileront automatiquement avec des boutons précédent/suivant.</small></div>`;
+    }
+    return `<section class="page-block-edit" data-type="${section.type}" data-index="${index}"><header class="page-block-head"><div><span class="eyebrow">Bloc ${index + 1} / ${total}</span><h3>${names[section.type]}</h3></div><div class="page-block-tools"><button type="button" data-move-section="up" data-index="${index}" ${index === 0 ? 'disabled' : ''} aria-label="Monter le bloc">↑</button><button type="button" data-move-section="down" data-index="${index}" ${index === total - 1 ? 'disabled' : ''} aria-label="Descendre le bloc">↓</button><button type="button" data-remove-section="${index}">Retirer</button></div></header><div class="form-grid">${body}</div></section>`;
+  }
+
+  function syncPageDraft() {
+    if (!pageDraft) return;
+    pageDraft.titre = $('#page-titre').value.trim();
+    pageDraft.slug = $('#page-slug').value.trim();
+    pageDraft.menu = $('#page-menu').value === 'on';
+    pageDraft.sections = $$('.page-block-edit').map((section, index) => {
+      const read = (name) => { const field = section.querySelector(`[data-field="${name}"]`); return field ? field.value.trim() : ''; };
+      const old = pageDraft.sections[index];
+      return { ...old, type: section.dataset.type, titre: read('titre'), ...(old.type === 'diaporama' ? { legende: read('legende'), images: old.images || [], _files: old._files || [] } : { texte: read('texte') }), ...(old.type === 'box' ? { bouton_texte: read('bouton_texte'), bouton_lien: read('bouton_lien') } : {}) };
+    });
+  }
+
+  function renderPageEditor() {
+    const isNew = editingPageIndex === null;
+    setPage({ eyebrow: 'Contenu · Pages personnalisées', title: isNew ? 'Nouvelle page' : 'Modifier la page', sub: 'Composez la page avec des blocs. Elle sera accessible à l’adresse #page/' + (pageDraft.slug || 'adresse') + '.' }, false);
+    const blocks = pageDraft.sections.map((section, index) => pageSectionHtml(section, index, pageDraft.sections.length)).join('');
+    viewRoot.innerHTML = `<div class="form-layout"><section class="form-section"><div class="form-section-head"><h2>Informations de la page</h2><p>Le contenu d’une page personnalisée est le même dans les versions française et anglaise.</p></div><div class="form-grid"><div class="field span-6"><label for="page-titre">Titre de la page</label><input id="page-titre" type="text" value="${esc(pageDraft.titre || '')}" placeholder="Exemple : Actualités"></div><div class="field span-6"><label for="page-slug">Adresse simple</label><input id="page-slug" type="text" value="${esc(pageDraft.slug || '')}" placeholder="actualites"><small>Lettres minuscules, chiffres et tirets.</small></div><div class="field span-6"><label for="page-menu">Affichage dans le menu principal</label><select id="page-menu"><option value="off"${pageDraft.menu ? '' : ' selected'}>Hors menu — accessible par son adresse seulement</option><option value="on"${pageDraft.menu ? ' selected' : ''}>Ajouter dans le menu principal</option></select></div></div></section><div class="page-blocks">${blocks || '<div class="empty-state"><strong>Page vide</strong>Ajoutez un premier bloc de contenu ci-dessous.</div>'}</div><div class="page-add-blocks"><span>Ajouter un bloc :</span><button type="button" class="btn btn-secondary" data-add-section="texte">＋ Texte</button><button type="button" class="btn btn-secondary" data-add-section="box">＋ Encadré</button><button type="button" class="btn btn-secondary" data-add-section="diaporama">＋ Diaporama d’images</button></div><div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Page enregistrée uniquement dans le brouillon du navigateur.' : 'L’enregistrement publie la page et son éventuel lien dans le menu.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="page-cancel">Retour aux pages</button><button type="button" class="btn btn-primary" id="page-save">${SAVE_LABEL}</button></div></div></div>`;
+    $('#page-titre').addEventListener('input', (event) => { if (isNew && !pageDraft.slug) $('#page-slug').value = slugifyPage(event.target.value); });
+    $$('.page-block-edit, .page-add-blocks, #page-cancel, #page-save').forEach((node) => node.addEventListener('input', () => markDirty(true)));
+    $$('.slideshow-file-input').forEach((input) => input.addEventListener('change', (event) => {
+      syncPageDraft(); const index = Number(input.dataset.section); const files = Array.from(input.files || []); const valid = [];
+      for (const file of files) { if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('Format non reconnu : utilisez PNG, JPG ou WebP.', 'error'); continue; } if (file.size > 3 * 1024 * 1024) { toast('« ' + file.name + ' » dépasse 3 Mo et n’a pas été ajoutée.', 'error'); continue; } valid.push(file); }
+      pageDraft.sections[index]._files.push(...valid); markDirty(true); render();
+    }));
+  }
+
+  async function savePage() {
+    syncPageDraft();
+    if (!pageDraft.titre) throw new Error('Donnez un titre à la page.');
+    pageDraft.slug = slugifyPage(pageDraft.slug || pageDraft.titre);
+    if (state.pages.some((page, index) => page.slug === pageDraft.slug && index !== editingPageIndex)) throw new Error('Cette adresse simple est déjà utilisée par une autre page. Choisissez-en une autre.');
+    if (!pageDraft.sections.length) throw new Error('Ajoutez au moins un bloc de contenu.');
+    const updates = []; const savedSections = []; let fileNumber = 0;
+    for (const section of pageDraft.sections) {
+      const clean = { type: section.type, titre: section.titre || '' };
+      if (section.type === 'texte') { clean.texte = section.texte || ''; if (!clean.texte && !clean.titre) throw new Error('Un bloc Texte est vide : ajoutez un titre ou un texte, ou retirez-le.'); }
+      if (section.type === 'box') { clean.texte = section.texte || ''; clean.bouton_texte = section.bouton_texte || ''; clean.bouton_lien = section.bouton_lien || ''; if (!clean.texte && !clean.titre) throw new Error('Un encadré est vide : ajoutez un titre ou un texte.'); if (clean.bouton_lien && !/^https?:\/\/.+/i.test(clean.bouton_lien)) throw new Error('Le lien d’un bouton doit commencer par https://.'); if (clean.bouton_lien && !clean.bouton_texte) throw new Error('Donnez aussi un texte au bouton de l’encadré.'); }
+      if (section.type === 'diaporama') { clean.legende = section.legende || ''; clean.images = [...(section.images || [])];
+        for (const file of section._files || []) { const dataUrl = await fileAsDataUrl(file); if (LOCAL_DRAFT) clean.images.push(dataUrl); else { const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type]; const target = `assets/img/uploads/page-${pageDraft.slug}-${Date.now()}-${++fileNumber}.${extension}`; updates.push({ path: target, rawBase64: dataUrl.split(',')[1] }); clean.images.push(target); } }
+        if (!clean.images.length) throw new Error('Ajoutez au moins une image au diaporama.');
+      }
+      savedSections.push(clean);
+    }
+    const page = { slug: pageDraft.slug, titre: pageDraft.titre, menu: pageDraft.menu, publie: true, sections: savedSections };
+    const nextPages = state.pages.slice(); if (editingPageIndex === null) nextPages.push(page); else nextPages[editingPageIndex] = page;
+    updates.push({ path: FILES.pages, data: nextPages });
+    await commitFiles(updates, `Administration : ${editingPageIndex === null ? 'créer' : 'modifier'} la page « ${page.titre} »`);
+    state.pages = nextPages; pageDraft = null; editingPageIndex = null; dirty = false;
+    toast(LOCAL_DRAFT ? 'Page enregistrée dans le brouillon local.' : 'Page enregistrée. Publication en cours sur GitHub Pages.'); render();
+  }
+
+  function openDeletePageModal(index) {
+    const page = state.pages[index]; if (!page) return;
+    modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="delete-page-title"><div class="modal-head"><div><p class="eyebrow">Suppression définitive</p><h2 id="delete-page-title">Supprimer cette page ?</h2></div><button type="button" class="modal-close" aria-label="Fermer">×</button></div><div class="modal-body"><p class="delete-summary"><strong>${esc(page.titre)}</strong><br>#page/${esc(page.slug)}</p><p>La page et tous ses blocs seront retirés du site public. Pour confirmer, recopiez son titre exact ci-dessous.</p><label for="delete-page-input">Titre de la page à supprimer</label><input id="delete-page-input" type="text" autocomplete="off" placeholder="${esc(page.titre)}"><p class="form-error" id="delete-page-error" role="alert" hidden></p></div><div class="modal-foot"><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="button" class="btn btn-danger" id="delete-page-confirm" disabled>Supprimer définitivement</button></div></div></div>`;
+    modalDirty = false; document.body.style.overflow = 'hidden';
+    const input = $('#delete-page-input'); const confirm = $('#delete-page-confirm');
+    input.addEventListener('input', () => { confirm.disabled = input.value.trim() !== page.titre; });
+    confirm.addEventListener('click', async () => {
+      const button = confirm; const errorBox = $('#delete-page-error');
+      if (saving) return;
+      try { saving = true; busyButton(button, true, 'Suppression…'); const nextPages = state.pages.filter((_, at) => at !== index); await commitFiles([{ path: FILES.pages, data: nextPages }], `Administration : supprimer la page « ${page.titre} »`); state.pages = nextPages; saving = false; closeModal(true); toast('Page supprimée.'); render(); }
+      catch (error) { saving = false; busyButton(button, false); button.disabled = input.value.trim() !== page.titre; errorBox.textContent = readableError(error); errorBox.hidden = false; }
+    });
+    requestAnimationFrame(() => input.focus());
   }
 
   /* ------------------------------------------------------------------ */
@@ -943,6 +1090,7 @@
     else if (section === 'accueil') renderAccueil();
     else if (section === 'groupe') renderGroupe();
     else if (section === 'legal') renderLegal();
+    else if (section === 'pages') { if (pageDraft) renderPageEditor(); else renderPages(); }
     else renderPortfolio();
   }
 
@@ -960,13 +1108,14 @@
     $('#logout-btn').addEventListener('click', logout);
     $$('.side-nav button').forEach((button) => button.addEventListener('click', () => {
       if (!state || button.dataset.nav === section || !confirmDiscard()) return;
-      section = button.dataset.nav; dirty = false; render(); window.scrollTo({ top: 0, behavior: 'instant' });
+      section = button.dataset.nav; dirty = false; if (section !== 'pages') { pageDraft = null; editingPageIndex = null; } render(); window.scrollTo({ top: 0, behavior: 'instant' });
     }));
     $$('#lang-switch button').forEach((button) => button.addEventListener('click', () => {
       if (button.dataset.lang === lang || !confirmDiscard()) return;
       lang = button.dataset.lang; dirty = false; render();
     }));
     viewRoot.addEventListener('click', async (event) => {
+      if (section === 'pages') { pageClickHandler(event); return; }
       const button = event.target.closest('button[data-action]'); if (!button) return;
       const scope = button.dataset.scope; const index = Number(button.dataset.index);
       if (button.dataset.action === 'edit-event') openEventModal(scope, index);

@@ -1220,3 +1220,31 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   .legal-page .site-header .back-link { padding-inline: 12px; font-size: 10px; }
   .legal-box { padding: 19px 19px 20px; }
 }
+
+/* Pages personnalisées construites dans l’administration */
+.view-custom .page-head { margin-bottom: clamp(30px, 3.8vw, 50px); }
+.custom-blocks { display: flex; flex-direction: column; gap: clamp(20px, 2.8vw, 34px); padding-bottom: clamp(35px, 5vw, 70px); }
+.custom-block { border: 1px solid rgba(255,255,255,.13); border-radius: 16px; background: linear-gradient(120deg, #15141a, #0e0e13); overflow: hidden; }
+.custom-text { padding: clamp(24px, 3vw, 42px); }
+.custom-text h2, .custom-box h2, .custom-slideshow-block > h2 { margin: 0 0 16px; font: 700 clamp(28px, 3.3vw, 44px)/1 var(--display); letter-spacing: .045em; text-transform: uppercase; color: #fff; }
+.custom-text p, .custom-box p { margin: 0 0 14px; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.8; color: rgba(255,255,255,.72); }
+.custom-text p:last-child, .custom-box p:last-child { margin-bottom: 0; }
+.custom-box { display: flex; align-items: center; justify-content: space-between; gap: 24px 45px; padding: clamp(25px, 3.2vw, 44px); border-left: 3px solid transparent; background: linear-gradient(115deg, #1a1822, #111117); position: relative; }
+.custom-box::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--spectrum); }
+.custom-box > div { max-width: 780px; }
+.custom-box-btn { flex: none; }
+.custom-slideshow-block { padding: clamp(24px, 3vw, 42px); }
+.custom-slideshow { position: relative; border-radius: 11px; overflow: hidden; background: #050507; }
+.custom-slides img { width: 100%; height: auto; max-height: 650px; object-fit: contain; }
+.custom-slide-btn { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.33); border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 31px; line-height: 1; padding: 0 0 4px; backdrop-filter: blur(5px); transition: background .2s; }
+.custom-slide-btn:hover { background: rgba(0,0,0,.85); }
+.custom-slide-btn.prev { left: 14px; }
+.custom-slide-btn.next { right: 14px; }
+.custom-slide-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; }
+.custom-slide-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.46); box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.custom-slide-dots button.is-active { background: #fff; }
+.custom-slide-caption { margin: 12px 2px 0; color: rgba(255,255,255,.5); font-size: 12px; text-align: center; }
+@media (max-width: 650px) {
+  .custom-box { flex-direction: column; align-items: flex-start; gap: 19px; }
+  .custom-slide-btn { width: 34px; height: 34px; font-size: 25px; }
+}

@@ -22,8 +22,8 @@
   const body = document.body;
   const header = $('#site-header');
   const ambient = $('#ambient');
-  const views = $$('.view');
-  const navLinks = $$('.primary-nav a[data-route]');
+  let views = $$('.view');
+  let navLinks = $$('.primary-nav a[data-route]');
   const navToggle = $('#nav-toggle');
   const primaryNav = $('#primary-nav');
   const langSwitch = $('#lang-switch');
@@ -61,6 +61,7 @@
   const historyKicker = $('#history-kicker');
   const aboutHistory = $('#about-history');
   const aboutHistoryFull = $('#about-history-full');
+  const aboutHistorySignature = $('#about-history-signature');
   const portfolioGrid = $('#portfolio-grid');
   const portfolioKicker = $('#portfolio-kicker');
   const portfolioCount = $('#portfolio-count');
@@ -261,6 +262,39 @@
     }
   }
 
+  function applyCustomPages(pages) {
+    if (!Array.isArray(pages)) return;
+    $$('.nav-custom, .view-custom').forEach((node) => node.remove());
+    const main = document.getElementById('main');
+    const nav = $('.primary-nav .nav-tools');
+    pages.filter((page) => page && page.publie !== false && /^[a-z0-9-]+$/.test(page.slug || '') && page.titre).forEach((page) => {
+      const route = 'page/' + page.slug;
+      if (page.menu && nav) nav.insertAdjacentHTML('beforebegin', `<a class="nav-custom" href="#${route}" data-route="${route}">${esc(page.titre)}</a>`);
+      const blocks = (page.sections || []).map((block) => {
+        const title = block.titre ? `<h2>${esc(block.titre)}</h2>` : '';
+        if (block.type === 'texte') return `<section class="custom-block custom-text">${title}${(block.texte || '').split(/\n\s*\n/).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('')}</section>`;
+        if (block.type === 'box') {
+          const link = block.bouton_texte && /^https?:\/\//i.test(block.bouton_lien || '') ? `<a class="btn btn-solid custom-box-btn" href="${esc(block.bouton_lien)}" target="_blank" rel="noopener">${esc(block.bouton_texte)} →</a>` : '';
+          return `<section class="custom-block custom-box"><div><h2>${esc(block.titre || '')}</h2><p>${esc(block.texte || '').replace(/\n/g, '<br>')}</p></div>${link}</section>`;
+        }
+        if (block.type === 'diaporama' && Array.isArray(block.images) && block.images.length) return `<section class="custom-block custom-slideshow-block">${title}<div class="custom-slideshow" data-slideshow><div class="custom-slides">${block.images.map((src, i) => `<img src="${esc(assetUrl(src))}" alt="${esc(block.legende || block.titre || '')} — ${i + 1}" loading="lazy"${i === 0 ? '' : ' hidden'}>`).join('')}</div><button type="button" class="custom-slide-btn prev" data-slide="-1" aria-label="${tr('Image précédente', 'Previous image')}">‹</button><button type="button" class="custom-slide-btn next" data-slide="1" aria-label="${tr('Image suivante', 'Next image')}">›</button><div class="custom-slide-dots">${block.images.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${tr('Image', 'Image')} ${i + 1}"${i === 0 ? ' class="is-active"' : ''}></button>`).join('')}</div></div>${block.legende ? `<p class="custom-slide-caption">${esc(block.legende)}</p>` : ''}</section>`;
+        return '';
+      }).join('');
+      if (main) main.insertAdjacentHTML('beforeend', `<section class="view view-inner view-custom" data-view="${route}" aria-labelledby="custom-title-${page.slug}" hidden><div class="wrap"><header class="page-head"><div><p class="kicker"><span class="beam" aria-hidden="true"></span>Charade Breeze Bend</p><h2 id="custom-title-${page.slug}">${esc(page.titre)}</h2></div></header><div class="custom-blocks">${blocks}</div></div></section>`);
+    });
+    views = $$('.view');
+    navLinks = $$('.primary-nav a[data-route]');
+    $$('[data-slideshow]').forEach((box) => {
+      if (box.dataset.ready) return;
+      box.dataset.ready = '1';
+      const slides = $$('.custom-slides img', box); const dots = $$('[data-dot]', box); let current = 0;
+      const show = (index) => { current = (index + slides.length) % slides.length; slides.forEach((slide, i) => { slide.hidden = i !== current; }); dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current)); };
+      box.addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; if (button.dataset.slide) show(current + Number(button.dataset.slide)); if (button.dataset.dot !== undefined) show(Number(button.dataset.dot)); });
+      if (slides.length > 1) window.setInterval(() => { if (box.offsetParent !== null) show(current + 1); }, 5500);
+    });
+    if (/^#page\//.test(location.hash)) applyRoute();
+  }
+
   function applyGroupContent(content) {
     if (!content || typeof content !== 'object') return;
     if (aboutTitle && typeof content.titre === 'string') {
@@ -275,6 +309,7 @@
     if (historyKicker && typeof content.histoire_kicker === 'string') historyKicker.textContent = content.histoire_kicker;
     if (aboutHistory && typeof content.histoire === 'string') aboutHistory.textContent = content.histoire;
     if (aboutHistoryFull && typeof content.histoire_complete === 'string') aboutHistoryFull.textContent = content.histoire_complete.replace(/\r\n/g, '\n').trim();
+    if (aboutHistorySignature && typeof content.histoire_signature === 'string' && content.histoire_signature.trim()) aboutHistorySignature.textContent = content.histoire_signature.trim();
     if (membersGrid && Array.isArray(content.membres)) {
       membersGrid.innerHTML = content.membres.map((member, index) => {
         const colorIndex = Number.isInteger(member.couleur) && member.couleur >= 1 && member.couleur <= 6 ? member.couleur : (index % 6) + 1;
@@ -367,10 +402,12 @@
       agendaRequest,
       getJson(CONTENT_BASE + 'groupe.json'),
       getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json'),
-      getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json')
+      getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
+      getJson(IS_EN ? '../content/pages.json' : 'content/pages.json')
     ]);
     if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
     if (results[4].status === 'fulfilled') applySiteSettings(results[4].value);
+    if (results[5].status === 'fulfilled') applyCustomPages(results[5].value);
     try {
       if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
       else throw new Error(tr('Agenda indisponible', 'Agenda unavailable'));
@@ -441,7 +478,8 @@
     if (raw === 'chapitres' || raw === 'chapitres/') return { route: 'concert', chapter: null };
     const parts = raw.split('/');
     let route = decodeURIComponent(parts[0]);
-    if (!ROUTES.includes(route)) route = 'accueil';
+    if (route === 'page' && parts[1]) route = 'page/' + decodeURIComponent(parts[1]).toLowerCase();
+    if (!ROUTES.includes(route) && !route.startsWith('page/')) route = 'accueil';
     let chapter = null;
     if (route === 'concert' && parts[1]) {
       const slug = decodeURIComponent(parts[1]).toLowerCase();
