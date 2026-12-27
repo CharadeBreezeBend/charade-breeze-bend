@@ -1319,10 +1319,8 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   .site-announcement-item { padding-right: 0; }
 }
 html.has-announcement .site-header { top: 0; }
-html.has-announcement body { padding-top: var(--annonce-height, 0px); }
-html.has-announcement .view-home,
-html.has-announcement .view-inner,
-html.has-announcement .view-player { min-height: calc(100svh - var(--annonce-height, 0px)); }
+html.has-announcement .view-inner { padding-top: calc(clamp(112px, 11vw, 154px) + var(--annonce-height, 0px)); }
+html.has-announcement .view-player { padding-top: calc(clamp(93px, 8vw, 110px) + var(--annonce-height, 0px)); }
 @media (min-width: 901px) {
   html.has-announcement .wrap-player { width: min(100%, 1400px, calc((100svh - var(--annonce-height, 0px) - 330px) * 16 / 9 + 2 * var(--pad))); }
 }
