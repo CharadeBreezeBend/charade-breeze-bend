@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Aperçu du site Charade Breeze Bend : logo, prisme arc-en-ciel et concert filmé à Bel Ébat.">
   <link rel="apple-touch-icon" href="assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="assets/img/favicon-256.png">
-  <link rel="stylesheet" href="css/style.css?v=20261226-refonte47">
-  <script defer src="js/chapters.js?v=20261226-refonte47"></script>
-  <script defer src="js/app.js?v=20261226-refonte47"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261226-refonte69">
+  <script defer src="js/chapters.js?v=20261226-refonte69"></script>
+  <script defer src="js/app.js?v=20261226-refonte69"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,7 +152,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg?v=20261226-refonte47" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg?v=20261226-refonte69" aria-hidden="true" tabindex="-1">
         <source src="assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -279,7 +279,7 @@
       </div>
 
       <div class="home-strip">
-        <span class="home-strip-lead"><i aria-hidden="true"></i> Un concert. Dix-neuf chapitres. A Pink Floyd Journey.</span>
+        <span class="home-strip-lead"><i aria-hidden="true"></i><span id="home-strip-text">Un concert. Dix-neuf chapitres. A Pink Floyd Journey.</span></span>
         <a class="home-strip-legal" href="mentions-legales.html">Mentions légales &amp; CGU</a>
       </div>
     </section>
@@ -403,11 +403,7 @@
             <p class="kicker"><span class="beam" aria-hidden="true"></span>Les rendez-vous du groupe</p>
             <h2 id="agenda-title">Agenda<img class="title-symbol title-symbol-prisme" src="assets/img/symboles/prisme.svg" alt="" width="148" height="94" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            Retrouvez ici les prochaines dates de <strong>Charade Breeze Bend</strong>.
-            Les concerts à venir sont ajoutés et mis à jour par le groupe.
-            <span class="agenda-archive-note">Les concerts passés sont conservés dans les archives ci-dessous.</span>
-          </p>
+          <p class="page-intro"><span id="agenda-intro">Retrouvez ici les prochaines dates de Charade Breeze Bend. Les concerts à venir sont ajoutés et mis à jour par le groupe. Les concerts passés sont conservés dans les archives ci-dessous.</span></p>
         </header>
 
         <div class="agenda-list" id="agenda-list" aria-live="polite">
@@ -457,7 +453,7 @@
               <p class="kicker"><span class="beam" aria-hidden="true"></span>Le groupe</p>
               <h3 id="members-title">Which one’s Pink?</h3>
             </div>
-            <p>Cinq musiciens, cinq instruments, une même odyssée.</p>
+            <p>Les musiciens, leurs instruments, une même odyssée.</p>
           </header>
           <div class="members-grid" id="members-grid"></div>
         </section>
@@ -492,7 +488,7 @@ Charade Breeze Bend, épisode 5 saison 3, la suite du feuilleton se raconte dans
 La famille est presque au complet sur cette rentrée des classes 2015 avec l'annonce du départ de notre ancien bassiste fin août pour raison professionnelle. Une petite annonce plus un peu de temps au temps et me voilà en ligne avec Gilles qui ressemble au candidat parfait pour le casting. Sa première séance à nos côtés sera à l'image du ressenti à l'issu de notre première conversation téléphonique : expérimenté, efficace et volontaire, la basse « straight to the point ».
 
 On parle, on parle, mais voilà que notre « band » est au complet ! La vie n'est pas un long fleuve tranquille mais ce beau voyage valait bien le détour. "</p>
-                  <footer class="history-quote-author">— Tristan</footer>
+                  <footer class="history-quote-author">— <span id="about-history-signature">Tristan</span></footer>
                 </blockquote>
               </div>
             </details>
@@ -518,14 +514,12 @@ On parle, on parle, mais voilà que notre « band » est au complet ! La vie n'e
             <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="portfolio-kicker">Exposed in the light</span></p>
             <h2 id="portfolio-title">Portfolio<img class="title-symbol title-symbol-cochon" src="assets/img/symboles/cochon.png" alt="" width="105" height="103" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            Des grandes scènes aux salles plus intimes, revivez Charade Breeze Bend en images.
-            <strong>Cliquez sur une photo pour l’agrandir</strong> et naviguer avec les flèches du clavier.
-          </p>
+          <p class="page-intro"><span id="portfolio-intro">Des grandes scènes aux salles plus intimes, revivez Charade Breeze Bend en images. Cliquez sur une photo pour l’agrandir et naviguer avec les flèches du clavier.</span></p>
         </header>
         <div class="portfolio-grid" id="portfolio-grid" aria-live="polite">
           <div class="agenda-loading"><span class="loader-spectrum" aria-hidden="true"></span><span>Chargement des photos…</span></div>
         </div>
+        <p class="portfolio-credits" id="portfolio-credits" hidden></p>
         <p class="after-note portfolio-count" id="portfolio-count"></p>
       </div>
       <footer class="site-footer wrap">
@@ -542,26 +536,26 @@ On parle, on parle, mais voilà que notre « band » est au complet ! La vie n'e
       <div class="wrap">
         <header class="page-head page-head-contact">
           <div>
-            <p class="kicker"><span class="beam" aria-hidden="true"></span>Une question, un projet, une date ?</p>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="contact-kicker">Une question, un projet, une date ?</span></p>
             <h2 id="contact-title">Contact<img class="title-symbol title-symbol-main" src="assets/img/symboles/poignee-de-main.svg" alt="" width="24" height="24" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            Une demande d’information, une envie de nous faire jouer ou simplement de nous laisser un message ?
-            <strong>Écrivez-nous directement.</strong>
-          </p>
+          <p class="page-intro"><span id="contact-intro">Une demande d’information, une envie de nous faire jouer ou simplement de nous laisser un message ?</span> <strong id="contact-intro-fort">Écrivez-nous directement.</strong></p>
         </header>
 
         <div class="contact-grid">
           <article class="contact-main">
-            <p class="contact-eyebrow">Formulaire officiel</p>
-            <h3>Nous écrire</h3>
-            <p>Nous recevons les messages envoyés depuis le formulaire de contact de notre site. C’est notre canal officiel pour toute demande de concert, de partenariat ou d’information.</p>
-            <a class="btn btn-solid" href="https://charade-breeze-bend.jimdosite.com/contact/" target="_blank" rel="noopener">Ouvrir le formulaire de contact <span class="ext-arrow" aria-hidden="true">→</span></a>
-            <p class="contact-small">Le formulaire s’ouvre sur notre ancien site.</p>
+            <p class="contact-eyebrow" id="contact-carte-eyebrow">Contact par email</p>
+            <h3 id="contact-carte-titre">Écrivez-nous</h3>
+            <p id="contact-carte-texte">Cliquez sur le bouton ci-dessous pour copier l’adresse email du groupe. Elle reste cachée dans la page et n’est reconstituée qu’au clic.</p>
+            <div class="contact-copy-area">
+              <button type="button" class="btn btn-solid contact-copy-button" id="contact-copy-button"><span id="contact-copy-label">Prendre contact</span> <span class="ext-arrow" aria-hidden="true">→</span></button>
+              <p class="contact-form-status" id="contact-copy-status" role="status" aria-live="polite"></p>
+              <p class="contact-small" id="contact-form-note">L’adresse est copiée dans le presse-papiers : collez-la dans votre messagerie pour écrire au groupe.</p>
+            </div>
           </article>
           <aside class="contact-aside" aria-label="Nos réseaux officiels">
-            <p class="contact-eyebrow">Nous suivre et nous retrouver</p>
-            <div class="contact-links">
+            <p class="contact-eyebrow" id="contact-reseaux-titre">Nous suivre et nous retrouver</p>
+            <div class="contact-links" id="contact-links">
               <a href="https://www.youtube.com/@charadebreezebend" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="assets/img/symboles/cochon.png" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">YouTube</span></span><span class="contact-link-handle">@charadebreezebend <span class="ext-arrow" aria-hidden="true">→</span></span></a>
               <a href="https://www.facebook.com/CBB92" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="assets/img/symboles/vache.png" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">Facebook</span></span><span class="contact-link-handle">CBB92 <span class="ext-arrow" aria-hidden="true">→</span></span></a>
               <a href="https://www.instagram.com/cbb_floyd" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="assets/img/symboles/pyramide.svg" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">Instagram</span></span><span class="contact-link-handle">@cbb_floyd <span class="ext-arrow" aria-hidden="true">→</span></span></a>
@@ -572,7 +566,7 @@ On parle, on parle, mais voilà que notre « band » est au complet ! La vie n'e
       </div>
       <footer class="site-footer wrap">
         <span>Charade Breeze Bend — Pink Floyd Tribute Band</span>
-        <span>Formulaire de contact et réseaux : nos canaux officiels</span>
+        <span>Contact par email et réseaux : nos canaux officiels</span>
               <a class="footer-legal" href="mentions-legales.html">Mentions légales & CGU</a>
       </footer>
     </section>

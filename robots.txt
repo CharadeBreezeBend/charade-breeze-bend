@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /charade-breeze-bend/admin/
 
 Sitemap: https://charadebreezebend.github.io/charade-breeze-bend/sitemap.xml

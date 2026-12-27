@@ -22,8 +22,8 @@
   const body = document.body;
   const header = $('#site-header');
   const ambient = $('#ambient');
-  const views = $$('.view');
-  const navLinks = $$('.primary-nav a[data-route]');
+  let views = $$('.view');
+  let navLinks = $$('.primary-nav a[data-route]');
   const navToggle = $('#nav-toggle');
   const primaryNav = $('#primary-nav');
   const langSwitch = $('#lang-switch');
@@ -50,6 +50,7 @@
   const homePlace = $('#home-place');
   const homeLead = $('#home-lead');
   const homeEvent = $('#home-event');
+  const homeStripText = $('#home-strip-text');
   const agendaList = $('#agenda-list');
   const aboutTitle = $('#about-title');
   const aboutKicker = $('#about-kicker');
@@ -60,6 +61,7 @@
   const historyKicker = $('#history-kicker');
   const aboutHistory = $('#about-history');
   const aboutHistoryFull = $('#about-history-full');
+  const aboutHistorySignature = $('#about-history-signature');
   const portfolioGrid = $('#portfolio-grid');
   const portfolioKicker = $('#portfolio-kicker');
   const portfolioCount = $('#portfolio-count');
@@ -79,6 +81,8 @@
   let ignoreChapterSyncUntil = 0;
   let portfolioPhotos = [];
   let lightboxIndex = 0;
+  let contactRecipient = '';
+  let contactCopy = {};
 
   /* ---------------------------------------------------------------------
      OUTILS
@@ -247,6 +251,151 @@
     if (homeTitleEl && typeof content.titre === 'string') homeTitleEl.textContent = content.titre;
     if (homePlace && typeof content.lieu === 'string') homePlace.textContent = content.lieu;
     if (homeLead && typeof content.texte === 'string') homeLead.textContent = content.texte;
+    if (homeStripText && typeof content.texte_pied === 'string') homeStripText.textContent = content.texte_pied;
+  }
+
+  function applySiteSettings(settings) {
+    if (!settings || typeof settings !== 'object') return;
+    if (typeof settings.logo_accueil === 'string' && settings.logo_accueil.trim()) {
+      document.querySelectorAll('.home-logo').forEach((image) => { image.src = assetUrl(settings.logo_accueil); });
+    }
+    if (typeof settings.logo_entete === 'string' && settings.logo_entete.trim()) {
+      document.querySelectorAll('.brand-logo').forEach((image) => { image.src = assetUrl(settings.logo_entete); });
+    }
+    if (Array.isArray(settings.reseaux)) {
+      const activeNetworks = settings.reseaux.filter((network) => network && network.id && network.actif !== false && /^https?:\/\//i.test(network.url || ''));
+      const iconType = (network) => network.icone || (['youtube', 'facebook', 'instagram'].includes(network.id) ? network.id : '');
+      const navSocials = $$('.nav-social');
+      ['youtube', 'facebook', 'instagram'].forEach((id, index) => {
+        const network = activeNetworks.find((item) => iconType(item) === id);
+        if (navSocials[index]) {
+          navSocials[index].hidden = !network;
+          if (network) { navSocials[index].href = network.url; navSocials[index].title = network.nom || id; navSocials[index].setAttribute('aria-label', (network.nom || id) + ' — ' + tr('nouvel onglet', 'new tab')); }
+        }
+      });
+      const links = $('#contact-links');
+      const icons = { youtube: 'assets/img/symboles/cochon.png', facebook: 'assets/img/symboles/vache.png', instagram: 'assets/img/symboles/pyramide.svg' };
+      if (links) links.innerHTML = activeNetworks.map((network) => `<a href="${esc(network.url)}" target="_blank" rel="noopener"><span class="contact-link-label">${icons[iconType(network)] ? `<img class="contact-link-icon" src="${esc(assetUrl(icons[iconType(network)]))}" alt="" width="34" height="30" aria-hidden="true">` : ''}<span class="contact-link-name">${esc(network.nom || network.id)}</span></span><span class="contact-link-handle">${esc(network.pseudo || '')} <span class="ext-arrow" aria-hidden="true">→</span></span></a>`).join('');
+      const schema = document.querySelector('script[type="application/ld+json"]');
+      if (schema) {
+        try { const data = JSON.parse(schema.textContent); if (data && typeof data === 'object') { data.sameAs = activeNetworks.filter((network) => icons[iconType(network)]).map((network) => network.url); schema.textContent = JSON.stringify(data); } } catch (_) { /* le référencement reste inchangé */ }
+      }
+    }
+    contactRecipient = '';
+    if (Array.isArray(settings.email_code) && settings.email_code.length) {
+      try { const decoded = String.fromCharCode(...settings.email_code.slice().reverse()); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decoded)) contactRecipient = decoded; } catch (_) { contactRecipient = ''; }
+    }
+    applyAnnouncement(settings.annonce);
+  }
+
+  function applyAnnouncement(annonce) {
+    let banner = document.getElementById('site-announcement');
+    const message = annonce && annonce.actif === true ? String(IS_EN ? annonce.message_en || '' : annonce.message_fr || '').trim() : '';
+    if (!message) {
+      if (banner) banner.remove();
+      document.documentElement.classList.remove('has-announcement');
+      document.documentElement.style.removeProperty('--annonce-height');
+      return;
+    }
+    if (!banner) { banner = document.createElement('div'); banner.id = 'site-announcement'; banner.className = 'site-announcement'; document.body.insertBefore(banner, document.body.firstChild); }
+    banner.innerHTML = '';
+    const track = document.createElement('div'); track.className = 'site-announcement-track';
+    const linkLabel = IS_EN ? annonce.lien_texte_en || annonce.lien_texte : annonce.lien_texte;
+    const makeItem = (primary) => {
+      const item = document.createElement('span'); item.className = 'site-announcement-item'; if (!primary) item.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span'); text.textContent = message; item.appendChild(text);
+      if (linkLabel && /^https?:\/\//i.test(annonce.lien_url || '')) { const link = document.createElement('a'); link.href = annonce.lien_url; link.target = '_blank'; link.rel = 'noopener'; if (!primary) link.tabIndex = -1; link.textContent = linkLabel + ' →'; item.appendChild(link); }
+      return item;
+    };
+    const buildTicker = () => {
+      track.innerHTML = ''; const first = makeItem(true); track.appendChild(first); const itemWidth = Math.max(1, first.getBoundingClientRect().width);
+      const copies = Math.max(2, Math.ceil(window.innerWidth / itemWidth) + 2);
+      for (let copy = 1; copy < copies; copy += 1) track.appendChild(makeItem(false));
+      track.style.setProperty('--annonce-shift', -itemWidth.toFixed(2) + 'px');
+      track.style.animationDuration = Math.max(8, itemWidth / 45) + 's';
+    };
+    banner.appendChild(track); buildTicker();
+    document.documentElement.classList.add('has-announcement');
+    const updateHeight = () => { document.documentElement.style.setProperty('--annonce-height', banner.offsetHeight + 'px'); };
+    updateHeight(); window.addEventListener('resize', () => { buildTicker(); updateHeight(); });
+  }
+
+  function youtubeIdFromUrl(value) {
+    try {
+      const url = new URL(String(value || '').trim()); const host = url.hostname.replace(/^www\./, '').replace(/^m\./, '');
+      let id = '';
+      if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || '';
+      else if (['youtube.com', 'youtube-nocookie.com', 'music.youtube.com'].includes(host)) {
+        if (url.pathname === '/watch') id = url.searchParams.get('v') || '';
+        else { const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/); if (match) id = match[1]; }
+      }
+      return /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : '';
+    } catch (_) { return ''; }
+  }
+
+  function applyContactContent(content) {
+    if (!content || typeof content !== 'object') return;
+    const setText = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string') element.textContent = value; };
+    setText('contact-kicker', content.kicker);
+    setText('contact-intro', content.intro);
+    setText('contact-intro-fort', content.intro_fort);
+    setText('contact-carte-eyebrow', content.carte_eyebrow);
+    setText('contact-carte-texte', content.carte_texte);
+    setText('contact-copy-label', content.bouton);
+    setText('contact-form-note', content.note);
+    setText('contact-reseaux-titre', content.reseaux_titre);
+    const title = document.getElementById('contact-title');
+    if (title && typeof content.titre === 'string' && content.titre.trim()) { const text = title.firstChild; if (text && text.nodeType === Node.TEXT_NODE) text.textContent = content.titre.trim() + ' '; else title.insertBefore(document.createTextNode(content.titre.trim() + ' '), title.firstChild); }
+    const cardTitle = document.getElementById('contact-carte-titre'); if (cardTitle && typeof content.carte_titre === 'string') cardTitle.textContent = content.carte_titre;
+    contactCopy = { bouton: content.bouton || tr('Prendre contact', 'Get in touch'), succes: content.copie_succes || tr('Adresse email copiée !', 'Email address copied!'), erreur: content.copie_erreur || tr('La copie automatique n’a pas fonctionné. Voici l’adresse à recopier :', 'Automatic copying failed. Here is the address to copy:') };
+  }
+
+  function applyPageIntros(intros) {
+    if (!intros || typeof intros !== 'object') return;
+    const langKey = IS_EN ? 'en' : 'fr';
+    const setIntro = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string' && value.trim()) element.textContent = value.trim(); };
+    if (intros.agenda) setIntro('agenda-intro', intros.agenda[langKey]);
+    if (intros.portfolio) { setIntro('portfolio-intro', intros.portfolio[langKey]); const credits = document.getElementById('portfolio-credits'); if (credits) { const value = String(intros.portfolio.credits || '').trim(); credits.textContent = value; credits.hidden = !value; } }
+  }
+
+  function applyCustomPages(pages) {
+    if (!Array.isArray(pages)) return;
+    $$('.nav-custom, .view-custom').forEach((node) => node.remove());
+    const main = document.getElementById('main');
+    const nav = $('.primary-nav .nav-tools');
+    pages.filter((page) => page && page.publie !== false && /^[a-z0-9-]+$/.test(page.slug || '') && page.titre).forEach((page) => {
+      const route = 'page/' + page.slug;
+      if (page.menu && nav) nav.insertAdjacentHTML('beforebegin', `<a class="nav-custom" href="#${route}" data-route="${route}">${esc(page.titre)}</a>`);
+      const blocks = (page.sections || []).map((block) => {
+        const title = block.titre ? `<h2>${esc(block.titre)}</h2>` : '';
+        if (block.type === 'texte' || block.type === 'box') {
+          const link = block.bouton_texte && /^https?:\/\//i.test(block.bouton_lien || '') ? `<a class="btn btn-solid custom-box-btn" href="${esc(block.bouton_lien)}" target="_blank" rel="noopener">${esc(block.bouton_texte)} →</a>` : '';
+          const paragraphs = (block.texte || '').split(/\n\s*\n/).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
+          if (block.encadre === true || block.type === 'box') return `<section class="custom-block custom-box"><div>${title}${paragraphs}</div>${link}</section>`;
+          return `<section class="custom-block custom-text">${title}${paragraphs}${link ? `<div class="custom-text-action">${link}</div>` : ''}</section>`;
+        }
+        if (block.type === 'video') {
+          const videoId = youtubeIdFromUrl(block.video_url);
+          if (!videoId) return '';
+          const videoParagraphs = (block.texte || '').split(/\n\s*\n/).filter((part) => part.trim()).map((part) => `<p>${esc(part).replace(/\n/g, '<br>')}</p>`).join('');
+          return `<section class="custom-block custom-video-block">${title}<div class="custom-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${videoId}" title="${esc(block.titre || tr('Vidéo', 'Video'))}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>${videoParagraphs ? `<div class="custom-video-text">${videoParagraphs}</div>` : ''}</section>`;
+        }
+        if (block.type === 'diaporama' && Array.isArray(block.images) && block.images.length) return `<section class="custom-block custom-slideshow-block">${title}<div class="custom-slideshow" data-slideshow><div class="custom-slides">${block.images.map((src, i) => `<img src="${esc(assetUrl(src))}" alt="${esc(block.legende || block.titre || '')} — ${i + 1}" loading="lazy"${i === 0 ? '' : ' hidden'}>`).join('')}</div><button type="button" class="custom-slide-btn prev" data-slide="-1" aria-label="${tr('Image précédente', 'Previous image')}">‹</button><button type="button" class="custom-slide-btn next" data-slide="1" aria-label="${tr('Image suivante', 'Next image')}">›</button><div class="custom-slide-dots">${block.images.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${tr('Image', 'Image')} ${i + 1}"${i === 0 ? ' class="is-active"' : ''}></button>`).join('')}</div></div>${block.legende ? `<p class="custom-slide-caption">${esc(block.legende)}</p>` : ''}</section>`;
+        return '';
+      }).join('');
+      if (main) main.insertAdjacentHTML('beforeend', `<section class="view view-inner view-custom" data-view="${route}" aria-labelledby="custom-title-${page.slug}" hidden><div class="wrap"><header class="page-head"><div><p class="kicker"><span class="beam" aria-hidden="true"></span>Charade Breeze Bend</p><h2 id="custom-title-${page.slug}">${esc(page.titre)}</h2></div></header><div class="custom-blocks">${blocks}</div></div></section>`);
+    });
+    views = $$('.view');
+    navLinks = $$('.primary-nav a[data-route]');
+    $$('[data-slideshow]').forEach((box) => {
+      if (box.dataset.ready) return;
+      box.dataset.ready = '1';
+      const slides = $$('.custom-slides img', box); const dots = $$('[data-dot]', box); let current = 0;
+      const show = (index) => { current = (index + slides.length) % slides.length; slides.forEach((slide, i) => { slide.hidden = i !== current; }); dots.forEach((dot, i) => dot.classList.toggle('is-active', i === current)); };
+      box.addEventListener('click', (event) => { const button = event.target.closest('button'); if (!button) return; if (button.dataset.slide) show(current + Number(button.dataset.slide)); if (button.dataset.dot !== undefined) show(Number(button.dataset.dot)); });
+      if (slides.length > 1) window.setInterval(() => { if (box.offsetParent !== null) show(current + 1); }, 5500);
+    });
+    if (/^#page\//.test(location.hash)) applyRoute();
   }
 
   function applyGroupContent(content) {
@@ -263,9 +412,11 @@
     if (historyKicker && typeof content.histoire_kicker === 'string') historyKicker.textContent = content.histoire_kicker;
     if (aboutHistory && typeof content.histoire === 'string') aboutHistory.textContent = content.histoire;
     if (aboutHistoryFull && typeof content.histoire_complete === 'string') aboutHistoryFull.textContent = content.histoire_complete.replace(/\r\n/g, '\n').trim();
+    if (aboutHistorySignature && typeof content.histoire_signature === 'string' && content.histoire_signature.trim()) aboutHistorySignature.textContent = content.histoire_signature.trim();
     if (membersGrid && Array.isArray(content.membres)) {
-      membersGrid.innerHTML = content.membres.map((member, index) =>
-        '<article class="member-card c' + ((index % 6) + 1) + '">' +
+      membersGrid.innerHTML = content.membres.map((member, index) => {
+        const colorIndex = Number.isInteger(member.couleur) && member.couleur >= 1 && member.couleur <= 6 ? member.couleur : (index % 6) + 1;
+        return '<article class="member-card c' + colorIndex + '">' +
           '<div class="member-portrait">' +
             '<img src="' + esc(assetUrl(member.portrait || '')) + '" alt="' + tr('Portrait de ', 'Portrait of ') + esc(member.nom || tr('musicien', 'musician')) + '" loading="lazy" width="560" height="560">' +
           '</div>' +
@@ -275,8 +426,8 @@
             '<h3>' + esc(member.nom || '') + '</h3>' +
             '<p>' + esc(member.bio || '') + '</p>' +
           '</div>' +
-        '</article>'
-      ).join('');
+        '</article>';
+      }).join('');
     }
   }
 
@@ -288,6 +439,12 @@
     if (!content || !Array.isArray(content.photos)) throw new Error('Format portfolio invalide');
     portfolioPhotos = content.photos.filter((photo) => typeof photo === 'string' && photo.trim()).map((photo) => photo.trim());
     if (portfolioKicker && typeof content.accroche === 'string') portfolioKicker.textContent = content.accroche;
+    const portfolioTitle = $('#portfolio-title');
+    if (portfolioTitle && typeof content.titre === 'string' && content.titre.trim()) {
+      const titleText = portfolioTitle.firstChild;
+      if (titleText && titleText.nodeType === Node.TEXT_NODE) titleText.textContent = content.titre.trim() + ' ';
+      else portfolioTitle.insertBefore(document.createTextNode(content.titre.trim() + ' '), portfolioTitle.firstChild);
+    }
     if (!portfolioPhotos.length) {
       portfolioGrid.innerHTML = '<div class="agenda-empty"><strong>' + tr('Les photos arrivent bientôt.', 'Photos coming soon.') + '</strong><span>' + tr('Le portfolio sera complété prochainement.', 'The gallery will be filled shortly.') + '</span></div>';
       if (portfolioCount) portfolioCount.textContent = '';
@@ -353,11 +510,38 @@
       getJson(CONTENT_BASE + 'accueil.json'),
       agendaRequest,
       getJson(CONTENT_BASE + 'groupe.json'),
-      getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json')
+      getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json'),
+      getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
+      getJson(IS_EN ? '../content/pages.json' : 'content/pages.json'),
+      getJson(CONTENT_BASE + 'contact.json'),
+      getJson(IS_EN ? '../content/concert.json' : 'content/concert.json'),
+      getJson('content/intros.json')
     ]);
-    if (results[0].status === 'fulfilled') applyHomeContent(results[0].value);
+    // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
+    // Le site public GitHub n’utilise jamais ce stockage du navigateur.
+    let localTest = null;
+    if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+      try { const saved = JSON.parse(localStorage.getItem('cbb-admin-draft-v1') || 'null'); if (saved && saved.version === 1 && saved.state) localTest = saved.state; } catch (_) { localTest = null; }
+    }
+    const hasLocal = (key) => !!localTest && Object.prototype.hasOwnProperty.call(localTest, key);
+    const localOr = (key, fallback) => hasLocal(key) ? localTest[key] : fallback;
+    if (localTest || results[0].status === 'fulfilled') applyHomeContent(localOr(IS_EN ? 'accueilEn' : 'accueilFr', results[0].value));
+    if (localTest || results[4].status === 'fulfilled') applySiteSettings(localOr('reglages', results[4].value));
+    if (localTest || results[5].status === 'fulfilled') applyCustomPages(localOr('pages', results[5].value));
+    if (localTest || results[6].status === 'fulfilled') applyContactContent(localOr(IS_EN ? 'contactEn' : 'contactFr', results[6].value));
+    if (localTest || results[7].status === 'fulfilled') {
+      const concertTitles = localOr('concert', results[7].value);
+      if (concertTitles && concertTitles.titres) {
+        let titlesChanged = false;
+        chapters.forEach((chapter) => { const title = concertTitles.titres[chapter.slug]; if (typeof title === 'string' && title.trim() && title.trim() !== chapter.title) { chapter.title = title.trim(); titlesChanged = true; } });
+        if (titlesChanged) buildChapterGrid();
+      }
+    }
+    if (localTest || results[8].status === 'fulfilled') applyPageIntros(localOr('intros', results[8].value));
     try {
-      if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
+      const localAgenda = [...((IS_EN ? localTest && localTest.agendaEn : localTest && localTest.agendaFr) || []), ...((IS_EN ? localTest && localTest.archivesEn : localTest && localTest.archivesFr) || [])];
+      if (hasLocal(IS_EN ? 'agendaEn' : 'agendaFr')) renderAgenda(localAgenda);
+      else if (results[1].status === 'fulfilled') renderAgenda(results[1].value);
       else throw new Error(tr('Agenda indisponible', 'Agenda unavailable'));
     } catch (error) {
       console.error(tr('Erreur de chargement de l’agenda', 'Unable to load the tour dates'), error);
@@ -365,9 +549,10 @@
         agendaList.innerHTML = '<div class="agenda-empty"><strong>' + tr('Agenda momentanément indisponible.', 'Tour dates temporarily unavailable.') + '</strong><span>' + tr('Revenez dans quelques instants.', 'Please check back shortly.') + '</span></div>';
       }
     }
-    if (results[2].status === 'fulfilled') applyGroupContent(results[2].value);
+    if (localTest || results[2].status === 'fulfilled') applyGroupContent(localOr(IS_EN ? 'groupeEn' : 'groupeFr', results[2].value));
     try {
-      if (results[3].status === 'fulfilled') renderPortfolio(results[3].value);
+      if (hasLocal('portfolio')) renderPortfolio(localTest.portfolio);
+      else if (results[3].status === 'fulfilled') renderPortfolio(results[3].value);
       else throw new Error(tr('Portfolio indisponible', 'Portfolio unavailable'));
     } catch (error) {
       console.error(tr('Erreur de chargement du portfolio', 'Unable to load the portfolio'), error);
@@ -426,7 +611,8 @@
     if (raw === 'chapitres' || raw === 'chapitres/') return { route: 'concert', chapter: null };
     const parts = raw.split('/');
     let route = decodeURIComponent(parts[0]);
-    if (!ROUTES.includes(route)) route = 'accueil';
+    if (route === 'page' && parts[1]) route = 'page/' + decodeURIComponent(parts[1]).toLowerCase();
+    if (!ROUTES.includes(route) && !route.startsWith('page/')) route = 'accueil';
     let chapter = null;
     if (route === 'concert' && parts[1]) {
       const slug = decodeURIComponent(parts[1]).toLowerCase();
@@ -839,6 +1025,32 @@
       if (event.key === 'ArrowRight') { event.preventDefault(); showLightboxPhoto(lightboxIndex + 1); }
     });
     lightbox.addEventListener('close', () => document.documentElement.classList.remove('lightbox-open'));
+  }
+
+  /* Contact local : l’adresse est reconstituée puis copiée dans le presse-papiers. Aucun service extérieur. */
+  const contactCopyButton = $('#contact-copy-button');
+  if (contactCopyButton) {
+    let copyResetTimer = null;
+    contactCopyButton.addEventListener('click', async () => {
+      const label = $('#contact-copy-label'); const statusEl = $('#contact-copy-status');
+      const setStatus = (message, kind) => { if (!statusEl) return; statusEl.textContent = message; statusEl.classList.toggle('is-success', kind === 'success'); statusEl.classList.toggle('is-error', kind === 'error'); };
+      if (!contactRecipient) { setStatus(tr('Le contact par email n’est pas encore configuré.', 'Email contact is not configured yet.'), 'error'); return; }
+      let copied = false;
+      try { await navigator.clipboard.writeText(contactRecipient); copied = true; } catch (error) { console.warn('Copie directe impossible, essai de secours :', error); }
+      if (!copied) {
+        try {
+          const temporary = document.createElement('textarea'); temporary.value = contactRecipient; temporary.setAttribute('readonly', ''); temporary.style.position = 'fixed'; temporary.style.left = '-9999px'; document.body.appendChild(temporary); temporary.select(); copied = document.execCommand('copy'); temporary.remove();
+        } catch (error) { console.warn('Copie de secours impossible :', error); }
+      }
+      if (copied) {
+        label.textContent = contactCopy.succes; contactCopyButton.classList.add('is-copied');
+        setStatus(tr('Adresse copiée. Collez-la dans votre messagerie pour écrire au groupe.', 'Address copied. Paste it into your email app to write to the band.'), 'success');
+        if (copyResetTimer) window.clearTimeout(copyResetTimer);
+        copyResetTimer = window.setTimeout(() => { label.textContent = contactCopy.bouton; contactCopyButton.classList.remove('is-copied'); setStatus('', ''); }, 3200);
+      } else {
+        setStatus(contactCopy.erreur + ' ' + contactRecipient, 'error');
+      }
+    });
   }
 
   window.setInterval(() => {

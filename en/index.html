@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Charade Breeze Bend website preview: logo, rainbow prism and concert filmed at Bel Ébat.">
   <link rel="apple-touch-icon" href="../assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="../assets/img/favicon-256.png">
-  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte47">
-  <script defer src="../js/chapters.js?v=20261226-refonte47"></script>
-  <script defer src="../js/app.js?v=20261226-refonte47"></script>
+  <link rel="stylesheet" href="../css/style.css?v=20261226-refonte69">
+  <script defer src="../js/chapters.js?v=20261226-refonte69"></script>
+  <script defer src="../js/app.js?v=20261226-refonte69"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,7 +152,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte47" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../assets/img/hero-poster.jpg?v=20261226-refonte69" aria-hidden="true" tabindex="-1">
         <source src="../assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -279,7 +279,7 @@
       </div>
 
       <div class="home-strip">
-        <span class="home-strip-lead"><i aria-hidden="true"></i> One concert. Nineteen chapters. A Pink Floyd Journey.</span>
+        <span class="home-strip-lead"><i aria-hidden="true"></i><span id="home-strip-text">One concert. Nineteen chapters. A Pink Floyd Journey.</span></span>
         <a class="home-strip-legal" href="legal-notice.html">Legal notice &amp; terms</a>
       </div>
     </section>
@@ -403,11 +403,7 @@
             <p class="kicker"><span class="beam" aria-hidden="true"></span>Live dates</p>
             <h2 id="agenda-title">Tour dates<img class="title-symbol title-symbol-prisme" src="../assets/img/symboles/prisme.svg" alt="" width="148" height="94" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            Find <strong>Charade Breeze Bend</strong>’s next concerts here.
-            New dates are added and updated by the band.
-            <span class="agenda-archive-note">Past concerts are kept in the archive below.</span>
-          </p>
+          <p class="page-intro"><span id="agenda-intro">Find Charade Breeze Bend’s next concerts here. New dates are added and updated by the band. Past concerts are kept in the archive below.</span></p>
         </header>
 
         <div class="agenda-list" id="agenda-list" aria-live="polite">
@@ -457,7 +453,7 @@
               <p class="kicker"><span class="beam" aria-hidden="true"></span>The band</p>
               <h3 id="members-title">Which one’s Pink?</h3>
             </div>
-            <p>Five musicians, five instruments, one band.</p>
+            <p>The musicians, their instruments, one band.</p>
           </header>
           <div class="members-grid" id="members-grid"></div>
         </section>
@@ -493,7 +489,7 @@ Charade Breeze Bend, episode 5, season 3: the rest of the series unfolds over th
 The family was almost complete that 2015 back-to-school season, with the announcement that our former bassist would leave at the end of August for professional reasons. A small ad plus a little patience as time passed, and there I was online with Gilles, who looked like the perfect candidate for the casting. His first session by our side would reflect the feeling after our first phone conversation: experienced, efficient and willing, with a bass that was “straight to the point”.
 
 We talk and talk, but there you have it: our “band” is complete! Life is not a long tranquil river, but this beautiful journey was well worth the detour. "</p>
-                  <footer class="history-quote-author">— Tristan</footer>
+                  <footer class="history-quote-author">— <span id="about-history-signature">Tristan</span></footer>
                 </blockquote>
               </div>
             </details>
@@ -519,14 +515,12 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
             <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="portfolio-kicker">Exposed in the light</span></p>
             <h2 id="portfolio-title">Portfolio<img class="title-symbol title-symbol-cochon" src="../assets/img/symboles/cochon.png" alt="" width="105" height="103" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            From large stages to more intimate venues, relive Charade Breeze Bend in pictures.
-            <strong>Click a photo to enlarge it</strong> and browse with the arrow keys.
-          </p>
+          <p class="page-intro"><span id="portfolio-intro">From large stages to more intimate venues, relive Charade Breeze Bend in pictures. Click a photo to enlarge it and browse with the arrow keys.</span></p>
         </header>
         <div class="portfolio-grid" id="portfolio-grid" aria-live="polite">
           <div class="agenda-loading"><span class="loader-spectrum" aria-hidden="true"></span><span>Loading photos…</span></div>
         </div>
+        <p class="portfolio-credits" id="portfolio-credits" hidden></p>
         <p class="after-note portfolio-count" id="portfolio-count"></p>
       </div>
       <footer class="site-footer wrap">
@@ -543,26 +537,26 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
       <div class="wrap">
         <header class="page-head page-head-contact">
           <div>
-            <p class="kicker"><span class="beam" aria-hidden="true"></span>A question, a project, a date?</p>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="contact-kicker">A question, a project, a date?</span></p>
             <h2 id="contact-title">Contact<img class="title-symbol title-symbol-main" src="../assets/img/symboles/poignee-de-main.svg" alt="" width="24" height="24" aria-hidden="true"></h2>
           </div>
-          <p class="page-intro">
-            Looking for information, hoping to book us or simply want to leave a message?
-            <strong>Write to us directly.</strong>
-          </p>
+          <p class="page-intro"><span id="contact-intro">Looking for information, hoping to book us or simply want to leave a message?</span> <strong id="contact-intro-fort">Write to us directly.</strong></p>
         </header>
 
         <div class="contact-grid">
           <article class="contact-main">
-            <p class="contact-eyebrow">Official form</p>
-            <h3>Write to us</h3>
-            <p>We receive the messages sent through the contact form on our website. It is our official channel for all concert, partnership and information requests.</p>
-            <a class="btn btn-solid" href="https://charade-breeze-bend.jimdosite.com/contact/" target="_blank" rel="noopener">Open the contact form <span class="ext-arrow" aria-hidden="true">→</span></a>
-            <p class="contact-small">The form opens on our previous website.</p>
+            <p class="contact-eyebrow" id="contact-carte-eyebrow">Contact by email</p>
+            <h3 id="contact-carte-titre">Write to us</h3>
+            <p id="contact-carte-texte">Click the button below to copy the band’s email address. It remains hidden in the page and is reconstructed only when clicked.</p>
+            <div class="contact-copy-area">
+              <button type="button" class="btn btn-solid contact-copy-button" id="contact-copy-button"><span id="contact-copy-label">Get in touch</span> <span class="ext-arrow" aria-hidden="true">→</span></button>
+              <p class="contact-form-status" id="contact-copy-status" role="status" aria-live="polite"></p>
+              <p class="contact-small" id="contact-form-note">The address is copied to your clipboard: paste it into your email app to write to the band.</p>
+            </div>
           </article>
           <aside class="contact-aside" aria-label="Our official social media">
-            <p class="contact-eyebrow">Follow and find us</p>
-            <div class="contact-links">
+            <p class="contact-eyebrow" id="contact-reseaux-titre">Follow and find us</p>
+            <div class="contact-links" id="contact-links">
               <a href="https://www.youtube.com/@charadebreezebend" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="../assets/img/symboles/cochon.png" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">YouTube</span></span><span class="contact-link-handle">@charadebreezebend <span class="ext-arrow" aria-hidden="true">→</span></span></a>
               <a href="https://www.facebook.com/CBB92" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="../assets/img/symboles/vache.png" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">Facebook</span></span><span class="contact-link-handle">CBB92 <span class="ext-arrow" aria-hidden="true">→</span></span></a>
               <a href="https://www.instagram.com/cbb_floyd" target="_blank" rel="noopener"><span class="contact-link-label"><img class="contact-link-icon" src="../assets/img/symboles/pyramide.svg" alt="" width="34" height="30" aria-hidden="true"><span class="contact-link-name">Instagram</span></span><span class="contact-link-handle">@cbb_floyd <span class="ext-arrow" aria-hidden="true">→</span></span></a>
@@ -573,7 +567,7 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
       </div>
       <footer class="site-footer wrap">
         <span>Charade Breeze Bend — Pink Floyd Tribute Band</span>
-        <span>Contact form and social media: our official channels</span>
+        <span>Contact by email and social media: our official channels</span>
               <a class="footer-legal" href="legal-notice.html">Legal notice & terms</a>
       </footer>
     </section>

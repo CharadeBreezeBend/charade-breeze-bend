@@ -1,0 +1,47 @@
+{
+  "logo_accueil": "assets/img/logo-transparent.png",
+  "logo_entete": "assets/img/logo-transparent.png",
+  "reseaux": [
+    {
+      "id": "youtube",
+      "nom": "YouTube",
+      "pseudo": "@charadebreezebend",
+      "url": "https://www.youtube.com/@charadebreezebend",
+      "actif": true,
+      "icone": "youtube"
+    },
+    {
+      "id": "facebook",
+      "nom": "Facebook",
+      "pseudo": "CBB92",
+      "url": "https://www.facebook.com/CBB92",
+      "actif": true,
+      "icone": "facebook"
+    },
+    {
+      "id": "instagram",
+      "nom": "Instagram",
+      "pseudo": "@cbb_floyd",
+      "url": "https://www.instagram.com/cbb_floyd",
+      "actif": true,
+      "icone": "instagram"
+    },
+    {
+      "id": "site",
+      "nom": "Site historique",
+      "pseudo": "charade-breeze-bend.jimdosite.com",
+      "url": "https://charade-breeze-bend.jimdosite.com/",
+      "actif": true,
+      "icone": ""
+    }
+  ],
+  "email_code": [],
+  "annonce": {
+    "actif": false,
+    "message_fr": "",
+    "message_en": "",
+    "lien_texte": "",
+    "lien_url": "",
+    "lien_texte_en": ""
+  }
+}

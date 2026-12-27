@@ -1220,3 +1220,108 @@ h2:hover .title-symbol-main { transform: rotate(-5deg) scale(1.06); }
   .legal-page .site-header .back-link { padding-inline: 12px; font-size: 10px; }
   .legal-box { padding: 19px 19px 20px; }
 }
+
+/* Pages personnalisées construites dans l’administration */
+.view-custom .page-head { margin-bottom: clamp(30px, 3.8vw, 50px); }
+.custom-blocks { display: flex; flex-direction: column; gap: clamp(20px, 2.8vw, 34px); padding-bottom: clamp(35px, 5vw, 70px); }
+.custom-block { border: 1px solid rgba(255,255,255,.13); border-radius: 16px; background: linear-gradient(120deg, #15141a, #0e0e13); overflow: hidden; }
+.custom-text { padding: clamp(24px, 3vw, 42px); }
+.custom-text h2, .custom-box h2, .custom-slideshow-block > h2, .custom-video-block > h2 { margin: 0 0 16px; font: 700 clamp(28px, 3.3vw, 44px)/1 var(--display); letter-spacing: .045em; text-transform: uppercase; color: #fff; }
+.custom-text p, .custom-box p { margin: 0 0 14px; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.8; color: rgba(255,255,255,.72); }
+.custom-text p:last-child, .custom-box p:last-child { margin-bottom: 0; }
+.custom-text-action { margin-top: 22px; }
+.custom-video-block { padding: clamp(24px, 3vw, 42px); }
+.custom-video-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 11px; background: #050507; }
+.custom-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.custom-video-text { margin-top: 21px; }
+.custom-video-text p { margin: 0 0 13px; color: rgba(255,255,255,.72); font-size: clamp(15px, 1.1vw, 17px); line-height: 1.8; }
+.custom-video-text p:last-child { margin-bottom: 0; }
+.custom-box { display: flex; align-items: center; justify-content: space-between; gap: 24px 45px; padding: clamp(25px, 3.2vw, 44px); border-left: 3px solid transparent; background: linear-gradient(115deg, #1a1822, #111117); position: relative; }
+.custom-box::before { content: ""; position: absolute; left: -3px; top: 0; bottom: 0; width: 3px; background: var(--spectrum); }
+.custom-box > div { max-width: 780px; }
+.custom-box-btn { flex: none; }
+.custom-slideshow-block { padding: clamp(24px, 3vw, 42px); }
+.custom-slideshow { position: relative; border-radius: 11px; overflow: hidden; background: #050507; }
+.custom-slides img { width: 100%; height: auto; max-height: 650px; object-fit: contain; }
+.custom-slide-btn { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.33); border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 31px; line-height: 1; padding: 0 0 4px; backdrop-filter: blur(5px); transition: background .2s; }
+.custom-slide-btn:hover { background: rgba(0,0,0,.85); }
+.custom-slide-btn.prev { left: 14px; }
+.custom-slide-btn.next { right: 14px; }
+.custom-slide-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 6px; }
+.custom-slide-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.46); box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.custom-slide-dots button.is-active { background: #fff; }
+.custom-slide-caption { margin: 12px 2px 0; color: rgba(255,255,255,.5); font-size: 12px; text-align: center; }
+@media (max-width: 650px) {
+  .custom-box { flex-direction: column; align-items: flex-start; gap: 19px; }
+  .custom-slide-btn { width: 34px; height: 34px; font-size: 25px; }
+}
+
+/* Contact : bouton email reconstruit au clic */
+.contact-email-slot { margin-top: 22px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.12); }
+.contact-main .contact-email-button { border-color: rgba(255,255,255,.34); background: rgba(255,255,255,.06); color: #fff; }
+.contact-main .contact-email-button:hover { border-color: var(--yellow); background: rgba(255,255,255,.12); }
+.contact-email-hint { margin: 10px 0 0 !important; color: rgba(255,255,255,.42) !important; font-size: 11.5px !important; line-height: 1.55 !important; }
+
+/* Formulaire de contact intégré à la page */
+.contact-form { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; max-width: 680px; }
+.contact-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.contact-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.contact-field label { color: rgba(255,255,255,.62); font-size: 10px; font-weight: 700; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; }
+.contact-field input, .contact-field textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1px solid rgba(255,255,255,.17); border-radius: 9px; background: #09090d; color: #fff; font: inherit; font-size: 14px; line-height: 1.55; outline: none; transition: border-color .18s, box-shadow .18s; }
+.contact-field textarea { min-height: 132px; resize: vertical; }
+.contact-field input:focus, .contact-field textarea:focus { border-color: rgba(255,236,67,.7); box-shadow: 0 0 0 3px rgba(255,236,67,.09); }
+.contact-consent { display: flex; align-items: flex-start; gap: 9px; color: rgba(255,255,255,.52); font-size: 11.5px; line-height: 1.6; cursor: pointer; }
+.contact-consent input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #ffec43; }
+.contact-hp { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none; }
+.contact-main .contact-submit { align-self: flex-start; margin-top: 3px; }
+.contact-submit:disabled { opacity: .55; cursor: wait; }
+.contact-form-status { margin: 0 !important; font-size: 13px !important; line-height: 1.6 !important; font-weight: 600; }
+.contact-form-status:empty { display: none; }
+.contact-form-status.is-success { color: #9be477 !important; }
+.contact-form-status.is-error { color: #ff9d94 !important; }
+@media (max-width: 620px) {
+  .contact-form-row { grid-template-columns: 1fr; }
+  .contact-main .contact-submit { width: 100%; justify-content: center; }
+}
+
+/* Formulaire replié derrière un bouton, ouvert au clic */
+.contact-accordion { margin-top: 24px; }
+.contact-accordion-toggle { list-style: none; user-select: none; }
+.contact-accordion-toggle::-webkit-details-marker { display: none; }
+.contact-accordion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.contact-accordion-ouvert { display: none; }
+.contact-accordion[open] .contact-accordion-ferme { display: none; }
+.contact-accordion[open] .contact-accordion-ouvert { display: inline; }
+.contact-accordion-icon { display: inline-block; transition: transform .22s ease; }
+.contact-accordion[open] .contact-accordion-icon { transform: rotate(90deg); }
+.contact-accordion-content .contact-form { margin-top: 22px; }
+.contact-accordion[open] .contact-accordion-toggle { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.28); box-shadow: none; }
+@media (max-width: 620px) {
+  .contact-accordion-toggle { width: 100%; padding-inline: 20px; white-space: normal; }
+}
+.contact-copy-area { margin-top: 24px; }
+.contact-main .contact-copy-button.is-copied { background: #9be477; border-color: #9be477; color: #07110a; transform: none; box-shadow: 0 10px 30px rgba(155,228,119,.16); }
+.contact-copy-area .contact-form-status { margin-top: 13px !important; }
+.contact-copy-area .contact-small { margin-top: 11px; }
+
+/* Bandeau d’annonce exceptionnelle, affiché sur toutes les pages quand il est activé */
+.site-announcement { position: fixed; top: 76px; left: 0; right: 0; z-index: 99; display: flex; align-items: center; height: 32px; overflow: hidden; border: 0; background: transparent; color: var(--yellow); font-size: 11.5px; font-weight: 700; letter-spacing: .09em; line-height: 1; text-transform: uppercase; text-shadow: 0 1px 4px rgba(0,0,0,.85); }
+.site-announcement-track { display: flex; align-items: center; width: max-content; height: 100%; white-space: nowrap; will-change: transform; animation: annonce-defile 18s linear infinite; }
+.site-announcement-item { display: inline-flex; align-items: center; gap: 18px; padding-right: clamp(220px, 70vw, 1600px); }
+.site-announcement a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.site-announcement:hover .site-announcement-track, .site-announcement:focus-within .site-announcement-track { animation-play-state: paused; }
+@keyframes annonce-defile { from { transform: translateX(0); } to { transform: translateX(var(--annonce-shift, -100%)); } }
+@media (max-width: 720px) { .site-announcement { top: 64px; } }
+@media (prefers-reduced-motion: reduce) {
+  .site-announcement { justify-content: center; }
+  .site-announcement-track { animation: none !important; transform: none !important; }
+  .site-announcement-item[aria-hidden="true"] { display: none; }
+  .site-announcement-item { padding-right: 0; }
+}
+html.has-announcement .site-header { top: 0; }
+html.has-announcement .view-inner { padding-top: calc(clamp(112px, 11vw, 154px) + var(--annonce-height, 0px)); }
+html.has-announcement .view-player { padding-top: calc(clamp(93px, 8vw, 110px) + var(--annonce-height, 0px)); }
+@media (min-width: 901px) {
+  html.has-announcement .wrap-player { width: min(100%, 1400px, calc((100svh - var(--annonce-height, 0px) - 330px) * 16 / 9 + 2 * var(--pad))); }
+}
+.portfolio-credits { margin: 17px 0 0; color: rgba(255,255,255,.5); font-size: 11px; line-height: 1.6; letter-spacing: .025em; text-align: right; }

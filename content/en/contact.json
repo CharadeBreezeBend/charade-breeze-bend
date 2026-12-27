@@ -1,0 +1,14 @@
+{
+  "kicker": "A question, a project, a date?",
+  "titre": "Contact",
+  "intro": "Looking for information, hoping to book us or simply want to leave a message?",
+  "intro_fort": "Write to us directly.",
+  "carte_eyebrow": "Contact by email",
+  "carte_titre": "Write to us",
+  "carte_texte": "Click the button below to copy the band’s email address. It remains hidden in the page and is reconstructed only when clicked.",
+  "bouton": "Get in touch",
+  "copie_succes": "Email address copied!",
+  "copie_erreur": "Automatic copying failed. Here is the address to copy:",
+  "note": "The address is copied to your clipboard: paste it into your email app to write to the band.",
+  "reseaux_titre": "Follow and find us"
+}
