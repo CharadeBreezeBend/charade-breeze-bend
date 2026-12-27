@@ -1,0 +1,700 @@
+/* Administration maison Charade Breeze Bend — GitHub Contents + Git Data API, sans dépendance. */
+(() => {
+  'use strict';
+
+  const OWNER = 'CharadeBreezeBend';
+  const REPO = 'charade-breeze-bend';
+  const BRANCH = 'main';
+  const API_ROOT = 'https://api.github.com';
+  const API = `${API_ROOT}/repos/${OWNER}/${REPO}`;
+  const TOKEN_KEY = 'cbb-admin-token-v1';
+  const PUBLIC_URL = 'https://charadebreezebend.github.io/charade-breeze-bend/';
+  const FILES = {
+    agendaFr: 'content/agenda.json',
+    agendaEn: 'content/en/agenda.json',
+    archivesFr: 'content/agenda-archives.json',
+    archivesEn: 'content/en/agenda-archives.json',
+    accueilFr: 'content/accueil.json',
+    accueilEn: 'content/en/accueil.json',
+    groupeFr: 'content/groupe.json',
+    groupeEn: 'content/en/groupe.json',
+    portfolio: 'content/portfolio.json'
+  };
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+  let token = '';
+  let githubUser = null;
+  let state = null;
+  let section = 'agenda';
+  let lang = 'fr';
+  let dirty = false;
+  let modalDirty = false;
+  let saving = false;
+
+  const authScreen = $('#auth-screen');
+  const appShell = $('#admin-shell');
+  const viewRoot = $('#view-root');
+  const modalRoot = $('#modal-root');
+  const toastRoot = $('#toast-root');
+  const pageTitle = $('#page-title');
+  const pageEyebrow = $('#page-eyebrow');
+  const pageSub = $('#page-sub');
+  const langSwitch = $('#lang-switch');
+
+  /* ------------------------------------------------------------------ */
+  /* GitHub                                                              */
+  /* ------------------------------------------------------------------ */
+
+  async function github(path, options = {}) {
+    return githubUrl(API + path, options);
+  }
+
+  async function githubUrl(url, { method = 'GET', body } = {}) {
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (body) headers['Content-Type'] = 'application/json';
+    const response = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    let payload = null;
+    const text = await response.text();
+    if (text) { try { payload = JSON.parse(text); } catch { payload = null; } }
+    if (!response.ok) {
+      const error = new Error(payload && payload.message ? payload.message : `GitHub a répondu ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    return payload;
+  }
+
+  function decodeBase64Utf8(content) {
+    const binary = atob(content.replace(/\s/g, ''));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+  function encodeBase64Utf8(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+    return btoa(binary);
+  }
+
+  async function loadAll() {
+    const entries = await Promise.all(Object.entries(FILES).map(async ([key, path]) => {
+      const payload = await github(`/contents/${path}?ref=${BRANCH}&t=${Date.now()}`, { method: 'GET' });
+      return [key, JSON.parse(decodeBase64Utf8(payload.content))];
+    }));
+    state = Object.fromEntries(entries);
+  }
+
+  async function commitFiles(updates, message) {
+    const ref = await github(`/git/ref/heads/${BRANCH}`);
+    const baseCommit = await github(`/git/commits/${ref.object.sha}`);
+    const tree = [];
+    for (const update of updates) {
+      const content = JSON.stringify(update.data, null, 2) + '\n';
+      const blob = await github('/git/blobs', { method: 'POST', body: { content: encodeBase64Utf8(content), encoding: 'base64' } });
+      tree.push({ path: update.path, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const newTree = await github('/git/trees', { method: 'POST', body: { base_tree: baseCommit.tree.sha, tree } });
+    const commit = await github('/git/commits', { method: 'POST', body: { message, tree: newTree.sha, parents: [ref.object.sha] } });
+    try {
+      await github(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: { sha: commit.sha, force: false } });
+    } catch (error) {
+      error.message = 'Le dépôt a été modifié pendant votre saisie. Rechargez la page puis recommencez : ' + error.message;
+      throw error;
+    }
+    return commit.sha;
+  }
+
+  function readableError(error) {
+    if (error && error.status === 401) return 'La clé GitHub n’est plus valide ou a expiré. Déconnectez-vous puis reconnectez-vous avec une nouvelle clé.';
+    if (error && error.status === 403) return 'GitHub refuse cette action. Vérifiez que la clé a bien la permission « Contents : Read and write » sur ce dépôt.';
+    return (error && error.message) ? error.message : 'Une erreur inattendue est survenue.';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Connexion                                                           */
+  /* ------------------------------------------------------------------ */
+
+  function showLoginError(message) {
+    const box = $('#login-error');
+    box.textContent = message;
+    box.hidden = !message;
+  }
+
+  async function connect(candidateToken, quiet = false) {
+    const submit = $('#login-submit');
+    token = (candidateToken || '').trim();
+    if (!token) { showLoginError('Collez d’abord votre clé GitHub.'); if (!quiet) $('#token-input').focus(); return; }
+    if (!quiet) busyButton(submit, true, 'Vérification…');
+    if (!quiet) showLoginError('');
+    try {
+      const user = await githubUrl(API_ROOT + '/user');
+      await github('');
+      await loadAll();
+      githubUser = user.login;
+      localStorage.setItem(TOKEN_KEY, token);
+      authScreen.hidden = true;
+      appShell.hidden = false;
+      $('#github-login').textContent = githubUser;
+      closeModal(true);
+      section = 'agenda';
+      lang = 'fr';
+      dirty = false;
+      render();
+    } catch (error) {
+      token = '';
+      if (!quiet) localStorage.removeItem(TOKEN_KEY);
+      authScreen.hidden = false;
+      appShell.hidden = true;
+      showLoginError(error.status === 404 ? 'Ce dépôt GitHub n’est pas accessible avec cette clé.' : readableError(error));
+    } finally {
+      if (!quiet) busyButton(submit, false);
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem(TOKEN_KEY);
+    token = '';
+    githubUser = null;
+    state = null;
+    dirty = false;
+    window.location.reload();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Utilitaires                                                         */
+  /* ------------------------------------------------------------------ */
+
+  function toast(message, type = 'success') {
+    const node = document.createElement('div');
+    node.className = `toast is-${type}`;
+    node.innerHTML = `<span class="toast-icon" aria-hidden="true">${type === 'error' ? '!' : '✓'}</span><span>${esc(message)}</span>`;
+    toastRoot.appendChild(node);
+    setTimeout(() => node.remove(), type === 'error' ? 8000 : 5200);
+  }
+
+  function busyButton(button, busy, label = 'Enregistrement…') {
+    if (!button) return;
+    if (busy) {
+      if (!button.dataset.original) button.dataset.original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${esc(label)}`;
+    } else {
+      button.disabled = false;
+      if (button.dataset.original) button.innerHTML = button.dataset.original;
+    }
+  }
+
+  function markDirty(value = true) {
+    dirty = value;
+    const banner = $('#page-status');
+    banner.hidden = !dirty;
+    banner.textContent = 'Modifications non enregistrées. Elles ne seront publiques qu’après « Enregistrer et publier ».';
+  }
+
+  function isoDateObject(iso) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!match) return null;
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
+    if (date.getUTCFullYear() !== Number(match[1]) || date.getUTCMonth() !== Number(match[2]) - 1 || date.getUTCDate() !== Number(match[3])) return null;
+    return date;
+  }
+
+  function dateParts(iso) {
+    const date = isoDateObject(iso);
+    if (!date) return { day: '--', month: '', year: '', weekday: '', long: iso || 'Date inconnue' };
+    const month = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' }).format(date).replace('.', '');
+    const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', timeZone: 'UTC' }).format(date);
+    const long = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+    return { day: String(date.getUTCDate()).padStart(2, '0'), month, year: String(date.getUTCFullYear()), weekday, long };
+  }
+
+  function todayIso() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function valuesFromForm(form) {
+    return Object.fromEntries(new FormData(form).entries());
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Agenda et archives                                                  */
+  /* ------------------------------------------------------------------ */
+
+  function pairArrays(scope) {
+    return scope === 'agenda'
+      ? { fr: state.agendaFr, en: state.agendaEn }
+      : { fr: state.archivesFr, en: state.archivesEn };
+  }
+
+  function getPairs(scope) {
+    const { fr, en } = pairArrays(scope);
+    const present = (entry) => entry && typeof entry === 'object' && Object.keys(entry).length > 0;
+    return Array.from({ length: Math.max(fr.length, en.length) }, (_, i) => ({ fr: present(fr[i]) ? { ...fr[i] } : null, en: present(en[i]) ? { ...en[i] } : null }));
+  }
+
+  function splitPairs(scope, pairs) {
+    const sorted = pairs.slice().sort((a, b) => {
+      const da = (a.fr && a.fr.date) || (a.en && a.en.date) || '';
+      const db = (b.fr && b.fr.date) || (b.en && b.en.date) || '';
+      const byDate = scope === 'agenda' ? da.localeCompare(db) : db.localeCompare(da);
+      return byDate || ((a.fr && a.fr.salle) || '').localeCompare((b.fr && b.fr.salle) || '');
+    });
+    return { fr: sorted.map((pair) => pair.fr || null), en: sorted.map((pair) => pair.en || null) };
+  }
+
+  function eventFromForm(values, base) {
+    const entry = { ...base, date: values.date, salle: values.salle.trim(), ville: values.ville.trim() };
+    for (const [field, key] of [['heure', 'heure'], ['lien', 'lien']]) {
+      const value = String(values[field] || '').trim();
+      if (value) entry[key] = value; else delete entry[key];
+    }
+    const description = String(values.description || '').trim();
+    if (description) entry.description = description; else delete entry.description;
+    entry.publie = values.publie === 'on';
+    return entry;
+  }
+
+  async function saveEvent(scope, index, values) {
+    const makeErrors = $('#modal-error');
+    const date = String(values.date || '');
+    const salle = String(values.salle || '').trim();
+    const ville = String(values.ville || '').trim();
+    const lien = String(values.lien || '').trim();
+    const heure = String(values.heure || '').trim();
+    if (!isoDateObject(date)) throw new Error('Choisissez une date valide dans le calendrier.');
+    if (!salle) throw new Error('Indiquez le nom de la salle.');
+    if (!ville) throw new Error('Indiquez la ville.');
+    if (lien && !/^https?:\/\/.+/i.test(lien)) throw new Error('Le lien de billetterie doit commencer par https:// (ou http://).');
+    if (heure && !/^\d{1,2}[:h]\d{2}$/i.test(heure)) throw new Error('L’heure doit être au format 20:30 (ou rester vide).');
+    if (makeErrors) makeErrors.hidden = true;
+    const pairs = getPairs(scope);
+    const isNew = index === null;
+    if (isNew) pairs.push({ fr: null, en: null });
+    const at = isNew ? pairs.length - 1 : index;
+    const pair = pairs[at];
+    const common = { date, salle, ville, heure, lien, publie: values.publie === 'on' };
+    pair.fr = eventFromForm({ ...common, description: values.descriptionFr }, pair.fr || {});
+    pair.en = eventFromForm({ ...common, description: values.descriptionEn }, pair.en || {});
+    const next = splitPairs(scope, pairs);
+    const prefix = scope === 'agenda' ? 'content' : 'content';
+    const suffix = scope === 'agenda' ? '' : '-archives';
+    const frPath = `${prefix}/agenda${suffix}.json`;
+    const enPath = `${prefix}/en/agenda${suffix}.json`;
+    const verb = isNew ? 'ajouter' : 'modifier';
+    const message = `Administration : ${verb} la date du ${date} à ${salle}`;
+    await commitFiles([{ path: frPath, data: next.fr }, { path: enPath, data: next.en }], message);
+    if (scope === 'agenda') { state.agendaFr = next.fr; state.agendaEn = next.en; }
+    else { state.archivesFr = next.fr; state.archivesEn = next.en; }
+  }
+
+  async function deleteEvent(scope, index) {
+    const pairs = getPairs(scope);
+    const event = pairs[index];
+    if (!event) return;
+    const date = dateParts((event.fr && event.fr.date) || (event.en && event.en.date)).long;
+    const salle = (event.fr && event.fr.salle) || (event.en && event.en.salle) || 'Lieu sans nom';
+    pairs.splice(index, 1);
+    const next = splitPairs(scope, pairs);
+    const suffix = scope === 'agenda' ? '' : '-archives';
+    await commitFiles([
+      { path: `content/agenda${suffix}.json`, data: next.fr },
+      { path: `content/en/agenda${suffix}.json`, data: next.en }
+    ], `Administration : supprimer la date du ${(event.fr && event.fr.date) || (event.en && event.en.date)} à ${salle}`);
+    if (scope === 'agenda') { state.agendaFr = next.fr; state.agendaEn = next.en; }
+    else { state.archivesFr = next.fr; state.archivesEn = next.en; }
+  }
+
+  async function toggleEvent(scope, index) {
+    const pairs = getPairs(scope);
+    const pair = pairs[index];
+    if (!pair) return;
+    const wasVisible = (pair.fr && pair.fr.publie !== false) || (pair.en && pair.en.publie !== false);
+    const nextValue = !wasVisible;
+    if (pair.fr) pair.fr.publie = nextValue;
+    if (pair.en) pair.en.publie = nextValue;
+    const next = splitPairs(scope, pairs);
+    const suffix = scope === 'agenda' ? '' : '-archives';
+    const date = (pair.fr && pair.fr.date) || (pair.en && pair.en.date);
+    await commitFiles([
+      { path: `content/agenda${suffix}.json`, data: next.fr },
+      { path: `content/en/agenda${suffix}.json`, data: next.en }
+    ], `Administration : ${nextValue ? 'afficher' : 'masquer'} la date du ${date}`);
+    if (scope === 'agenda') { state.agendaFr = next.fr; state.agendaEn = next.en; }
+    else { state.archivesFr = next.fr; state.archivesEn = next.en; }
+    toast(nextValue ? 'Date de nouveau publiée sur le site.' : 'Date masquée. Elle est conservée dans le formulaire.');
+    render();
+  }
+
+  async function archiveEvent(index) {
+    const agendaPairs = getPairs('agenda');
+    const moved = agendaPairs[index];
+    if (!moved) return;
+    const event = moved.fr || moved.en || {};
+    if ((event.date || '') >= todayIso()) throw new Error('Cette date n’est pas encore passée : elle ne peut pas encore être archivée.');
+    const remaining = agendaPairs.filter((_, at) => at !== index);
+    const archived = getPairs('archives');
+    archived.push(moved);
+    const nextAgenda = splitPairs('agenda', remaining);
+    const nextArchives = splitPairs('archives', archived);
+    await commitFiles([
+      { path: 'content/agenda.json', data: nextAgenda.fr },
+      { path: 'content/en/agenda.json', data: nextAgenda.en },
+      { path: 'content/agenda-archives.json', data: nextArchives.fr },
+      { path: 'content/en/agenda-archives.json', data: nextArchives.en }
+    ], `Administration : déplacer la date du ${event.date} vers les archives`);
+    state.agendaFr = nextAgenda.fr; state.agendaEn = nextAgenda.en;
+    state.archivesFr = nextArchives.fr; state.archivesEn = nextArchives.en;
+    toast('Date déplacée dans les archives. Le site public est mis à jour.');
+    render();
+  }
+
+  function eventBadges(pair) {
+    const frOn = pair.fr ? pair.fr.publie !== false : null;
+    const enOn = pair.en ? pair.en.publie !== false : null;
+    const out = [];
+    if (frOn === true || enOn === true) out.push('<span class="badge badge-on">Publiée</span>');
+    else out.push('<span class="badge badge-off">Masquée</span>');
+    if (pair.fr && !pair.en && frOn) out.push('<span class="badge badge-warn">Version anglaise manquante</span>');
+    if (pair.fr && pair.en && frOn !== enOn) out.push('<span class="badge badge-warn">FR et EN différents</span>');
+    return out.join('');
+  }
+
+  function renderAgendaView(scope) {
+    const pairs = getPairs(scope);
+    const header = scope === 'agenda'
+      ? { eyebrow: 'Événements · Agenda', title: 'Agenda', sub: 'Les concerts à venir. Une date enregistrée ici est publiée en français et en anglais.' }
+      : { eyebrow: 'Événements · Historique', title: 'Archives', sub: 'Les concerts passés. Ils restent visibles sur le site et modifiables ici en cas de besoin.' };
+    setPage(header, false);
+    const visible = pairs.filter((pair) => (pair.fr && pair.fr.publie !== false) || (pair.en && pair.en.publie !== false)).length;
+    const summary = `<strong>${pairs.length}</strong> ${pairs.length > 1 ? 'dates' : 'date'} dans le formulaire · <strong>${visible}</strong> ${visible > 1 ? 'publiées' : 'publiée'}`;
+    const rows = pairs.length ? pairs.map((pair, index) => {
+      const event = pair.fr || pair.en || {};
+      const other = pair.fr ? pair.en : pair.fr;
+      const parts = dateParts(event.date);
+      const description = event.description || (other && other.description) || '';
+      const city = event.ville || (other && other.ville) || '';
+      const hidden = !pair.fr || pair.fr.publie === false;
+      const place = [event.heure, city].filter(Boolean).join(' · ');
+      return `<article class="admin-event${hidden ? ' is-hidden' : ''}">
+        <div class="event-datebox"><strong>${esc(parts.day)}</strong><span>${esc(parts.month)}</span><small>${esc(parts.year)}</small></div>
+        <div class="event-info">
+          <div class="event-topline">${eventBadges(pair)}</div>
+          <h2 class="event-title">${esc(event.salle || 'Lieu à confirmer')}</h2>
+          <p class="event-place">${esc(parts.long)}${place ? ' — ' + esc(place) : ''}</p>
+          ${description ? `<p class="event-desc">${esc(description)}</p>` : ''}
+        </div>
+        <div class="event-actions">
+          <button type="button" class="btn btn-secondary" data-action="edit-event" data-scope="${scope}" data-index="${index}">Modifier</button>
+          ${scope === 'agenda' && event.date < todayIso() ? `<button type="button" class="btn btn-quiet" data-action="archive-event" data-index="${index}">Déplacer vers les archives</button>` : ''}
+          <button type="button" class="btn btn-quiet" data-action="toggle-event" data-scope="${scope}" data-index="${index}">${hidden ? 'Afficher' : 'Masquer'}</button>
+          <button type="button" class="btn btn-danger" data-action="delete-event" data-scope="${scope}" data-index="${index}">Supprimer</button>
+        </div>
+      </article>`;
+    }).join('') : '<div class="empty-state"><strong>Aucune date pour l’instant</strong>Utilisez « Ajouter une date » pour créer la première.</div>';
+    viewRoot.innerHTML = `<div class="section-bar"><p class="section-summary">${summary}</p>${scope === 'agenda' ? '<button type="button" class="btn btn-primary" id="add-event"><span class="btn-plus" aria-hidden="true">＋</span> Ajouter une date</button>' : ''}</div><div class="event-list">${rows}</div>`;
+    if (scope === 'agenda') $('#add-event').addEventListener('click', () => openEventModal('agenda', null));
+  }
+
+  function selectedLangPrefix() {
+    return lang === 'fr' ? 'fr' : 'en';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Accueil                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function renderAccueil() {
+    const doc = lang === 'fr' ? state.accueilFr : state.accueilEn;
+    setPage({ eyebrow: 'Contenu · Page d’accueil', title: 'Page d’accueil', sub: 'Les textes de la première page. Enregistrez chaque langue séparément.' }, true);
+    viewRoot.innerHTML = `<form id="accueil-form" class="form-layout" novalidate>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Textes de présentation</h2><p>${lang === 'fr' ? 'Version française' : 'English version'} · Les modifications sont publiées après enregistrement.</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="ac-kicker">Petite ligne au-dessus du titre</label><input id="ac-kicker" name="kicker" type="text" value="${esc(doc.kicker)}" required></div>
+          <div class="field span-6"><label for="ac-titre">Grand titre</label><input id="ac-titre" name="titre" type="text" value="${esc(doc.titre)}" required><small>Sur une seule ligne, sans appuyer sur Entrée.</small></div>
+          <div class="field"><label for="ac-lieu">Ligne du lieu et de la durée</label><input id="ac-lieu" name="lieu" type="text" value="${esc(doc.lieu)}" required></div>
+          <div class="field"><label for="ac-texte">Texte de présentation</label><textarea id="ac-texte" name="texte" rows="5" required>${esc(doc.texte)}</textarea></div>
+        </div>
+      </section>
+      <div class="form-footer"><p class="hint">L’enregistrement crée une version dans GitHub. Le site public est actualisé en une à deux minutes.</p><div class="actions"><button type="button" class="btn btn-secondary" id="accueil-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">Enregistrer et publier</button></div></div>
+    </form>`;
+    $('#accueil-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
+  }
+
+  async function saveAccueil(form) {
+    const values = valuesFromForm(form);
+    const keys = ['kicker', 'titre', 'lieu', 'texte'];
+    for (const key of keys) { values[key] = String(values[key] || '').trim(); if (!values[key]) throw new Error('Tous les champs de l’accueil sont nécessaires.'); }
+    const key = lang === 'fr' ? 'accueilFr' : 'accueilEn';
+    const path = lang === 'fr' ? FILES.accueilFr : FILES.accueilEn;
+    const next = { ...state[key], ...values };
+    await commitFiles([{ path, data: next }], `Administration : modifier la page d’accueil (${lang === 'fr' ? 'français' : 'English'})`);
+    state[key] = next;
+    dirty = false;
+    toast('Page d’accueil enregistrée. Publication en cours sur GitHub Pages.');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Le groupe                                                           */
+  /* ------------------------------------------------------------------ */
+
+  function fieldHtml(id, label, value, { wide = true, rows = 3, hint = '' } = {}) {
+    const fieldClass = wide ? 'field' : 'field span-6';
+    return `<div class="${fieldClass}"><label for="${id}">${esc(label)}</label><textarea id="${id}" rows="${rows}">${esc(value || '')}</textarea>${hint ? `<small>${hint}</small>` : ''}</div>`;
+  }
+
+  function renderGroupe() {
+    const doc = lang === 'fr' ? state.groupeFr : state.groupeEn;
+    setPage({ eyebrow: 'Contenu · Le groupe', title: 'Le groupe', sub: 'Les textes présentant les musiciens et leur histoire. Les portraits restent inchangés.' }, true);
+    const members = doc.membres.map((member, index) => `<details class="member-edit">
+      <summary><strong>${esc(member.nom)}</strong> <span>${esc(member.role)}</span><small>Fiche ${index + 1}</small></summary>
+      <div class="member-edit-body"><div class="form-grid">
+        <div class="field span-6"><label for="gr-m-nom-${index}">Nom</label><input id="gr-m-nom-${index}" type="text" value="${esc(member.nom)}"></div>
+        <div class="field span-6"><label for="gr-m-role-${index}">Rôle</label><input id="gr-m-role-${index}" type="text" value="${esc(member.role)}"></div>
+        <div class="field"><label for="gr-m-bio-${index}">Biographie</label><textarea id="gr-m-bio-${index}" rows="5">${esc(member.bio)}</textarea><small>Portrait conservé : <code>${esc(member.portrait)}</code></small></div>
+      </div></div>
+    </details>`).join('');
+    viewRoot.innerHTML = `<form id="groupe-form" class="form-layout" novalidate>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Présentation</h2><p>${lang === 'fr' ? 'Version française' : 'English version'}</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="gr-titre">Titre de la page</label><input id="gr-titre" type="text" value="${esc(doc.titre)}"></div>
+          <div class="field span-6"><label for="gr-kicker">Petite phrase au-dessus du titre</label><input id="gr-kicker" type="text" value="${esc(doc.kicker)}"></div>
+          <div class="field"><label for="gr-accroche">Phrase d’accroche</label><textarea id="gr-accroche" rows="4">${esc(doc.accroche)}</textarea></div>
+          <div class="field"><label for="gr-presentation">Présentation du groupe</label><textarea id="gr-presentation" rows="4">${esc(doc.presentation)}</textarea></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Les cinq musiciens</h2><p>Ouvrez une fiche pour modifier le nom, le rôle ou la biographie.</p></div>
+        <div class="member-list">${members}</div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>L’histoire du groupe</h2><p>Le résumé apparaît sous le titre ; le texte intégral s’ouvre dans le cadre déroulant.</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="gr-histoire-kicker">Petite phrase de l’histoire</label><input id="gr-histoire-kicker" type="text" value="${esc(doc.histoire_kicker)}"></div>
+          <div class="field span-6"><label for="gr-histoire-titre">Titre de l’histoire</label><input id="gr-histoire-titre" type="text" value="${esc(doc.histoire_titre)}"></div>
+          ${fieldHtml('gr-histoire', 'Résumé de l’histoire', doc.histoire, { rows: 5 })}
+          ${fieldHtml('gr-histoire-complete', 'Texte intégral de Tristan', doc.histoire_complete, { rows: 16, hint: 'Conserver une ligne vide entre deux paragraphes. Ce texte est signé par Tristan : mieux vaut ne pas le réécrire.' })}
+        </div>
+      </section>
+      <div class="form-footer"><p class="hint">Les changements concernent uniquement la langue affichée. Pensez à enregistrer aussi l’autre langue si le fond change.</p><div class="actions"><button type="button" class="btn btn-secondary" id="groupe-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">Enregistrer et publier</button></div></div>
+    </form>`;
+    $('#groupe-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées ?')) { dirty = false; render(); } });
+  }
+
+  async function saveGroupe(form) {
+    const value = (id) => $('#' + id).value.trim();
+    const old = lang === 'fr' ? state.groupeFr : state.groupeEn;
+    for (const id of ['gr-titre', 'gr-kicker', 'gr-accroche', 'gr-presentation', 'gr-histoire-kicker', 'gr-histoire-titre', 'gr-histoire']) {
+      if (!value(id)) throw new Error('Un texte obligatoire de la fiche est vide. Vérifiez la présentation et l’histoire.');
+    }
+    const next = { ...old,
+      titre: value('gr-titre'), kicker: value('gr-kicker'), accroche: value('gr-accroche'), presentation: value('gr-presentation'),
+      histoire_kicker: value('gr-histoire-kicker'), histoire_titre: value('gr-histoire-titre'), histoire: value('gr-histoire'), histoire_complete: value('gr-histoire-complete')
+    };
+    next.membres = old.membres.map((member, index) => ({
+      ...member,
+      nom: value('gr-m-nom-' + index),
+      role: value('gr-m-role-' + index),
+      bio: value('gr-m-bio-' + index)
+    }));
+    if (next.membres.some((member) => !member.nom || !member.role || !member.bio)) throw new Error('Chaque musicien doit avoir un nom, un rôle et une biographie.');
+    const key = lang === 'fr' ? 'groupeFr' : 'groupeEn';
+    const path = lang === 'fr' ? FILES.groupeFr : FILES.groupeEn;
+    await commitFiles([{ path, data: next }], `Administration : modifier la page Le groupe (${lang === 'fr' ? 'français' : 'English'})`);
+    state[key] = next;
+    dirty = false;
+    toast('Page Le groupe enregistrée. Publication en cours sur GitHub Pages.');
+    render();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Portfolio                                                           */
+  /* ------------------------------------------------------------------ */
+
+  function renderPortfolio() {
+    setPage({ eyebrow: 'Contenu · Galerie', title: 'Portfolio', sub: 'La galerie de photos, partagée par les versions française et anglaise.' }, false);
+    const photos = Array.isArray(state.portfolio.photos) ? state.portfolio.photos : [];
+    viewRoot.innerHTML = `<section class="portfolio-info">
+      <h2>${esc(state.portfolio.titre || 'Portfolio')}</h2>
+      <p>${esc(state.portfolio.accroche || '')}</p>
+      <p><strong>${photos.length} photographies</strong> sont enregistrées et visibles sur le site.</p>
+      <div class="info-box">La première version de cette administration se concentre sur l’agenda et les textes. L’ajout, le remplacement et le classement des photos demandent un traitement d’images plus lourd : la galerie reste telle quelle pour le moment.</div>
+      <div class="portfolio-thumbs" aria-label="Aperçu des photographies du portfolio">${photos.slice(0, 84).map((photo) => `<img src="../${esc(photo)}" alt="" loading="lazy" width="110" height="110">`).join('')}</div>
+    </section>`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Modales                                                             */
+  /* ------------------------------------------------------------------ */
+
+  function setModalDirty(value = true) { modalDirty = value; }
+
+  function closeModal(force = false) {
+    if (!modalRoot.firstElementChild) return;
+    if (!force && modalDirty && !confirm('Abandonner la saisie non enregistrée ?')) return;
+    modalRoot.innerHTML = '';
+    modalDirty = false;
+    document.body.style.overflow = '';
+  }
+
+  function openEventModal(scope, index) {
+    const pairs = getPairs(scope);
+    const pair = index === null ? null : pairs[index];
+    const base = (pair && (pair.fr || pair.en)) || {};
+    const frDesc = pair && pair.fr && pair.fr.description ? pair.fr.description : '';
+    const enDesc = pair && pair.en && pair.en.description ? pair.en.description : '';
+    const published = pair ? Boolean(pair.fr ? pair.fr.publie !== false : pair.en.publie !== false) : true;
+    const title = index === null ? 'Ajouter une date' : 'Modifier la date';
+    const dateValue = base.date || todayIso();
+    modalRoot.innerHTML = `<div class="modal-backdrop" data-close-backdrop>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+        <div class="modal-head"><div><p class="eyebrow">${scope === 'agenda' ? 'Agenda' : 'Archives'} · Français + English</p><h2 id="event-modal-title">${title}</h2></div><button type="button" class="modal-close" aria-label="Fermer">×</button></div>
+        <form id="event-form" novalidate>
+          <div class="modal-body"><div class="form-grid">
+            <div class="field span-5"><label for="ev-date">Date <span class="required">*</span></label><input id="ev-date" name="date" type="date" value="${esc(dateValue)}" required></div>
+            <div class="field span-3"><label for="ev-heure">Heure</label><input id="ev-heure" name="heure" type="text" inputmode="numeric" placeholder="20:30" value="${esc(base.heure || '')}" maxlength="8"></div>
+            <div class="field span-4"><label for="ev-publie">Statut</label><select id="ev-publie" name="publie"><option value="on"${published ? ' selected' : ''}>Publiée sur le site</option><option value="off"${published ? '' : ' selected'}>Masquée — conservée ici</option></select></div>
+            <div class="field span-6"><label for="ev-salle">Salle <span class="required">*</span></label><input id="ev-salle" name="salle" type="text" value="${esc(base.salle || '')}" placeholder="PACIFIC ROCK" required></div>
+            <div class="field span-6"><label for="ev-ville">Ville <span class="required">*</span></label><input id="ev-ville" name="ville" type="text" value="${esc(base.ville || '')}" placeholder="Cergy (95)" required></div>
+            <div class="field"><label for="ev-lien">Lien de billetterie</label><input id="ev-lien" name="lien" type="url" value="${esc(base.lien || '')}" placeholder="https://…"><small>Facultatif. Il apparaîtra comme bouton « Billetterie » sur le site.</small></div>
+            <div class="field span-6"><label for="ev-desc-fr"><span class="lang-tag">FR</span>Informations complémentaires</label><textarea id="ev-desc-fr" name="descriptionFr" rows="4" placeholder="Horaires, entrée libre, première partie…">${esc(frDesc)}</textarea></div>
+            <div class="field span-6"><label for="ev-desc-en"><span class="lang-tag">EN</span>Additional information</label><textarea id="ev-desc-en" name="descriptionEn" rows="4" placeholder="Times, free entry, support act…">${esc(enDesc)}</textarea></div>
+            ${base.image ? `<div class="field"><p class="info-box">Une affiche est déjà associée à cette date ; elle est conservée.</p></div>` : ''}
+          </div><p class="form-error" id="modal-error" role="alert" hidden></p></div>
+          <div class="modal-foot"><p class="confirm-note">Un seul enregistrement met à jour les versions française et anglaise.</p><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="submit" class="btn btn-primary">Enregistrer et publier</button></div>
+        </form>
+      </div>
+    </div>`;
+    modalDirty = false;
+    document.body.style.overflow = 'hidden';
+    const form = $('#event-form');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (saving) return;
+      const values = valuesFromForm(form);
+      const button = $('button[type="submit"]', form);
+      const errorBox = $('#modal-error');
+      try {
+        saving = true;
+        busyButton(button, true);
+        await saveEvent(scope, index, values);
+        saving = false;
+        closeModal(true);
+        toast(index === null ? 'Nouvelle date enregistrée. GitHub Pages publie le site dans une à deux minutes.' : 'Date modifiée. Publication en cours sur GitHub Pages.');
+        render();
+      } catch (error) {
+        saving = false;
+        busyButton(button, false);
+        errorBox.textContent = readableError(error);
+        errorBox.hidden = false;
+      }
+    });
+    requestAnimationFrame(() => $('#ev-date').focus());
+  }
+
+  function openDeleteModal(scope, index) {
+    const pair = getPairs(scope)[index];
+    if (!pair) return;
+    const event = (pair.fr || pair.en);
+    const parts = dateParts(event.date);
+    modalRoot.innerHTML = `<div class="modal-backdrop"><div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-head"><div><p class="eyebrow">Suppression définitive</p><h2 id="delete-modal-title">Supprimer cette date ?</h2></div><button type="button" class="modal-close" aria-label="Fermer">×</button></div>
+      <div class="modal-body"><p class="delete-summary"><strong>${esc(parts.long)}</strong><br>${esc(event.salle || 'Lieu à confirmer')}${event.ville ? ' — ' + esc(event.ville) : ''}</p><p>La date sera retirée du site, dans les versions française et anglaise. L’enregistrement est immédiat.</p><p class="info-box">Pour simplement la retirer sans la perdre, fermez cette fenêtre et choisissez « Masquer ». En cas de suppression, l’historique GitHub permet de restaurer une version précédente.</p><p class="form-error" id="delete-error" role="alert" hidden></p></div>
+      <div class="modal-foot"><button type="button" class="btn btn-secondary" data-close-modal>Annuler</button><button type="button" class="btn btn-danger" id="confirm-delete">Supprimer définitivement</button></div>
+    </div></div>`;
+    modalDirty = false; document.body.style.overflow = 'hidden';
+    $('#confirm-delete').addEventListener('click', async (event) => {
+      const button = event.currentTarget; const errorBox = $('#delete-error');
+      if (saving) return;
+      try { saving = true; busyButton(button, true, 'Suppression…'); await deleteEvent(scope, index); saving = false; closeModal(true); toast('Date supprimée du site.'); render(); }
+      catch (error) { saving = false; busyButton(button, false); errorBox.textContent = readableError(error); errorBox.hidden = false; }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Navigation et rendu                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function setPage({ eyebrow, title, sub }, showLang) {
+    pageEyebrow.textContent = eyebrow;
+    pageTitle.textContent = title;
+    pageSub.textContent = sub;
+    langSwitch.hidden = !showLang;
+    $$('#lang-switch button').forEach((button) => button.classList.toggle('is-active', button.dataset.lang === lang));
+    $$('.side-nav button').forEach((button) => button.classList.toggle('is-active', button.dataset.nav === section));
+    $('#count-agenda').textContent = state.agendaFr.length;
+    $('#count-archives').textContent = state.archivesFr.length;
+  }
+
+  function render() {
+    if (!state) return;
+    $('#page-status').hidden = !dirty;
+    if (section === 'agenda' || section === 'archives') renderAgendaView(section);
+    else if (section === 'accueil') renderAccueil();
+    else if (section === 'groupe') renderGroupe();
+    else renderPortfolio();
+  }
+
+  function confirmDiscard() { return !dirty || confirm('Abandonner les modifications non enregistrées ?'); }
+
+  /* ------------------------------------------------------------------ */
+  /* Événements de l’interface                                           */
+  /* ------------------------------------------------------------------ */
+
+  async function init() {
+    $('#login-form').addEventListener('submit', (event) => { event.preventDefault(); connect($('#token-input').value); });
+    $('#toggle-token').addEventListener('click', (event) => {
+      const input = $('#token-input'); const show = input.type === 'password'; input.type = show ? 'text' : 'password'; event.currentTarget.textContent = show ? 'Masquer' : 'Afficher'; event.currentTarget.setAttribute('aria-label', show ? 'Masquer la clé' : 'Afficher la clé');
+    });
+    $('#logout-btn').addEventListener('click', logout);
+    $$('.side-nav button').forEach((button) => button.addEventListener('click', () => {
+      if (!state || button.dataset.nav === section || !confirmDiscard()) return;
+      section = button.dataset.nav; dirty = false; render(); window.scrollTo({ top: 0, behavior: 'instant' });
+    }));
+    $$('#lang-switch button').forEach((button) => button.addEventListener('click', () => {
+      if (button.dataset.lang === lang || !confirmDiscard()) return;
+      lang = button.dataset.lang; dirty = false; render();
+    }));
+    viewRoot.addEventListener('click', async (event) => {
+      const button = event.target.closest('button[data-action]'); if (!button) return;
+      const scope = button.dataset.scope; const index = Number(button.dataset.index);
+      if (button.dataset.action === 'edit-event') openEventModal(scope, index);
+      else if (button.dataset.action === 'delete-event') openDeleteModal(scope, index);
+      else if (button.dataset.action === 'archive-event') { if (saving) return; try { saving = true; button.disabled = true; await archiveEvent(index); } catch (error) { toast(readableError(error), 'error'); } finally { saving = false; } }
+      else if (button.dataset.action === 'toggle-event') { if (saving) return; try { saving = true; button.disabled = true; await toggleEvent(scope, index); } catch (error) { toast(readableError(error), 'error'); render(); } finally { saving = false; } }
+    });
+    viewRoot.addEventListener('input', (event) => { if (event.target.closest('#accueil-form, #groupe-form')) markDirty(true); });
+    viewRoot.addEventListener('submit', async (event) => {
+      const form = event.target; if (!['accueil-form', 'groupe-form'].includes(form.id)) return; event.preventDefault(); if (saving) return;
+      const button = $('button[type="submit"]', form);
+      try { saving = true; busyButton(button, true); if (form.id === 'accueil-form') await saveAccueil(form); else await saveGroupe(form); dirty = false; render(); }
+      catch (error) { toast(readableError(error), 'error'); if (form.id === 'groupe-form') { /* les champs restent en place */ } }
+      finally { saving = false; busyButton(button, false); }
+    });
+    modalRoot.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget || event.target.closest('[data-close-modal], .modal-close')) { closeModal(); return; }
+      if (event.target.closest('[data-close-backdrop]') && event.target.matches('.modal-backdrop')) closeModal();
+    });
+    modalRoot.addEventListener('input', (event) => { if (event.target.closest('form')) setModalDirty(true); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeModal(); });
+    window.addEventListener('beforeunload', (event) => { if (dirty || modalDirty) { event.preventDefault(); event.returnValue = ''; } });
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+    const stored = localStorage.getItem(TOKEN_KEY);
+    if (stored) await connect(stored, true);
+    else $('#token-input').focus();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

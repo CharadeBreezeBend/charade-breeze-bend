@@ -4,9 +4,9 @@ Site du groupe **Charade Breeze Bend, Pink Floyd Tribute Band**, autour de son c
 
 Adresse publique : <https://CharadeBreezeBend.github.io/charade-breeze-bend/>
 
-Espace d’édition Pages CMS : <https://app.pagescms.org/github/CharadeBreezeBend/charade-breeze-bend/main>
+Interface d’administration maison : <https://charadebreezebend.github.io/charade-breeze-bend/admin/>
 
-> **Version de travail locale.** Les évolutions décrites ci-dessous sont préparées sur la branche `refonte-locale` et ne sont pas encore publiées sur `main`.
+> Cette interface est statique et se connecte directement à l’API GitHub avec une clé personnelle limitée au dépôt. Les contenus restent stockés dans GitHub, pas chez un prestataire CMS.
 
 ## Les pages
 
@@ -41,14 +41,15 @@ Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne
 
 ## Modifier le contenu
 
-Les textes, dates et photos se modifient dans **Pages CMS**, sans écrire de code. Les changements sont enregistrés dans GitHub puis publiés par GitHub Pages.
+Les textes et dates se modifient dans l’**interface d’administration maison** (`/admin/`), sans écrire de code. Un clic sur « Enregistrer et publier » crée un commit GitHub puis GitHub Pages actualise le site.
 
-- **Agenda** : le formulaire ne présente que les dates à venir, pour qu’il reste court et facile à utiliser. Le bouton `Tout réduire` replie les fiches ; `Ajouter un élément` crée une date. Pour supprimer une date, ouvrir le menu `⋯` en haut à droite de sa fiche puis `Supprimer l’élément`. Les dates passées restent modifiables dans les rubriques séparées `Archives de l’agenda` (français) et `Archives de l’agenda — English`.
-- **Page d’accueil** : modifier la petite ligne, le grand titre, la ligne de lieu et le texte.
-- **Le groupe** : modifier la présentation, le résumé et le **texte intégral de Tristan** (champ `histoire_complete`, paragraphes séparés par une ligne vide), les rôles et biographies des musiciens, remplacer leurs portraits.
-- **Portfolio** : ajouter ou retirer des photos et les glisser pour changer leur ordre.
+- **Agenda** : les dates à venir sont présentées en cartes lisibles, avec les boutons `＋ Ajouter une date` en haut, `Modifier`, `Masquer/Afficher` et `Supprimer`. Le formulaire gère ensemble le français et l’anglais : la date, l’heure, la salle, la ville et le statut sont communs, les descriptions sont saisies dans les deux langues.
+- **Archives** : les 49 concerts passés sont consultables et modifiables dans un espace séparé.
+- **Page d’accueil** : les quatre textes de chaque langue.
+- **Le groupe** : présentation, cinq musiciens (nom, rôle, biographie), résumé de l’histoire et texte intégral de Tristan, avec un sélecteur Français / English.
+- **Portfolio** : consultation du nombre de photos ; l’ajout et le classement des images ne sont pas encore gérés dans cette première version.
 
-La configuration des formulaires se trouve dans `.pages.yml`. Les images ajoutées par le groupe sont déposées dans `assets/img/uploads/` ; les photos du portfolio sont dans `assets/portfolio/full/`.
+La connexion utilise une clé GitHub fine-grained limitée à ce dépôt (`Contents: Read and write`), stockée uniquement dans le navigateur. Le code de l’interface est dans `admin/`. L’ancienne configuration `.pages.yml` reste disponible à titre de secours, mais Pages CMS n’est plus l’outil d’administration principal.
 
 ## Technique
 
