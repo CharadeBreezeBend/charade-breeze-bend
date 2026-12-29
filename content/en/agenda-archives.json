@@ -175,9 +175,9 @@
   },
   {
     "date": "2020-09-19",
-    "salle": "CHEZ PARTICULIER",
+    "salle": "CONCERT PRIVÉ",
     "ville": "Chaville (92)",
-    "publie": true
+    "publie": false
   },
   {
     "date": "2020-02-02",
