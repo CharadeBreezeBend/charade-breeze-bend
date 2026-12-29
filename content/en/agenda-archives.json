@@ -235,9 +235,9 @@
   },
   {
     "date": "2017-10-07",
-    "salle": "CHEZ PARTICULIER",
+    "salle": "CONCERT PRIVÉ",
     "ville": "Issy-les-Moulineaux (92)",
-    "publie": true
+    "publie": false
   },
   {
     "date": "2017-09-16",
