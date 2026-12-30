@@ -52,7 +52,6 @@
   let editingPageIndex = null;
   let portfolioDraft = null;
   let contactNetworkSeq = 0;
-  const NAV_SECTIONS = ['accueil', 'annonce', 'concert', 'agenda', 'archives', 'portfolio', 'groupe', 'contact', 'legal', 'pages'];
   const MEMBER_COLOR_NAMES = ['', 'rouge', 'orange', 'jaune', 'vert', 'cyan', 'violet'];
 
   const authScreen = $('#auth-screen');
@@ -207,7 +206,7 @@
       appShell.hidden = false;
       $('#github-login').textContent = githubUser;
       closeModal(true);
-      section = sectionFromHash() || 'agenda';
+      section = 'agenda';
       lang = 'fr';
       dirty = false;
       render();
@@ -1498,11 +1497,6 @@
   /* Navigation et rendu                                                 */
   /* ------------------------------------------------------------------ */
 
-  function sectionFromHash() {
-    const wanted = decodeURIComponent(location.hash.replace(/^#\/?/, '')).toLowerCase();
-    return NAV_SECTIONS.includes(wanted) ? wanted : null;
-  }
-
   function setPage({ eyebrow, title, sub }, showLang) {
     pageEyebrow.textContent = eyebrow;
     pageTitle.textContent = title;
@@ -1516,9 +1510,6 @@
 
   function render() {
     if (!state) return;
-    if (window.history.replaceState && location.hash !== '#' + section) {
-      window.history.replaceState(null, '', location.pathname + location.search + '#' + section);
-    }
     $('#page-status').hidden = !dirty;
     if (section === 'agenda' || section === 'archives') renderAgendaView(section);
     else if (section === 'accueil') renderAccueil();
@@ -1594,7 +1585,7 @@
             window.location.reload();
           }
         });
-        section = sectionFromHash() || 'agenda';
+        section = 'agenda';
         lang = 'fr';
         dirty = false;
         render();
