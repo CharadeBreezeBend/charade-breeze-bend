@@ -353,7 +353,12 @@
   function applyPageIntros(intros) {
     if (!intros || typeof intros !== 'object') return;
     const langKey = IS_EN ? 'en' : 'fr';
-    const setIntro = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string' && value.trim()) element.textContent = value.trim(); };
+    const setIntro = (id, value) => {
+      const element = document.getElementById(id);
+      if (!element || typeof value !== 'string') return;
+      const text = value.trim(); element.textContent = text;
+      const block = element.closest('.page-intro'); if (block) block.hidden = !text;
+    };
     if (intros.agenda) setIntro('agenda-intro', intros.agenda[langKey]);
     if (intros.portfolio) { setIntro('portfolio-intro', intros.portfolio[langKey]); const credits = document.getElementById('portfolio-credits'); if (credits) { const value = String(intros.portfolio.credits || '').trim(); credits.textContent = value; credits.hidden = !value; } }
     if (intros.concert) setIntro('concert-intro', intros.concert[langKey]);
