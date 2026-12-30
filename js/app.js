@@ -149,10 +149,10 @@
     homeEvent.hidden = false;
     homeEvent.setAttribute('aria-label', tr(
       'Prochaine date : ' + longDate + ', ' + next.salle + ', ' + next.ville + '. Voir l’agenda.',
-      'Next concert: ' + longDate + ', ' + next.salle + ', ' + next.ville + '. See tour dates.'
+      'Upcoming concert: ' + longDate + ', ' + next.salle + ', ' + next.ville + '. See tour dates.'
     ));
     homeEvent.innerHTML =
-      '<span class="home-event-label">' + tr('Prochaine date', 'Next concert') + '</span>' +
+      '<span class="home-event-label">' + tr('Prochaine date', 'Upcoming concert') + '</span>' +
       '<span class="home-event-date">' + esc(longDate) + '</span>' +
       '<span class="home-event-place">' + esc(next.salle) + ' · ' + esc(next.ville) + '</span>' +
       '<span class="home-event-arrow" aria-hidden="true">→</span>';
