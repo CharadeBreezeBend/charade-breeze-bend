@@ -356,6 +356,7 @@
     const setIntro = (id, value) => { const element = document.getElementById(id); if (element && typeof value === 'string' && value.trim()) element.textContent = value.trim(); };
     if (intros.agenda) setIntro('agenda-intro', intros.agenda[langKey]);
     if (intros.portfolio) { setIntro('portfolio-intro', intros.portfolio[langKey]); const credits = document.getElementById('portfolio-credits'); if (credits) { const value = String(intros.portfolio.credits || '').trim(); credits.textContent = value; credits.hidden = !value; } }
+    if (intros.concert) setIntro('concert-intro', intros.concert[langKey]);
   }
 
   function applyCustomPages(pages) {
@@ -531,10 +532,15 @@
     if (localTest || results[6].status === 'fulfilled') applyContactContent(localOr(IS_EN ? 'contactEn' : 'contactFr', results[6].value));
     if (localTest || results[7].status === 'fulfilled') {
       const concertTitles = localOr('concert', results[7].value);
-      if (concertTitles && concertTitles.titres) {
-        let titlesChanged = false;
-        chapters.forEach((chapter) => { const title = concertTitles.titres[chapter.slug]; if (typeof title === 'string' && title.trim() && title.trim() !== chapter.title) { chapter.title = title.trim(); titlesChanged = true; } });
-        if (titlesChanged) buildChapterGrid();
+      if (concertTitles) {
+        let chaptersChanged = false;
+        chapters.forEach((chapter) => {
+          const title = concertTitles.titres && concertTitles.titres[chapter.slug];
+          if (typeof title === 'string' && title.trim() && title.trim() !== chapter.title) { chapter.title = title.trim(); chaptersChanged = true; }
+          const image = concertTitles.images && concertTitles.images[chapter.slug];
+          if (typeof image === 'string' && image.trim() && image.trim() !== chapter.image) { chapter.image = image.trim(); chaptersChanged = true; }
+        });
+        if (chaptersChanged) buildChapterGrid();
       }
     }
     if (localTest || results[8].status === 'fulfilled') applyPageIntros(localOr('intros', results[8].value));
@@ -583,9 +589,10 @@
     }).join('');
 
     const startCard = `
-      <a class="chapter-card start-card" href="#concert/intro" aria-label="${tr('Lire tout le concert depuis le début', 'Play the full concert from the beginning')}">
+      <a class="chapter-card c6" href="#concert/intro" aria-label="${tr('Lire tout le concert depuis le début', 'Play the full concert from the beginning')}">
         <span class="card-visual">
-          <img class="start-art" src="${ROOT}assets/img/logo-transparent.png" alt="" width="1100" height="1100" loading="lazy" decoding="async">
+          <img src="${ROOT}assets/img/hero-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+          <span class="card-play" aria-hidden="true"><svg viewBox="0 0 16 18"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg></span>
         </span>
         <span class="card-body">
           <span class="card-title">${tr('Tout le concert', 'The full concert')}</span>
@@ -997,11 +1004,6 @@
       scrollToProgramme();
     });
   }
-  $$('[data-action="play-from-start"]').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (location.hash === '#concert/intro') window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    });
-  });
 
   /* Portfolio : galerie et visionneuse plein écran. */
   if (portfolioGrid) {

@@ -46,6 +46,7 @@
   let saving = false;
   let pendingLogos = { accueil: null, entete: null };
   let pendingPortraits = new Map();
+  let pendingConcertThumbs = new Map();
   let memberSeq = 0;
   let pageDraft = null;
   let editingPageIndex = null;
@@ -129,6 +130,8 @@
         state.reglages = { ...baseState.reglages, ...state.reglages };
         state.contactFr = { ...baseState.contactFr, ...state.contactFr };
         state.contactEn = { ...baseState.contactEn, ...state.contactEn };
+        state.intros = { ...baseState.intros, ...state.intros, concert: { ...baseState.intros.concert, ...((state.intros && state.intros.concert) || {}) } };
+        state.concert = { ...baseState.concert, ...state.concert, titres: { ...baseState.concert.titres, ...((state.concert && state.concert.titres) || {}) }, images: { ...baseState.concert.images, ...((state.concert && state.concert.images) || {}) } };
       }
     } catch (error) {
       console.warn('Essai local illisible, retour aux fichiers du site.');
@@ -866,19 +869,35 @@
   }
 
   async function renderConcert() {
-    setPage({ eyebrow: 'Contenu · Le concert', title: 'Le concert', sub: 'Voir la vidéo et les 19 chapitres. Les éléments sensibles sont verrouillés ; seuls les titres sont modifiables.' }, false);
+    pendingConcertThumbs = new Map();
+    setPage({ eyebrow: 'Contenu · Sur scène', title: 'Sur scène', sub: 'Voir la vidéo et les 19 chapitres. Les horaires et la vidéo sont verrouillés ; les titres, le texte d’introduction et les vignettes sont modifiables.' }, false);
     try { await loadConcertBase(); } catch (error) { viewRoot.innerHTML = '<div class="empty-state"><strong>Données du concert indisponibles</strong>' + esc(error.message) + '</div>'; return; }
     const titles = state.concert && state.concert.titres ? state.concert.titres : {};
+    const images = state.concert && state.concert.images ? state.concert.images : {};
     const chapters = concertBase.chapters;
     const rows = chapters.map((chapter, index) => {
       const title = typeof titles[chapter.slug] === 'string' ? titles[chapter.slug] : chapter.title;
+      const image = typeof images[chapter.slug] === 'string' && images[chapter.slug] ? images[chapter.slug] : chapter.image;
+      const preview = /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(image) ? image : '../' + image;
       return `<article class="concert-admin-row">
-        <div class="concert-thumb"><img src="../${esc(chapter.image)}" alt="" loading="lazy"><span>${String(index + 1).padStart(2, '0')}</span></div>
-        <div class="concert-title-edit"><label for="concert-title-${index}">Titre affiché — modifiable</label><input id="concert-title-${index}" class="concert-title-input" data-slug="${esc(chapter.slug)}" type="text" value="${esc(title)}" maxlength="140"></div>
+        <div class="concert-thumb"><img class="concert-thumb-preview" src="${esc(preview)}" alt="" loading="lazy"><span>${String(index + 1).padStart(2, '0')}</span></div>
+        <div class="concert-title-edit"><label for="concert-title-${index}">Titre affiché — modifiable</label><input id="concert-title-${index}" class="concert-title-input" data-slug="${esc(chapter.slug)}" type="text" value="${esc(title)}" maxlength="140">
+          <label class="concert-thumb-upload" for="concert-thumb-${index}"><span>Changer la vignette</span><input id="concert-thumb-${index}" class="concert-thumb-input" data-slug="${esc(chapter.slug)}" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <small class="concert-thumb-help">Conseillé : 640 × 360 px (16/9), WebP ou JPG, moins de 150 Ko. Maximum accepté : 500 Ko.</small>
+        </div>
         <div class="concert-lock"><span class="concert-lock-icon" aria-hidden="true">🔒</span><div><strong>Horaires verrouillés</strong><span>Début ${concertClock(chapter.start)} · Fin ${concertClock(chapter.end)} · Durée ${concertClock(chapter.end - chapter.start)}</span><small>Modifier un horaire décalerait le lecteur et tous les chapitres suivants.</small></div></div>
       </article>`;
     }).join('');
+    const concertIntro = state.intros && state.intros.concert ? state.intros.concert : { fr: '', en: '' };
     viewRoot.innerHTML = `<form id="concert-form" class="form-layout" novalidate>
+      <details class="form-section advanced-section concert-intro-editor">
+        <summary><strong>Texte d’introduction de la page</strong><span>Modifiable — actuellement « Dix-neuf chapitres… » en français</span></summary>
+        <div class="form-grid">
+          <div class="field span-6"><label for="concert-intro-fr">Texte affiché en français</label><textarea id="concert-intro-fr" rows="4">${esc(concertIntro.fr || '')}</textarea></div>
+          <div class="field span-6"><label for="concert-intro-en">Text displayed in English</label><textarea id="concert-intro-en" rows="4">${esc(concertIntro.en || '')}</textarea></div>
+          <div class="field"><div class="info-box">Ce texte est affiché sous « Au programme ». Il peut être modifié ou laissé vide. Les titres des chapitres restent affichés séparément sous chaque vignette.</div></div>
+        </div>
+      </details>
       <section class="form-section concert-locks-panel">
         <div class="form-section-head"><h2>Vidéo et minutage — verrouillés</h2><p>Cette page pilote directement le lecteur YouTube. Les éléments ci-dessous sont donc affichés en lecture seule.</p></div>
         <div class="concert-fixed-grid">
@@ -888,12 +907,19 @@
         </div>
       </section>
       <section class="form-section">
-        <div class="form-section-head"><h2>Les ${chapters.length} chapitres</h2><p>Seul le <strong>titre affiché</strong> peut être changé ici. Les horaires, la vidéo, les vignettes et l’ordre restent verrouillés pour éviter de casser la synchronisation du concert.</p></div>
+        <div class="form-section-head"><h2>Les ${chapters.length} chapitres</h2><p>Le <strong>titre affiché</strong> et la <strong>vignette</strong> peuvent être changés ici. Les horaires, la vidéo et l’ordre des chapitres restent verrouillés pour éviter de casser la synchronisation du concert.</p></div>
         <div class="concert-admin-list">${rows}</div>
       </section>
       <div class="page-save-footer"><div><strong>Enregistrer les titres des chapitres</strong><p>${LOCAL_DRAFT ? 'Mode test : les titres modifiés sont visibles sur le site local après enregistrement.' : 'Les titres modifiés seront publiés sur le site ; les horaires et la vidéo restent inchangés.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="concert-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier les titres modifiés'}</button></div></div>
     </form>`;
-    $('#concert-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications de titres non enregistrées ?')) { dirty = false; render(); } });
+    $('#concert-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées de la page Sur scène ?')) { dirty = false; render(); } });
+    $$('.concert-thumb-input').forEach((input) => input.addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0]; if (!file) return;
+      const slug = input.dataset.slug; const row = input.closest('.concert-admin-row');
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('Format non reconnu : utilisez une image PNG, JPG ou WebP.', 'error'); input.value = ''; return; }
+      if (file.size > 500 * 1024) { toast('Cette vignette dépasse 500 Ko. Utilisez une version plus légère (640 × 360 px, moins de 150 Ko conseillé).', 'error'); input.value = ''; return; }
+      pendingConcertThumbs.set(slug, file); row.querySelector('.concert-thumb-preview').src = URL.createObjectURL(file); markDirty(true);
+    }));
   }
 
   async function saveConcert(form) {
@@ -903,10 +929,24 @@
       if (!value) throw new Error('Chaque chapitre doit avoir un titre non vide.');
       titles[input.dataset.slug] = value;
     }
-    const next = { ...state.concert, titres: titles };
-    await commitFiles([{ path: FILES.concert, data: next }], 'Administration : modifier les titres des chapitres du concert');
-    state.concert = next; dirty = false;
-    toast(LOCAL_DRAFT ? 'Titres du concert enregistrés. Ouvre « Voir le site local » pour voir le résultat.' : 'Titres du concert enregistrés. Publication en cours sur GitHub Pages.');
+    const nextImages = { ...((state.concert && state.concert.images) || {}) };
+    const updates = []; let uploadNumber = 0;
+    for (const [slug, file] of pendingConcertThumbs.entries()) {
+      const dataUrl = await fileAsDataUrl(file);
+      if (LOCAL_DRAFT) nextImages[slug] = dataUrl;
+      else {
+        const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type];
+        const target = `assets/img/uploads/chapitre-${slug}-${Date.now()}-${++uploadNumber}.${extension}`;
+        updates.push({ path: target, rawBase64: dataUrl.split(',')[1] }); nextImages[slug] = target;
+      }
+    }
+    const introFr = $('#concert-intro-fr').value.trim(); const introEn = $('#concert-intro-en').value.trim();
+    const nextIntros = { ...state.intros, concert: { ...(state.intros.concert || {}), fr: introFr, en: introEn } };
+    const next = { ...state.concert, titres: titles, images: nextImages };
+    updates.push({ path: FILES.concert, data: next }, { path: FILES.intros, data: nextIntros });
+    await commitFiles(updates, 'Administration : modifier la page Sur scène (chapitres, texte et vignettes)');
+    state.concert = next; state.intros = nextIntros; pendingConcertThumbs = new Map(); dirty = false;
+    toast(LOCAL_DRAFT ? 'Page Sur scène enregistrée. Ouvre « Voir le site local » pour voir le résultat.' : 'Page Sur scène enregistrée. Publication en cours sur GitHub Pages.');
   }
 
   /* ------------------------------------------------------------------ */

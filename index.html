@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Aperçu du site Charade Breeze Bend : logo, prisme arc-en-ciel et concert filmé à Bel Ébat.">
   <link rel="apple-touch-icon" href="assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="assets/img/favicon-256.png">
-  <link rel="stylesheet" href="css/style.css?v=20261226-refonte70">
-  <script defer src="js/chapters.js?v=20261226-refonte70"></script>
-  <script defer src="js/app.js?v=20261226-refonte70"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261226-refonte71">
+  <script defer src="js/chapters.js?v=20261226-refonte71"></script>
+  <script defer src="js/app.js?v=20261226-refonte71"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -124,7 +124,7 @@
 
     <nav class="primary-nav" id="primary-nav" aria-label="Navigation principale">
       <a href="#accueil" data-route="accueil">Accueil</a>
-      <a href="#concert" data-route="concert">Le concert</a>
+      <a href="#concert" data-route="concert">Sur scène</a>
       <a href="#agenda" data-route="agenda">Agenda</a>
       <a href="#portfolio" data-route="portfolio">Portfolio</a>
       <a href="#groupe" data-route="groupe">Le groupe</a>
@@ -152,7 +152,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title">
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg?v=20261226-refonte70" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="assets/img/hero-poster.jpg?v=20261226-refonte71" aria-hidden="true" tabindex="-1">
         <source src="assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -366,25 +366,14 @@
       <div class="wrap player-programme" id="programme-concert">
         <header class="page-head player-programme-head">
           <div>
-            <p class="kicker"><span class="beam" aria-hidden="true"></span>Le concert, chapitre par chapitre</p>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span>Sur scène, chapitre par chapitre</p>
             <h2 id="chapters-title">Au programme</h2>
           </div>
-          <p class="page-intro">
-            Dix-neuf chapitres, de <em>Astronomy Domine</em> à <em>Comfortably Numb</em>.
-            <strong>Choisissez un morceau :</strong> la vidéo se lance au bon moment.
-            Vous pouvez aussi tout regarder d’une traite, ou passer au chapitre suivant depuis la télécommande.
-          </p>
+          <p class="page-intro"><span id="concert-intro">Dix-neuf chapitres, de Astronomy Domine à Comfortably Numb. Choisissez un morceau : la vidéo se lance au bon moment. Vous pouvez aussi tout regarder d’une traite, ou passer au chapitre suivant depuis la télécommande.</span></p>
         </header>
 
         <div class="chapter-grid" id="chapter-grid" aria-label="Les 19 chapitres du concert"></div>
 
-        <div class="after-grid">
-          <a class="btn btn-ghost" href="#concert/intro" data-action="play-from-start">
-            <svg class="btn-play-icon" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg>
-            Lire depuis le début
-          </a>
-          <span class="after-note">2 h 03 min 40 s · sans coupure</span>
-        </div>
       </div>
       <footer class="site-footer wrap">
         <span>Charade Breeze Bend — Pink Floyd Tribute Band</span>
