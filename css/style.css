@@ -955,7 +955,6 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 .view-portfolio {
   background:
     radial-gradient(circle at 20% 28%, rgba(255, 157, 66, .07), transparent 33%),
-    url("../assets/img/bricks.svg") 0 0 / 56px 32px repeat,
     #000;
 }
 .portfolio-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
