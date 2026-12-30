@@ -27,15 +27,15 @@ Les textes anglais sont dans `content/en/accueil.json`, `content/en/agenda.json`
 
 ## Clins d’œil discrets
 
-- **À trouver après les titres** : un petit prisme après **Agenda**, un cochon après **Portfolio**, une vache après **Le groupe** et une poignée de main après **Contact**. Ils sont volontairement très discrets et s’éclairent au survol du titre. Le cochon et la vache sont détachés du logo officiel ; le prisme et la poignée de main sont redessinés en vectoriel dans `assets/img/symboles/`.
-- **Sur la page Contact** : devant les liens vers les réseaux officiels, un petit cochon précède **YouTube**, une vache précède **Facebook** et une pyramide blanche précède **Instagram**. Le triangle blanc est le fichier vectoriel `assets/img/symboles/pyramide.svg`.
+- **À trouver après les titres** : les deux personnages qui se serrent la main après **Agenda**, un cochon après **Portfolio** et une vache après **Le groupe**. Ils sont volontairement très discrets et s’éclairent au survol du titre. Le nouveau motif de l’Agenda est une silhouette blanche issue de l’illustration fournie par le groupe (`assets/img/symboles/poignee-de-main-wywh.svg` et `.png`) ; il n’y a plus de symbole à côté du titre **Contact**.
+- **Sur la page Contact** : devant les liens vers les réseaux officiels, un petit cochon précède **YouTube**, une vache précède **Facebook** et les deux personnages blancs de Wish You Were Here précèdent **Instagram** (`assets/img/symboles/poignee-de-main-wywh.svg`).
 - **Autour du grand logo de l’accueil** : quatre zones lumineuses larges et très fondues partagent la même couleur au même moment. Leur apparition et leur disparition sont décalées d’une demi-seconde d’une zone à l’autre : la lueur se propage comme une petite vague autour du logo, uniquement dans la couleur en cours. Chaque couleur reste seule en scène 6 secondes ; le cycle traverse les six couleurs en 36 secondes, sans rotation. Les formes douces sont dessinées en SVG dans `.home-logo-cloud` (avec un léger effet de turbulence), dans `index.html` et `en/index.html`.
 - **The Wall** : un mur de briques en filigrane derrière la galerie Portfolio (`assets/img/bricks.svg`).
 - **Echoes** : de fines ondes sonores se propagent autour du bouton lecture d’un chapitre au survol.
 - **Shine On You Crazy Diamond** : un petit éclat lumineux scintille sur les deux chapitres du morceau.
 - **The Dark Side of the Moon / Pulse** : la ligne de battement cardiaque remplace un court segment de la bordure supérieure des pieds de page.
 
-Le prisme, l’arc-en-ciel, le cochon, la vache et la poignée de main sont déjà présents dans le logo officiel du groupe.
+L’arc-en-ciel, le cochon, la vache et la poignée de main sont déjà présents dans le logo officiel du groupe. La silhouette blanche séparée des deux personnages vient de l’illustration haute définition fournie par le groupe, adaptée en blanc sur fond transparent.
 
 Le livret PDF a été retiré du menu et du site. La vidéo reste sur la chaîne YouTube officielle et n’est pas réhébergée.
 

@@ -274,7 +274,7 @@
         }
       });
       const links = $('#contact-links');
-      const icons = { youtube: 'assets/img/symboles/cochon.png', facebook: 'assets/img/symboles/vache.png', instagram: 'assets/img/symboles/pyramide.svg' };
+      const icons = { youtube: 'assets/img/symboles/cochon.png', facebook: 'assets/img/symboles/vache.png', instagram: 'assets/img/symboles/poignee-de-main-wywh.svg' };
       if (links) links.innerHTML = activeNetworks.map((network) => `<a href="${esc(network.url)}" target="_blank" rel="noopener"><span class="contact-link-label">${icons[iconType(network)] ? `<img class="contact-link-icon" src="${esc(assetUrl(icons[iconType(network)]))}" alt="" width="34" height="30" aria-hidden="true">` : ''}<span class="contact-link-name">${esc(network.nom || network.id)}</span></span><span class="contact-link-handle">${esc(network.pseudo || '')} <span class="ext-arrow" aria-hidden="true">→</span></span></a>`).join('');
       const schema = document.querySelector('script[type="application/ld+json"]');
       if (schema) {
@@ -516,7 +516,7 @@
       getJson(IS_EN ? '../content/pages.json' : 'content/pages.json'),
       getJson(CONTENT_BASE + 'contact.json'),
       getJson(IS_EN ? '../content/concert.json' : 'content/concert.json'),
-      getJson('content/intros.json')
+      getJson(IS_EN ? '../content/intros.json' : 'content/intros.json')
     ]);
     // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
     // Le site public GitHub n’utilise jamais ce stockage du navigateur.
