@@ -492,7 +492,7 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 .site-footer::before {
   content: ""; position: absolute; top: -1px; right: 0; width: min(190px, 36vw); height: 24px;
   transform: translateY(-50%); pointer-events: none; opacity: .42;
-  background: #050507 url("../assets/img/pulse-line.svg") right center / contain no-repeat;
+  background: transparent url("../assets/img/pulse-line.svg") right center / contain no-repeat;
   transition: opacity .35s ease;
 }
 .home-footer { margin-top: 0; }
