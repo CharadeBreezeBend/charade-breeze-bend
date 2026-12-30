@@ -4,7 +4,8 @@
     <loc>https://charadebreezebend.github.io/charade-breeze-bend/</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/"/>
-    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/"/>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -12,19 +13,110 @@
     <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/"/>
-    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/"/>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/sur-scene/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/sur-scene/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/on-stage/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/sur-scene/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/on-stage/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/sur-scene/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/on-stage/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/sur-scene/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/agenda/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/agenda/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/tour-dates/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/agenda/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/tour-dates/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/agenda/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/tour-dates/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/agenda/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/portfolio/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/portfolio/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/portfolio/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/le-groupe/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/le-groupe/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/the-band/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/le-groupe/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/the-band/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/le-groupe/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/the-band/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/le-groupe/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/contact/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://charadebreezebend.github.io/charade-breeze-bend/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://charadebreezebend.github.io/charade-breeze-bend/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://charadebreezebend.github.io/charade-breeze-bend/contact/"/>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://charadebreezebend.github.io/charade-breeze-bend/mentions-legales.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
     <loc>https://charadebreezebend.github.io/charade-breeze-bend/en/legal-notice.html</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

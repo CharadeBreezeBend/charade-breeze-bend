@@ -12,12 +12,19 @@
 
   const ACCENTS = ['#ff5a52', '#ff9d42', '#ffec43', '#7cdb3b', '#28ccef', '#c27bd2'];
   const ROUTES = ['accueil', 'concert', 'agenda', 'portfolio', 'groupe', 'contact'];
+  const PATHS = {
+    fr: { accueil: '', concert: 'sur-scene/', agenda: 'agenda/', portfolio: 'portfolio/', groupe: 'le-groupe/', contact: 'contact/' },
+    en: { accueil: 'en/', concert: 'en/on-stage/', agenda: 'en/tour-dates/', portfolio: 'en/portfolio/', groupe: 'en/the-band/', contact: 'en/contact/' }
+  };
   const YT_URL = 'https://www.youtube.com/watch?v=' + data.videoId;
   const IS_EN = document.documentElement.lang.toLowerCase().startsWith('en');
   const LOCALE = IS_EN ? 'en-GB' : 'fr-FR';
-  const CONTENT_BASE = IS_EN ? '../content/en/' : 'content/';
-  const ROOT = IS_EN ? '../' : '';
+  const PAGE = ROUTES.includes(document.documentElement.dataset.page) ? document.documentElement.dataset.page : 'accueil';
+  const ROOT = document.documentElement.dataset.root !== undefined ? document.documentElement.dataset.root : (IS_EN ? '../' : '');
+  const CONTENT_BASE = ROOT + (IS_EN ? 'content/en/' : 'content/');
+  const CONTENT_ROOT = ROOT + 'content/';
   const tr = (fr, en) => (IS_EN ? en : fr);
+  const siteUrl = (path) => new URL(ROOT + path, location.href).href;
 
   const body = document.body;
   const header = $('#site-header');
@@ -96,7 +103,7 @@
   function assetUrl(value) {
     if (typeof value !== 'string' || !value.trim()) return value || '';
     const path = value.trim();
-    if (!IS_EN || /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(path)) return path;
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(path)) return path;
     return ROOT + path;
   }
 
@@ -496,7 +503,15 @@
   }
 
   function updateLangSwitch() {
-    if (langSwitch) langSwitch.href = (IS_EN ? '../index.html' : 'en/index.html') + location.hash;
+    if (!langSwitch) return;
+    const otherLanguage = IS_EN ? 'fr' : 'en';
+    if (currentRoute.startsWith('page/')) {
+      langSwitch.href = siteUrl(PATHS[otherLanguage].accueil) + location.hash;
+      return;
+    }
+    const otherRoute = PATHS[otherLanguage][currentRoute] || PATHS[otherLanguage].accueil;
+    const suffix = currentRoute === 'concert' && /^#concert\//.test(location.hash) ? location.hash : '';
+    langSwitch.href = siteUrl(otherRoute) + suffix;
   }
 
   async function loadEditableContent() {
@@ -515,12 +530,12 @@
       getJson(CONTENT_BASE + 'accueil.json'),
       agendaRequest,
       getJson(CONTENT_BASE + 'groupe.json'),
-      getJson(IS_EN ? '../content/portfolio.json' : 'content/portfolio.json'),
-      getJson(IS_EN ? '../content/reglages.json' : 'content/reglages.json'),
-      getJson(IS_EN ? '../content/pages.json' : 'content/pages.json'),
+      getJson(CONTENT_ROOT + 'portfolio.json'),
+      getJson(CONTENT_ROOT + 'reglages.json'),
+      getJson(CONTENT_ROOT + 'pages.json'),
       getJson(CONTENT_BASE + 'contact.json'),
-      getJson(IS_EN ? '../content/concert.json' : 'content/concert.json'),
-      getJson(IS_EN ? '../content/intros.json' : 'content/intros.json')
+      getJson(CONTENT_ROOT + 'concert.json'),
+      getJson(CONTENT_ROOT + 'intros.json')
     ]);
     // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
     // Le site public GitHub n’utilise jamais ce stockage du navigateur.
@@ -614,21 +629,55 @@
   }
 
   /* ---------------------------------------------------------------------
-     ROUTAGE PAR ANCRE (#accueil, #concert/<slug>, #agenda, #portfolio, #groupe, #contact)
+     ROUTAGE PAR ADRESSES NATURELLES (/sur-scene/, /agenda/, /en/on-stage/…)
+     Les anciennes adresses avec # sont encore reconnues puis redirigées.
      --------------------------------------------------------------------- */
-  function parseHash() {
+  function getLegacyHashTarget() {
     const raw = location.hash.replace(/^#\/?/, '');
-    if (!raw) return { route: 'accueil', chapter: null };
+    if (!raw || raw.startsWith('page/')) return null;
     if (raw === 'chapitres' || raw === 'chapitres/') return { route: 'concert', chapter: null };
     const parts = raw.split('/');
-    let route = decodeURIComponent(parts[0]);
-    if (route === 'page' && parts[1]) route = 'page/' + decodeURIComponent(parts[1]).toLowerCase();
-    if (!ROUTES.includes(route) && !route.startsWith('page/')) route = 'accueil';
+    const route = decodeURIComponent(parts[0]);
+    if (!ROUTES.includes(route)) return null;
     let chapter = null;
     if (route === 'concert' && parts[1]) {
       const slug = decodeURIComponent(parts[1]).toLowerCase();
       const idx = chapters.findIndex((item) => item.slug === slug);
       if (idx !== -1) chapter = idx;
+    }
+    return { route, chapter };
+  }
+
+  function redirectLegacyHashIfNeeded() {
+    const legacy = getLegacyHashTarget();
+    if (!legacy) return false;
+    const legacyHash = legacy.route === 'concert' && legacy.chapter !== null
+      ? '#concert/' + chapters[legacy.chapter].slug
+      : '';
+    if (legacy.route === PAGE) {
+      if (!legacyHash && window.history.replaceState) {
+        window.history.replaceState(null, '', location.pathname + location.search);
+      }
+      return false;
+    }
+    const language = IS_EN ? 'en' : 'fr';
+    window.location.replace(siteUrl(PATHS[language][legacy.route] || '') + legacyHash);
+    return true;
+  }
+
+  function parseRoute() {
+    let route = PAGE;
+    let chapter = null;
+    if (/^#page\//.test(location.hash)) {
+      const parts = location.hash.replace(/^#\/?/, '').split('/');
+      route = 'page/' + decodeURIComponent(parts[1] || '').toLowerCase();
+    } else if (route === 'concert') {
+      const raw = location.hash.replace(/^#\/?/, '');
+      if (raw.startsWith('concert/')) {
+        const slug = decodeURIComponent(raw.split('/')[1] || '').toLowerCase();
+        const idx = chapters.findIndex((item) => item.slug === slug);
+        if (idx !== -1) chapter = idx;
+      }
     }
     return { route, chapter };
   }
@@ -645,7 +694,7 @@
   }
 
   function applyRoute() {
-    const parsed = parseHash();
+    const parsed = parseRoute();
     const previousRoute = currentRoute;
     currentRoute = parsed.route;
     body.dataset.view = currentRoute;
@@ -913,7 +962,7 @@
   /* ---------------------------------------------------------------------
      ÉVÉNEMENTS
      --------------------------------------------------------------------- */
-  window.addEventListener('hashchange', applyRoute);
+  window.addEventListener('hashchange', () => { if (!redirectLegacyHashIfNeeded()) applyRoute(); });
   window.addEventListener('scroll', () => {
     if (currentRoute === 'accueil') header.classList.toggle('is-solid', window.scrollY > 18);
   }, { passive: true });
@@ -1079,5 +1128,5 @@
     ambient.pause();
   }
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  applyRoute();
+  if (!redirectLegacyHashIfNeeded()) applyRoute();
 })();
