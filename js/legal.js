@@ -94,6 +94,24 @@
     updateHeight(); window.addEventListener('resize', () => { buildTicker(); updateHeight(); });
   }
 
+  async function loadFooterTagline() {
+    try {
+      let content = null;
+      if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+        try { const saved = JSON.parse(localStorage.getItem('cbb-admin-draft-v1') || 'null'); if (saved && saved.version === 1 && saved.state) content = saved.state[isEn ? 'accueilEn' : 'accueilFr'] || null; } catch (_) { content = null; }
+      }
+      if (!content) {
+        const response = await fetch(base + 'content/' + (isEn ? 'en/' : '') + 'accueil.json', { cache: 'no-cache' });
+        if (!response.ok) return;
+        content = await response.json();
+      }
+      const text = String(content && content.texte_pied || '').trim();
+      if (!text) return;
+      document.querySelectorAll('.footer-tagline').forEach((element) => { element.textContent = text; element.hidden = false; });
+    } catch (_) { /* Le pied de page reste sans texte central. */ }
+  }
+
   loadLegal();
   loadBrandLogo();
+  loadFooterTagline();
 })();

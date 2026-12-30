@@ -561,7 +561,7 @@
         <div class="form-grid">
           <div class="field span-6"><label for="ac-logo-home">Grand logo de l’accueil</label><div class="logo-preview"><img id="ac-logo-home-preview" src="${esc(mediaUrl(logoAccueil))}" alt="Aperçu du grand logo"></div><input id="ac-logo-home" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>PNG transparent conseillé, 2 Mo maximum. L’image choisie remplace le grand logo derrière les lueurs colorées.</small></div>
           <div class="field span-6"><label for="ac-logo-head">Petit logo de l’en-tête</label><div class="logo-preview is-small"><img id="ac-logo-head-preview" src="${esc(mediaUrl(logoEntete))}" alt="Aperçu du petit logo d’en-tête"></div><input id="ac-logo-head" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><small>Affiché en haut à gauche du site, à côté du nom du groupe. PNG transparent conseillé, 2 Mo maximum.</small></div>
-          <div class="field"><label for="ac-texte-pied">Texte du bandeau bas de l’accueil</label><input id="ac-texte-pied" name="texte_pied" type="text" value="${esc(doc.texte_pied || '')}"><small>Le petit trait arc-en-ciel et le lien Mentions légales restent inchangés. Ce texte est propre à ${lang === 'fr' ? 'la version française' : 'la version anglaise'}.</small></div>
+          <div class="field"><label for="ac-texte-pied">Texte central du pied de page (facultatif)</label><input id="ac-texte-pied" name="texte_pied" type="text" value="${esc(doc.texte_pied || '')}"><small>Ce texte s’affiche sur toutes les pages, entre le nom du groupe et le lien Mentions légales. Laisser vide pour n’afficher que ces deux éléments. Ce texte est propre à ${lang === 'fr' ? 'la version française' : 'la version anglaise'}.</small></div>
         </div>
       </section>
       <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Votre essai est conservé dans ce navigateur. Le site public ne change pas.' : 'L’enregistrement crée une version dans GitHub. Le site public est actualisé en une à deux minutes.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="accueil-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
@@ -593,8 +593,9 @@
 
   async function saveAccueil(form) {
     const values = valuesFromForm(form);
-    const keys = ['kicker', 'titre', 'lieu', 'texte', 'texte_pied'];
+    const keys = ['kicker', 'titre', 'lieu', 'texte'];
     for (const key of keys) { values[key] = String(values[key] || '').trim(); if (!values[key]) throw new Error('Tous les champs de l’accueil sont nécessaires.'); }
+    values.texte_pied = String(values.texte_pied || '').trim();
     const key = lang === 'fr' ? 'accueilFr' : 'accueilEn';
     const path = lang === 'fr' ? FILES.accueilFr : FILES.accueilEn;
     const next = { ...state[key], ...values };

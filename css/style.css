@@ -496,6 +496,7 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
   transition: opacity .35s ease;
 }
 .home-footer { margin-top: 0; }
+.footer-tagline:empty { display: none; }
 .site-footer:hover::before { opacity: .8; }
 .site-footer > span:first-child { margin-right: auto; }
 .footer-legal { color: rgba(255, 255, 255, .56); border-bottom: 1px solid rgba(255, 255, 255, .24); padding-bottom: 2px; transition: color .2s ease, border-color .2s ease; }

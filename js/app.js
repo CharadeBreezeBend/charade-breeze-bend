@@ -50,7 +50,7 @@
   const homePlace = $('#home-place');
   const homeLead = $('#home-lead');
   const homeEvent = $('#home-event');
-  const homeStripText = $('#home-strip-text');
+  const footerTaglineEls = $$('.footer-tagline');
   const agendaList = $('#agenda-list');
   const aboutTitle = $('#about-title');
   const aboutKicker = $('#about-kicker');
@@ -251,7 +251,7 @@
     if (homeTitleEl && typeof content.titre === 'string') homeTitleEl.textContent = content.titre;
     if (homePlace && typeof content.lieu === 'string') homePlace.textContent = content.lieu;
     if (homeLead && typeof content.texte === 'string') homeLead.textContent = content.texte;
-    if (homeStripText && typeof content.texte_pied === 'string') homeStripText.textContent = content.texte_pied;
+    if (typeof content.texte_pied === 'string') { const footerText = content.texte_pied.trim(); footerTaglineEls.forEach((element) => { element.textContent = footerText; element.hidden = !footerText; }); }
   }
 
   function applySiteSettings(settings) {
