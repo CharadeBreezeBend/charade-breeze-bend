@@ -422,7 +422,6 @@
             '<img src="' + esc(assetUrl(member.portrait || '')) + '" alt="' + tr('Portrait de ', 'Portrait of ') + esc(member.nom || tr('musicien', 'musician')) + '" loading="lazy" width="560" height="560">' +
           '</div>' +
           '<div class="member-info">' +
-            '<span class="member-index" aria-hidden="true">' + pad(index + 1) + '</span>' +
             '<span class="member-role">' + esc(member.role || '') + '</span>' +
             '<h3>' + esc(member.nom || '') + '</h3>' +
             '<p>' + esc(member.bio || '') + '</p>' +
