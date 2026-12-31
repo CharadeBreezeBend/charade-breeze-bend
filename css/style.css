@@ -193,7 +193,7 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 .view-inner {
   min-height: 100svh; padding-top: clamp(112px, 11vw, 154px);
   display: flex; flex-direction: column;
-  background: #000;
+  background: radial-gradient(circle at 79% 27%, rgba(97,191,21,.10), transparent 35%), #000;
   animation: viewIn .42s ease both;
 }
 .view-inner > .wrap:not(.site-footer) { flex: 1; }
@@ -426,7 +426,7 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
 /* --------------------------------------------------------------------------
    AGENDA
    -------------------------------------------------------------------------- */
-.view-agenda { background: radial-gradient(circle at 77% 31%, rgba(0, 185, 232, .075), transparent 37%), #000; }
+.view-agenda { background: radial-gradient(circle at 77% 31%, rgba(0, 185, 232, .12), transparent 37%), #000; }
 .agenda-archive-note { display: block; margin-top: 8px; color: rgba(255, 255, 255, .42); font-size: .91em; }
 .agenda-list { display: flex; flex-direction: column; gap: 16px; min-height: 190px; }
 .agenda-loading, .agenda-empty {
@@ -507,7 +507,7 @@ body[data-view="accueil"] .site-header:not(.is-solid) .brand-words { opacity: 0;
    -------------------------------------------------------------------------- */
 .view-player {
   min-height: 100svh; padding-top: clamp(93px, 8vw, 110px); padding-bottom: 40px;
-  background: #000; animation: viewIn .42s ease both;
+  background: radial-gradient(circle at 80% 24%, rgba(237,28,36,.11), transparent 36%), #000; animation: viewIn .42s ease both;
 }
 .wrap-player { max-width: 1400px; }
 @media (min-width: 901px) {
@@ -954,7 +954,7 @@ kbd { display: inline-flex; align-items: center; justify-content: center; min-wi
 /* Portfolio */
 .view-portfolio {
   background:
-    radial-gradient(circle at 20% 28%, rgba(255, 157, 66, .07), transparent 33%),
+    radial-gradient(circle at 20% 28%, rgba(255, 157, 66, .12), transparent 34%),
     #000;
 }
 .portfolio-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
@@ -1001,7 +1001,7 @@ html.lightbox-open { overflow: hidden; }
 .lightbox-next { right: 25px; }
 
 /* Contact */
-.view-contact { background: radial-gradient(circle at 19% 35%, rgba(40, 204, 239, .08), transparent 34%), #000; }
+.view-contact { background: radial-gradient(circle at 19% 35%, rgba(40, 204, 239, .12), transparent 35%), #000; }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(18px, 2.7vw, 36px); align-items: stretch; }
 .contact-main, .contact-aside {
   position: relative; overflow: hidden; padding: clamp(25px, 3.3vw, 47px);
