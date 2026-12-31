@@ -1101,7 +1101,7 @@
     setPage({
       eyebrow: 'Contenu · Page professionnelle',
       title: 'Press kit',
-      sub: 'La page destinée aux professionnels, aux organisateurs et à la presse : chaque tuile regroupe ses textes et son réglage commun.'
+      sub: 'La page destinée aux professionnels, aux organisateurs et à la presse : chaque tuile regroupe ses textes et son réglage commun. Les deux langues se modifient séparément.'
     }, true);
     viewRoot.innerHTML = `<form id="presskit-form" class="form-layout presskit-form" novalidate>
       <section class="form-section">
