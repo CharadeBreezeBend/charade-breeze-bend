@@ -11,10 +11,10 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const ACCENTS = ['#ff5a52', '#ff9d42', '#ffec43', '#7cdb3b', '#28ccef', '#c27bd2'];
-  const ROUTES = ['accueil', 'concert', 'agenda', 'portfolio', 'groupe', 'contact'];
+  const ROUTES = ['accueil', 'concert', 'agenda', 'portfolio', 'groupe', 'press-kit', 'contact'];
   const PATHS = {
-    fr: { accueil: '', concert: 'sur-scene/', agenda: 'agenda/', portfolio: 'portfolio/', groupe: 'le-groupe/', contact: 'contact/' },
-    en: { accueil: 'en/', concert: 'en/on-stage/', agenda: 'en/tour-dates/', portfolio: 'en/portfolio/', groupe: 'en/the-band/', contact: 'en/contact/' }
+    fr: { accueil: '', concert: 'sur-scene/', agenda: 'agenda/', portfolio: 'portfolio/', groupe: 'le-groupe/', 'press-kit': 'press-kit/', contact: 'contact/' },
+    en: { accueil: 'en/', concert: 'en/on-stage/', agenda: 'en/tour-dates/', portfolio: 'en/portfolio/', groupe: 'en/the-band/', 'press-kit': 'en/press-kit/', contact: 'en/contact/' }
   };
   const YT_URL = 'https://www.youtube.com/watch?v=' + data.videoId;
   const IS_EN = document.documentElement.lang.toLowerCase().startsWith('en');
@@ -90,6 +90,8 @@
   let lightboxIndex = 0;
   let contactRecipient = '';
   let contactCopy = {};
+  let pressKitRecipient = '';
+  let pressKitButtonLabel = '';
 
   /* ---------------------------------------------------------------------
      OUTILS
@@ -371,6 +373,80 @@
     if (intros.concert) setIntro('concert-intro', intros.concert[langKey]);
   }
 
+  function applyPressKitContent(content) {
+    if (!content || typeof content !== 'object') return;
+    const langKey = IS_EN ? 'en' : 'fr';
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element && typeof value === 'string') element.textContent = value;
+    };
+    const navItem = document.getElementById('nav-press-kit');
+    if (navItem) navItem.hidden = content.menu === false;
+    setText('press-kicker', content['kicker_' + langKey]);
+    setText('press-intro', content['intro_' + langKey]);
+    setText('press-video-title', content['video_titre_' + langKey]);
+    setText('press-video-text', content['video_texte_' + langKey]);
+    setText('press-presentation-title', content['presentation_titre_' + langKey]);
+    setText('press-documents-title', content['documents_titre_' + langKey]);
+    setText('press-documents-intro', content['documents_intro_' + langKey]);
+    setText('press-contact-title', content['contact_titre_' + langKey]);
+    setText('press-contact-text', content['contact_texte_' + langKey]);
+    setText('press-contact-note', content['contact_note_' + langKey]);
+
+    pressKitButtonLabel = typeof content['contact_bouton_' + langKey] === 'string'
+      ? content['contact_bouton_' + langKey]
+      : tr('Écrire au groupe', 'Email the band');
+    setText('press-contact-button-label', pressKitButtonLabel);
+
+    const presentation = document.getElementById('press-presentation-text');
+    if (presentation && typeof content['presentation_' + langKey] === 'string') {
+      presentation.innerHTML = content['presentation_' + langKey]
+        .split(/\n\s*\n/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => '<p>' + esc(part).replace(/\n/g, '<br>') + '</p>')
+        .join('');
+    }
+
+    const videoId = youtubeIdFromUrl(content.video_url);
+    const feature = document.getElementById('press-feature');
+    const frame = document.getElementById('press-video-iframe');
+    const videoLink = document.getElementById('press-video-link');
+    if (videoId) {
+      if (frame) {
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0';
+        frame.title = content['video_titre_' + langKey] || 'Best-of';
+      }
+      if (videoLink) videoLink.href = 'https://www.youtube.com/watch?v=' + videoId;
+      if (feature) feature.hidden = false;
+    } else if (feature) {
+      feature.hidden = true;
+    }
+
+    const list = document.getElementById('press-document-links');
+    const documentsBox = document.getElementById('press-documents');
+    const documents = Array.isArray(content.documents) ? content.documents : [];
+    const usable = documents.filter((item) => item && typeof item.url === 'string' && /^https:\/\//i.test(item.url.trim()));
+    if (list) {
+      list.innerHTML = usable.map((item) => {
+        const label = (IS_EN ? item.libelle_en : item.libelle_fr) || item.libelle_fr || item.libelle_en || '';
+        if (!label.trim()) return '';
+        return '<a class="btn press-download-button" href="' + esc(item.url.trim()) + '" target="_blank" rel="noopener">' +
+          '<span class="press-download-icon" aria-hidden="true">↓</span><span>' + esc(label.trim()) + '</span>' +
+          '<span class="ext-arrow" aria-hidden="true">→</span></a>';
+      }).join('');
+    }
+    if (documentsBox) documentsBox.hidden = !list || !list.children.length;
+
+    pressKitRecipient = '';
+    if (Array.isArray(content.contact_email_code) && content.contact_email_code.length) {
+      try {
+        const decoded = String.fromCharCode(...content.contact_email_code.slice().reverse());
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(decoded)) pressKitRecipient = decoded;
+      } catch (_) { pressKitRecipient = ''; }
+    }
+  }
+
   function applyCustomPages(pages) {
     if (!Array.isArray(pages)) return;
     $$('.nav-custom, .view-custom').forEach((node) => node.remove());
@@ -535,7 +611,8 @@
       getJson(CONTENT_ROOT + 'pages.json'),
       getJson(CONTENT_BASE + 'contact.json'),
       getJson(CONTENT_ROOT + 'concert.json'),
-      getJson(CONTENT_ROOT + 'intros.json')
+      getJson(CONTENT_ROOT + 'intros.json'),
+      getJson(CONTENT_ROOT + 'press-kit.json')
     ]);
     // Sur le site local uniquement, afficher les essais enregistrés dans l’administration.
     // Le site public GitHub n’utilise jamais ce stockage du navigateur.
@@ -563,6 +640,7 @@
       }
     }
     if (localTest || results[8].status === 'fulfilled') applyPageIntros(localOr('intros', results[8].value));
+    if (localTest || results[9].status === 'fulfilled') applyPressKitContent(localOr('pressKit', results[9].value));
     try {
       const localAgenda = [...((IS_EN ? localTest && localTest.agendaEn : localTest && localTest.agendaFr) || []), ...((IS_EN ? localTest && localTest.archivesEn : localTest && localTest.archivesFr) || [])];
       if (hasLocal(IS_EN ? 'agendaEn' : 'agendaFr')) renderAgenda(localAgenda);
@@ -1104,6 +1182,56 @@
         copyResetTimer = window.setTimeout(() => { label.textContent = contactCopy.bouton; contactCopyButton.classList.remove('is-copied'); setStatus('', ''); }, 3200);
       } else {
         setStatus(contactCopy.erreur + ' ' + contactRecipient, 'error');
+      }
+    });
+  }
+
+  /* Press kit : même principe de copie pour l’adresse dédiée aux professionnels,
+     ou à défaut pour l’adresse générale du groupe. */
+  const pressContactButton = $('#press-contact-button');
+  if (pressContactButton) {
+    let pressResetTimer = null;
+    pressContactButton.addEventListener('click', async () => {
+      const labelEl = $('#press-contact-button-label');
+      const statusEl = $('#press-contact-status');
+      const setStatus = (message, kind) => {
+        if (!statusEl) return;
+        statusEl.textContent = message;
+        statusEl.classList.toggle('is-success', kind === 'success');
+        statusEl.classList.toggle('is-error', kind === 'error');
+      };
+      const recipient = pressKitRecipient || contactRecipient;
+      if (!recipient) {
+        setStatus(tr('L’adresse de contact n’est pas encore renseignée.', 'The contact address is not available yet.'), 'error');
+        return;
+      }
+      let copied = false;
+      try { await navigator.clipboard.writeText(recipient); copied = true; } catch (error) { console.warn('Copie directe impossible, essai de secours :', error); }
+      if (!copied) {
+        try {
+          const temporary = document.createElement('textarea');
+          temporary.value = recipient;
+          temporary.setAttribute('readonly', '');
+          temporary.style.position = 'fixed';
+          temporary.style.left = '-9999px';
+          document.body.appendChild(temporary);
+          temporary.select();
+          copied = document.execCommand('copy');
+          temporary.remove();
+        } catch (error) { console.warn('Copie de secours impossible :', error); }
+      }
+      if (copied) {
+        if (labelEl) labelEl.textContent = tr('Adresse copiée !', 'Address copied!');
+        pressContactButton.classList.add('is-copied');
+        setStatus(tr('Adresse copiée. Collez-la dans votre messagerie pour écrire au groupe.', 'Address copied. Paste it into your email app to write to the band.'), 'success');
+        if (pressResetTimer) window.clearTimeout(pressResetTimer);
+        pressResetTimer = window.setTimeout(() => {
+          if (labelEl) labelEl.textContent = pressKitButtonLabel;
+          pressContactButton.classList.remove('is-copied');
+          setStatus('', '');
+        }, 3200);
+      } else {
+        setStatus(tr('La copie automatique n’a pas fonctionné. Voici l’adresse à recopier : ', 'Automatic copying failed. Here is the address to copy: ') + recipient, 'error');
       }
     });
   }

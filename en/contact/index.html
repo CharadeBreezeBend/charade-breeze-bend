@@ -30,9 +30,9 @@
   <meta name="twitter:image:alt" content="Charade Breeze Bend website preview: logo, rainbow prism and concert filmed at Bel Ébat.">
   <link rel="apple-touch-icon" href="../../assets/img/favicon-256.png">
   <link rel="icon" type="image/png" href="../../assets/img/favicon-256.png">
-  <link rel="stylesheet" href="../../css/style.css?v=20261226-refonte83">
-  <script defer src="../../js/chapters.js?v=20261226-refonte83"></script>
-  <script defer src="../../js/app.js?v=20261226-refonte83"></script>
+  <link rel="stylesheet" href="../../css/style.css?v=20261231-presskit1">
+  <script defer src="../../js/chapters.js?v=20261231-presskit1"></script>
+  <script defer src="../../js/app.js?v=20261231-presskit1"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -128,6 +128,7 @@
       <a href="../tour-dates/" data-route="agenda">Tour dates</a>
       <a href="../portfolio/" data-route="portfolio">Portfolio</a>
       <a href="../the-band/" data-route="groupe">The band</a>
+      <a href="../press-kit/" data-route="press-kit" id="nav-press-kit">Press kit</a>
       <a href="./" data-route="contact">Contact</a>
       <div class="nav-tools">
         <div class="nav-socials" role="group" aria-label="Band social media">
@@ -152,7 +153,7 @@
     <!-- MENU PRINCIPAL                                                -->
     <!-- ============================================================= -->
     <section class="view view-home" data-view="accueil" aria-labelledby="home-title" hidden>
-      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../../assets/img/hero-poster.jpg?v=20261226-refonte83" aria-hidden="true" tabindex="-1">
+      <video class="ambient" id="ambient" autoplay muted loop playsinline preload="metadata" poster="../../assets/img/hero-poster.jpg?v=20261231-presskit1" aria-hidden="true" tabindex="-1">
         <source src="../../assets/video/menu-loop-quintette.mp4" type="video/mp4">
       </video>
       <div class="home-shade" aria-hidden="true"></div>
@@ -514,6 +515,69 @@ We talk and talk, but there you have it: our “band” is complete! Life is not
               <a class="footer-legal" href="../legal-notice.html">Legal notice & terms</a>
       </footer>
     </section>
+
+    <!-- PRESS KIT -->
+    <section class="view view-inner view-press" data-view="press-kit" aria-labelledby="press-title" hidden>
+      <div class="wrap">
+        <header class="page-head page-head-press">
+          <div>
+            <p class="kicker"><span class="beam" aria-hidden="true"></span><span id="press-kicker">Promoters · Event organisers · Press</span></p>
+            <h2 id="press-title">Press kit</h2>
+          </div>
+          <p class="page-intro"><span id="press-intro">Programming a concert, festival or private event? Watch Charade Breeze Bend in video and find the essential information to present the band and get in touch.</span></p>
+        </header>
+        <section class="press-feature" id="press-feature" aria-labelledby="press-video-title">
+          <div class="press-video-media">
+            <div class="press-video-frame">
+              <iframe id="press-video-iframe" src="https://www.youtube-nocookie.com/embed/-1mzHNnKjrc?rel=0" title="Best-of — Live at Bel Ébat" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+          </div>
+          <div class="press-feature-copy">
+            <span class="press-index" aria-hidden="true">01</span>
+            <h3 id="press-video-title">Best-of — Live at Bel Ébat</h3>
+            <p id="press-video-text">A glimpse of Charade Breeze Bend live on stage. The full concert filmed at La Ferme de Bel Ébat in Guyancourt is available in the On stage section.</p>
+            <a class="press-video-link" id="press-video-link" href="https://www.youtube.com/watch?v=-1mzHNnKjrc" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+        <div class="press-grid">
+          <article class="press-panel press-presentation">
+            <header class="press-panel-head">
+              <span class="press-index" aria-hidden="true">02</span>
+              <h3 id="press-presentation-title">The band</h3>
+            </header>
+            <div class="press-prose" id="press-presentation-text"><p>Formed in 2015 in the Paris region, Charade Breeze Bend brings together five musicians to perform Pink Floyd’s emblematic songs. From their early works to the great epics of the 1970s, the band recreates on stage the music that shaped progressive rock.</p></div>
+          </article>
+          <article class="press-panel press-documents" id="press-documents" hidden>
+            <header class="press-panel-head">
+              <span class="press-index" aria-hidden="true">03</span>
+              <h3 id="press-documents-title">Downloads</h3>
+            </header>
+            <p class="press-panel-intro" id="press-documents-intro">Technical rider, stage plot, high-resolution photos and logos are gathered in a shared folder maintained by the band.</p>
+            <div class="press-download-list" id="press-document-links"></div>
+          </article>
+        </div>
+        <section class="press-contact" aria-labelledby="press-contact-title">
+          <div class="press-contact-copy">
+            <h3 id="press-contact-title">Let’s talk about your event</h3>
+            <p id="press-contact-text">A venue to book, a festival, an event or a project? Write directly to the band and tell us about it.</p>
+          </div>
+          <div class="press-contact-action">
+            <button type="button" class="btn btn-solid press-contact-button" id="press-contact-button"><span id="press-contact-button-label">Email the band</span> <span class="ext-arrow" aria-hidden="true">→</span></button>
+            <p class="press-contact-status" id="press-contact-status" role="status" aria-live="polite"></p>
+            <p class="press-contact-note" id="press-contact-note">The button copies the band’s email address to your clipboard; simply paste it into your email app.</p>
+          </div>
+        </section>
+        <div class="after-grid">
+          <a class="after-link" href="../../">Back to home <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <footer class="site-footer wrap">
+        <span>Charade Breeze Bend — Pink Floyd Tribute Band</span>
+        <span class="footer-tagline"></span>
+        <a class="footer-legal" href="../legal-notice.html">Legal notice &amp; terms</a>
+      </footer>
+    </section>
+    <!-- /PRESS KIT -->
 
     <!-- ============================================================= -->
     <!-- CONTACT                                                       -->
