@@ -1120,10 +1120,10 @@
         </div>
       </section>
       <section class="form-section">
-        <div class="form-section-head"><h2>Tuile Charade Breeze Bend</h2><p>${versionLabel} — la présentation professionnelle du groupe.</p></div>
+        <div class="form-section-head"><h2>Tuile Charade Breeze Bend</h2><p>${versionLabel} — la présentation professionnelle du groupe : ce texte doit être rédigé pour les professionnels (organisateurs, salles et presse).</p></div>
         <div class="form-grid">
           <div class="field"><label for="press-kit-presentation-titre">Titre de la présentation</label><input id="press-kit-presentation-titre" type="text" value="${esc(value('presentation-titre'))}" placeholder="Charade Breeze Bend"></div>
-          <div class="field"><label for="press-kit-presentation">Présentation du groupe</label><textarea id="press-kit-presentation" rows="6">${esc(value('presentation'))}</textarea><small>Laissez une ligne vide entre deux paragraphes.</small></div>
+          <div class="field"><label for="press-kit-presentation">Présentation professionnelle du groupe</label><textarea id="press-kit-presentation" rows="6">${esc(value('presentation'))}</textarea><small>Texte écrit pour les professionnels. Laissez une ligne vide entre deux paragraphes.</small></div>
         </div>
       </section>
       <section class="form-section">
