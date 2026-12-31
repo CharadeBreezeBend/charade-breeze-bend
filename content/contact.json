@@ -1,7 +1,7 @@
 {
-  "kicker": "Une question, un projet, une date ?",
+  "kicker": "Une question, un message, une envie de nous écrire ?",
   "titre": "Contact",
-  "intro": "Une demande d’information, une envie de nous faire jouer ou simplement de nous laisser un message ?",
+  "intro": "Une demande d’information, une question sur le groupe ou simplement l’envie de nous laisser un mot ?",
   "intro_fort": "Écrivez-nous directement.",
   "carte_eyebrow": "Contact par email",
   "carte_titre": "Écrivez-nous",
@@ -10,5 +10,6 @@
   "copie_succes": "Adresse email copiée !",
   "copie_erreur": "La copie automatique n’a pas fonctionné. Voici l’adresse à recopier :",
   "note": "L’adresse est copiée dans le presse-papiers : collez-la dans votre messagerie pour écrire au groupe.",
-  "reseaux_titre": "Nous suivre et nous retrouver"
+  "reseaux_titre": "Nous suivre et nous retrouver",
+  "lien_press_kit": "Vous organisez un concert, un festival ou un événement privé ? Consultez le Press kit."
 }

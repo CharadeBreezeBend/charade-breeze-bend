@@ -348,6 +348,13 @@
     setText('contact-kicker', content.kicker);
     setText('contact-intro', content.intro);
     setText('contact-intro-fort', content.intro_fort);
+    const proLink = document.getElementById('contact-lien-press-kit');
+    if (proLink && typeof content.lien_press_kit === 'string') {
+      const text = content.lien_press_kit.trim();
+      proLink.textContent = text;
+      const block = proLink.closest('.contact-pro-link');
+      if (block) block.hidden = !text;
+    }
     setText('contact-carte-eyebrow', content.carte_eyebrow);
     setText('contact-carte-texte', content.carte_texte);
     setText('contact-copy-label', content.bouton);

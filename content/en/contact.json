@@ -1,7 +1,7 @@
 {
-  "kicker": "A question, a plan, a gig?",
+  "kicker": "A question, a message, or just want to say hello?",
   "titre": "Contact",
-  "intro": "Looking for information, hoping to book us or simply want to leave a message?",
+  "intro": "Looking for information, have a question about the band, or simply want to leave a message?",
   "intro_fort": "Contact us directly.",
   "carte_eyebrow": "Contact by email",
   "carte_titre": "Contact us",
@@ -10,5 +10,6 @@
   "copie_succes": "Email address copied!",
   "copie_erreur": "Automatic copying failed. Here is the address to copy:",
   "note": "The address is copied to your clipboard: paste it into your email app to write to the band.",
-  "reseaux_titre": "Follow and find us"
+  "reseaux_titre": "Follow and find us",
+  "lien_press_kit": "Booking a concert, festival or private event? Visit the Press kit."
 }

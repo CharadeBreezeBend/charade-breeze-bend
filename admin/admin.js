@@ -993,6 +993,7 @@
           <div class="field span-6"><label for="contact-titre">Titre de la page</label><input id="contact-titre" type="text" value="${esc(doc.titre || '')}"></div>
           <div class="field span-6"><label for="contact-carte-titre">Titre de la carte</label><input id="contact-carte-titre" type="text" value="${esc(doc.carte_titre || '')}"></div>
           <div class="field"><label for="contact-intro">Texte d’introduction</label><textarea id="contact-intro" rows="4">${esc(doc.intro || '')}</textarea></div>
+          <div class="field"><label for="contact-lien-press-kit">Phrase d’orientation vers le Press kit</label><textarea id="contact-lien-press-kit" rows="2">${esc(doc.lien_press_kit || '')}</textarea></div>
           <div class="field"><label for="contact-carte-texte">Texte de la carte</label><textarea id="contact-carte-texte" rows="4">${esc(doc.carte_texte || '')}</textarea></div>
           <div class="field span-6"><label for="contact-bouton">Texte du bouton de contact</label><input id="contact-bouton" type="text" value="${esc(doc.bouton || '')}"></div>
         </div>
@@ -1053,10 +1054,10 @@
 
   async function saveContact(form) {
     const value = (id) => $('#' + id).value.trim();
-    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-bouton', 'contact-copie-succes', 'contact-copie-erreur', 'contact-note', 'contact-reseaux-titre'];
+    const keys = ['contact-kicker', 'contact-titre', 'contact-intro', 'contact-lien-press-kit', 'contact-intro-fort', 'contact-carte-eyebrow', 'contact-carte-titre', 'contact-carte-texte', 'contact-bouton', 'contact-copie-succes', 'contact-copie-erreur', 'contact-note', 'contact-reseaux-titre'];
     for (const id of keys) { if (!value(id)) throw new Error('Tous les textes de la page Contact sont nécessaires.'); }
     const old = lang === 'fr' ? state.contactFr : state.contactEn;
-    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), bouton: value('contact-bouton'), copie_succes: value('contact-copie-succes'), copie_erreur: value('contact-copie-erreur'), note: value('contact-note'), reseaux_titre: value('contact-reseaux-titre') };
+    const next = { ...old, kicker: value('contact-kicker'), titre: value('contact-titre'), intro: value('contact-intro'), lien_press_kit: value('contact-lien-press-kit'), intro_fort: value('contact-intro-fort'), carte_eyebrow: value('contact-carte-eyebrow'), carte_titre: value('contact-carte-titre'), carte_texte: value('contact-carte-texte'), bouton: value('contact-bouton'), copie_succes: value('contact-copie-succes'), copie_erreur: value('contact-copie-erreur'), note: value('contact-note'), reseaux_titre: value('contact-reseaux-titre') };
     for (const oldKey of ['bouton_lien', 'accordeon_ferme', 'accordeon_ouvert', 'formulaire_succes', 'formulaire_erreur', 'formulaire_indisponible', 'formulaire_envoi']) delete next[oldKey];
     const networks = $$('.contact-network').map((row) => {
       const read = (selector) => row.querySelector(selector).value.trim();

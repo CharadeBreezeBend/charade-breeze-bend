@@ -1006,6 +1006,10 @@ html.lightbox-open { overflow: hidden; }
 
 /* Contact */
 .view-contact { background: radial-gradient(circle at 19% 35%, rgba(40, 204, 239, .12), transparent 35%), #000; }
+.contact-pro-link { margin: -10px 0 clamp(24px, 3vw, 38px); font-size: clamp(13px, 1vw, 14.5px); line-height: 1.6; color: rgba(255, 255, 255, .72); }
+.contact-pro-link a { display: inline; padding-bottom: 3px; border-bottom: 1px solid rgba(255, 255, 255, .24); transition: color .2s, border-color .2s; }
+.contact-pro-link a:hover { color: #fff; border-color: #fff; }
+.contact-pro-link a span[aria-hidden] { display: inline-block; margin-left: 6px; color: var(--yellow); font-size: 1.05em; }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(18px, 2.7vw, 36px); align-items: stretch; }
 .contact-main, .contact-aside {
   position: relative; overflow: hidden; padding: clamp(25px, 3.3vw, 47px);
