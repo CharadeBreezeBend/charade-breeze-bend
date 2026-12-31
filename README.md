@@ -16,4 +16,4 @@ Les guides d’exploitation et la documentation technique sont conservés sépar
 
 Photographies et biographies : documents fournis par le groupe.
 
-Polices : Dosis et Catamaran (SIL Open Font License).
+Polices du site public : Yanone Kaffeesatz et Catamaran. Police de l’administration : Dosis. Toutes sont distribuées sous SIL Open Font License.
