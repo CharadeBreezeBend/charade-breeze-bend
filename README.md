@@ -2,10 +2,6 @@
 
 Site vitrine du groupe **Charade Breeze Bend, Pink Floyd Tribute Band** : présentation, concert, agenda, portfolio, Press kit et contact.
 
-- Site public : <https://charadebreezebend.github.io/charade-breeze-bend/>
-- Administration : <https://charadebreezebend.github.io/charade-breeze-bend/admin/>
-- Dépôt : <https://github.com/CharadeBreezeBend/charade-breeze-bend>
-
 ## Technique
 
 Site statique en HTML, CSS et JavaScript, sans framework ni étape de build. Il est publié par **GitHub Pages** depuis la branche `main`.
