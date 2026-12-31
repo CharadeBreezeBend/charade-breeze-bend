@@ -389,8 +389,6 @@
     setText('press-presentation-title', content['presentation_titre_' + langKey]);
     setText('press-kit-download-title', content['download_titre_' + langKey]);
     setText('press-kit-download-text', content['download_texte_' + langKey]);
-    setText('press-documents-title', content['documents_titre_' + langKey]);
-    setText('press-documents-intro', content['documents_intro_' + langKey]);
     setText('press-contact-title', content['contact_titre_' + langKey]);
     setText('press-contact-text', content['contact_texte_' + langKey]);
     setText('press-contact-note', content['contact_note_' + langKey]);
@@ -425,34 +423,25 @@
     }
 
     const downloadButton = document.getElementById('press-kit-download-button');
-    const downloadCard = document.getElementById('press-kit-download-card');
     const downloadUrl = typeof content.download_url === 'string' ? content.download_url.trim() : '';
-    const isLocalPdf = /^assets\/(?!.*\.\.)[A-Za-z0-9._/-]+\.pdf$/i.test(downloadUrl);
-    const isRemotePdf = /^https:\/\/[^\s]+\.pdf(?:[?#].*)?$/i.test(downloadUrl);
-    const downloadHref = isLocalPdf ? assetUrl(downloadUrl) : (isRemotePdf ? downloadUrl : '');
+    const isDriveLink = /^https:\/\/drive\.google\.com\/\S+$/i.test(downloadUrl);
     if (downloadButton) {
-      if (downloadHref) {
-        downloadButton.href = downloadHref;
-        if (isLocalPdf) downloadButton.setAttribute('download', '');
-        else downloadButton.removeAttribute('download');
+      if (isDriveLink) {
+        downloadButton.href = downloadUrl;
+        downloadButton.setAttribute('target', '_blank');
+        downloadButton.setAttribute('rel', 'noopener');
+        downloadButton.removeAttribute('aria-disabled');
+        downloadButton.removeAttribute('tabindex');
+        downloadButton.classList.remove('is-disabled');
+      } else {
+        downloadButton.removeAttribute('href');
+        downloadButton.removeAttribute('target');
+        downloadButton.removeAttribute('rel');
+        downloadButton.setAttribute('aria-disabled', 'true');
+        downloadButton.setAttribute('tabindex', '-1');
+        downloadButton.classList.add('is-disabled');
       }
     }
-    if (downloadCard) downloadCard.hidden = !downloadHref;
-
-    const list = document.getElementById('press-document-links');
-    const documentsBox = document.getElementById('press-documents');
-    const documents = Array.isArray(content.documents) ? content.documents : [];
-    const usable = documents.filter((item) => item && typeof item.url === 'string' && /^https:\/\//i.test(item.url.trim()));
-    if (list) {
-      list.innerHTML = usable.map((item) => {
-        const label = (IS_EN ? item.libelle_en : item.libelle_fr) || item.libelle_fr || item.libelle_en || '';
-        if (!label.trim()) return '';
-        return '<a class="btn press-download-button" href="' + esc(item.url.trim()) + '" target="_blank" rel="noopener">' +
-          '<span class="press-download-icon" aria-hidden="true">↓</span><span>' + esc(label.trim()) + '</span>' +
-          '<span class="ext-arrow" aria-hidden="true">→</span></a>';
-      }).join('');
-    }
-    if (documentsBox) documentsBox.hidden = !list || !list.children.length;
 
     pressKitRecipient = '';
     if (Array.isArray(content.contact_email_code) && content.contact_email_code.length) {

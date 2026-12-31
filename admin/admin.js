@@ -1092,97 +1092,71 @@
     } catch (_) { return ''; }
   }
 
-  function pressKitDocumentHtml(document = {}) {
-    return `<div class="presskit-document" data-press-document>
-      <div class="presskit-document-head"><strong>Document à télécharger</strong><button type="button" class="btn btn-danger presskit-document-delete">Retirer</button></div>
-      <div class="form-grid">
-        <div class="field span-6"><label>Libellé du bouton en français</label><input class="presskit-document-fr" type="text" value="${esc(document.libelle_fr || '')}" placeholder="Dossier technique"></div>
-        <div class="field span-6"><label>Libellé du bouton en anglais</label><input class="presskit-document-en" type="text" value="${esc(document.libelle_en || '')}" placeholder="Technical rider"></div>
-        <div class="field"><label>Adresse du document</label><input class="presskit-document-url" type="url" value="${esc(document.url || '')}" placeholder="https://drive.google.com/…" autocomplete="off"><small>Le lien doit commencer par https:// et être accessible à toute personne disposant du lien.</small></div>
-      </div>
-    </div>`;
-  }
-
   function renderPressKit() {
     const data = state.pressKit || {};
     const languageSuffix = '_' + lang;
     const value = (field) => data[field.replace(/-/g, '_') + languageSuffix] || '';
-    const documents = Array.isArray(data.documents) ? data.documents : [];
-    const documentsHtml = documents.length
-      ? documents.map((document) => pressKitDocumentHtml(document)).join('')
-      : '<div class="empty-state presskit-documents-empty"><strong>Aucun document supplémentaire</strong>Ajoutez un lien quand le dossier Google Drive est prêt. En attendant, ce bloc reste masqué sur le site.</div>';
+    const versionLabel = lang === 'fr' ? 'Version française' : 'English version';
     const email = decodeContactEmail(data.contact_email_code);
     setPage({
       eyebrow: 'Contenu · Page professionnelle',
       title: 'Press kit',
-      sub: 'La page destinée aux professionnels, aux organisateurs et à la presse : textes, vidéo best-of, téléchargement du press kit, documents supplémentaires et contact.'
+      sub: 'La page destinée aux professionnels, aux organisateurs et à la presse : chaque tuile regroupe ses textes et son réglage commun.'
     }, true);
     viewRoot.innerHTML = `<form id="presskit-form" class="form-layout presskit-form" novalidate>
       <section class="form-section">
-        <div class="form-section-head"><h2>Textes de la page</h2><p>${lang === 'fr' ? 'Version française' : 'English version'} — le sélecteur Français / English en haut change les textes de la page.</p></div>
+        <div class="form-section-head"><h2>En-tête de la page</h2><p>${versionLabel} — le sélecteur Français / English en haut à droite change les textes de la page.</p></div>
         <div class="form-grid">
           <div class="field span-6"><label for="press-kit-kicker">Petite phrase au-dessus du titre</label><input id="press-kit-kicker" type="text" value="${esc(value('kicker'))}" placeholder="Professionnels · Organisateurs · Presse"></div>
-          <div class="field span-6"><label for="press-kit-video-titre">Titre de la vidéo best-of</label><input id="press-kit-video-titre" type="text" value="${esc(value('video-titre'))}" placeholder="Best-of — Live at Bel Ébat"></div>
           <div class="field"><label for="press-kit-intro">Texte d’introduction</label><textarea id="press-kit-intro" rows="3">${esc(value('intro'))}</textarea></div>
-          <div class="field span-6"><label for="press-kit-presentation-titre">Titre de la présentation</label><input id="press-kit-presentation-titre" type="text" value="${esc(value('presentation-titre'))}" placeholder="Charade Breeze Bend"></div>
-          <div class="field span-6"><label for="press-kit-documents-titre">Titre des documents à télécharger</label><input id="press-kit-documents-titre" type="text" value="${esc(value('documents-titre'))}" placeholder="Documents à télécharger"></div>
-          <div class="field span-6"><label for="press-kit-presentation">Présentation du groupe</label><textarea id="press-kit-presentation" rows="7">${esc(value('presentation'))}</textarea><small>Laissez une ligne vide entre deux paragraphes.</small></div>
-          <div class="field span-6"><label for="press-kit-video-texte">Texte à côté de la vidéo</label><textarea id="press-kit-video-texte" rows="7">${esc(value('video-texte'))}</textarea></div>
-          <div class="field span-6"><label for="press-kit-download-titre">Titre de la tuile de téléchargement</label><input id="press-kit-download-titre" type="text" value="${esc(value('download-titre'))}" placeholder="Le press kit"></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Tuile vidéo best-of</h2><p>${versionLabel} — le titre et le texte changent avec la langue. L’adresse de la vidéo est commune aux deux langues.</p></div>
+        <div class="form-grid">
+          <div class="field"><label for="press-kit-video-titre">Titre de la vidéo best-of</label><input id="press-kit-video-titre" type="text" value="${esc(value('video-titre'))}" placeholder="Best-of — Live at Bel Ébat"></div>
+          <div class="field"><label for="press-kit-video-texte">Texte à côté de la vidéo</label><textarea id="press-kit-video-texte" rows="4">${esc(value('video-texte'))}</textarea></div>
+          <div class="field"><label for="press-kit-video-url">Adresse de la vidéo best-of</label><input id="press-kit-video-url" type="url" value="${esc(data.video_url || '')}" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"><small>Adresse YouTube de la vidéo présentée dans cette tuile. La vidéo du concert intégral reste dans la rubrique Sur scène.</small></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Tuile Charade Breeze Bend</h2><p>${versionLabel} — la présentation professionnelle du groupe.</p></div>
+        <div class="form-grid">
+          <div class="field"><label for="press-kit-presentation-titre">Titre de la présentation</label><input id="press-kit-presentation-titre" type="text" value="${esc(value('presentation-titre'))}" placeholder="Charade Breeze Bend"></div>
+          <div class="field"><label for="press-kit-presentation">Présentation du groupe</label><textarea id="press-kit-presentation" rows="6">${esc(value('presentation'))}</textarea><small>Laissez une ligne vide entre deux paragraphes.</small></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Tuile Le press kit</h2><p>${versionLabel} — le titre, le texte et le libellé du bouton changent avec la langue. Le lien Google Drive est commun aux deux langues.</p></div>
+        <div class="form-grid">
+          <div class="field span-6"><label for="press-kit-download-titre">Titre de la tuile Le press kit</label><input id="press-kit-download-titre" type="text" value="${esc(value('download-titre'))}" placeholder="Le press kit"></div>
           <div class="field span-6"><label for="press-kit-download-bouton">Libellé du bouton de téléchargement</label><input id="press-kit-download-bouton" type="text" value="${esc(value('download-bouton'))}" placeholder="Télécharger le press kit"></div>
           <div class="field"><label for="press-kit-download-texte">Texte de la tuile de téléchargement</label><textarea id="press-kit-download-texte" rows="3">${esc(value('download-texte'))}</textarea></div>
-          <div class="field"><label for="press-kit-documents-intro">Texte d’introduction des documents</label><textarea id="press-kit-documents-intro" rows="3">${esc(value('documents-intro'))}</textarea></div>
+          <div class="field"><label for="press-kit-download-url">Lien Google Drive du Press kit</label><input id="press-kit-download-url" type="url" value="${esc(data.download_url || '')}" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><small>Collez ici le lien de partage du dossier Google Drive. Il doit commencer par https://drive.google.com/. Tous les documents utiles (dossier technique, plan de scène, photos, images HD) restent dans ce dossier : le site n’en héberge aucun.</small></div>
+          <div class="field"><div class="info-box">Tant que ce lien est vide, la tuile reste visible sur la page publique, mais son bouton est désactivé.</div></div>
+        </div>
+      </section>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Tuile contact</h2><p>${versionLabel} — les textes changent avec la langue. L’adresse email professionnelle est commune aux deux langues.</p></div>
+        <div class="form-grid">
           <div class="field span-6"><label for="press-kit-contact-titre">Titre du bloc contact</label><input id="press-kit-contact-titre" type="text" value="${esc(value('contact-titre'))}" placeholder="Parlons de votre événement"></div>
           <div class="field span-6"><label for="press-kit-contact-bouton">Libellé du bouton de contact</label><input id="press-kit-contact-bouton" type="text" value="${esc(value('contact-bouton'))}" placeholder="Écrire au groupe"></div>
           <div class="field span-6"><label for="press-kit-contact-texte">Texte du bloc contact</label><textarea id="press-kit-contact-texte" rows="4">${esc(value('contact-texte'))}</textarea></div>
           <div class="field span-6"><label for="press-kit-contact-note">Petite note sous le bouton de contact</label><textarea id="press-kit-contact-note" rows="4">${esc(value('contact-note'))}</textarea></div>
-        </div>
-      </section>
-      <section class="form-section">
-        <div class="form-section-head"><h2>Réglages communs</h2><p>Le menu, la vidéo best-of et l’adresse de contact sont communs aux versions française et anglaise.</p></div>
-        <div class="form-grid">
-          <div class="field presskit-menu-field">
-            <label class="presskit-check" for="press-kit-menu"><input id="press-kit-menu" type="checkbox"${data.menu !== false ? ' checked' : ''}> <span>Afficher l’onglet « Press kit » dans le menu principal</span></label>
-            <small>En décochant cette case, la page reste accessible par son adresse directe, mais l’onglet disparaît du menu du site.</small>
-          </div>
-          <div class="field"><label for="press-kit-video-url">Adresse de la vidéo best-of</label><input id="press-kit-video-url" type="url" value="${esc(data.video_url || '')}" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off"><small>Adresse YouTube de la vidéo présentée dans le Press kit. La vidéo du concert intégral reste dans la rubrique Sur scène.</small></div>
-          <div class="field"><label for="press-kit-download-url">Adresse du fichier Press kit à télécharger (PDF)</label><input id="press-kit-download-url" type="text" value="${esc(data.download_url || '')}" placeholder="assets/docs/Charade-Breeze-Bend-Press-kit.pdf" autocomplete="off"><small>Pour utiliser un fichier hébergé ailleurs, coller son adresse https:// se terminant par .pdf. Le fichier fourni avec le site se trouve dans le dossier <code>assets/docs</code> du dépôt.</small></div>
           <div class="field"><label for="press-kit-contact-email">Adresse email pour les professionnels (facultatif)</label><input id="press-kit-contact-email" type="email" value="${esc(email)}" placeholder="adresse@gmail.com" autocomplete="off"><small>Laisser vide pour utiliser l’adresse email du groupe, définie dans la rubrique Contact. L’adresse est enregistrée sous forme codée et jamais affichée en clair dans la page.</small></div>
-          <div class="field"><div class="info-box">Le bouton de contact copie l’adresse dans le presse-papiers : le visiteur la colle ensuite dans sa messagerie. Aucun service extérieur n’intervient et aucun message n’est envoyé directement depuis le site.</div></div>
+          <div class="field"><div class="info-box">Le bouton de contact copie cette adresse dans le presse-papiers : le visiteur la colle ensuite dans sa messagerie. Aucun service extérieur n’intervient et aucun message n’est envoyé directement depuis le site.</div></div>
         </div>
       </section>
       <section class="form-section">
-        <div class="form-section-head"><h2>Documents à télécharger</h2><p>Des boutons supplémentaires à côté de la tuile principale : dossier technique, photos, etc. Les fichiers restent sur Google Drive ou un autre hébergement ; le site ne stocke que leur adresse et le libellé du bouton, en français et en anglais.</p></div>
-        <div class="presskit-documents" id="presskit-documents">${documentsHtml}</div>
-        <button type="button" class="btn btn-secondary presskit-document-add" id="presskit-document-add"><span aria-hidden="true">＋</span> Ajouter un document</button>
-        <p class="presskit-documents-help">Tant qu’aucun document supplémentaire n’est ajouté, ce bloc reste masqué sur la page publique. La tuile principale « Le press kit » reste toujours affichée avec son bouton.</p>
+        <div class="form-section-head"><h2>Affichage dans le menu</h2><p>Ce réglage est commun aux deux langues.</p></div>
+        <div class="field presskit-menu-field">
+          <label class="presskit-check" for="press-kit-menu"><input id="press-kit-menu" type="checkbox"${data.menu !== false ? ' checked' : ''}> <span>Afficher l’onglet « Press kit » dans le menu principal</span></label>
+          <small>En décochant cette case, la page reste accessible par son adresse directe, mais l’onglet disparaît du menu du site.</small>
+        </div>
       </section>
       <div class="form-footer"><p class="hint">${LOCAL_DRAFT ? 'Les modifications sont visibles sur le site local après enregistrement. Rien n’est envoyé sur GitHub.' : 'L’enregistrement met à jour la page publique après publication GitHub Pages.'}</p><div class="actions"><button type="button" class="btn btn-secondary" id="presskit-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${SAVE_LABEL}</button></div></div>
     </form>`;
 
-    const form = $('#presskit-form');
-    $('#presskit-document-add').addEventListener('click', () => {
-      const list = $('#presskit-documents');
-      const empty = $('.presskit-documents-empty', list);
-      if (empty) empty.remove();
-      list.insertAdjacentHTML('beforeend', pressKitDocumentHtml());
-      markDirty(true);
-      const row = list.lastElementChild;
-      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      row.querySelector('.presskit-document-fr').focus();
-    });
-    form.addEventListener('click', (event) => {
-      const button = event.target.closest('.presskit-document-delete');
-      if (!button) return;
-      const row = button.closest('[data-press-document]');
-      const name = row.querySelector('.presskit-document-fr').value.trim() || row.querySelector('.presskit-document-en').value.trim() || 'ce document';
-      if (confirm('Retirer « ' + name + ' » de la liste ? La suppression sera appliquée avec le bouton Enregistrer.')) {
-        row.remove();
-        const list = $('#presskit-documents');
-        if (!list.querySelector('[data-press-document]')) list.innerHTML = '<div class="empty-state presskit-documents-empty"><strong>Aucun document supplémentaire</strong>Ajoutez un lien quand le dossier Google Drive est prêt. En attendant, ce bloc reste masqué sur le site.</div>';
-        markDirty(true);
-      }
-    });
     $('#presskit-reset').addEventListener('click', () => {
       if (!dirty || confirm('Abandonner les modifications non enregistrées du Press kit ?')) { dirty = false; render(); }
     });
@@ -1190,7 +1164,7 @@
 
   async function savePressKit(form) {
     const value = (id) => $('#' + id, form).value.trim();
-    const fields = ['kicker', 'intro', 'video-titre', 'video-texte', 'presentation-titre', 'presentation', 'download-titre', 'download-texte', 'download-bouton', 'documents-titre', 'documents-intro', 'contact-titre', 'contact-texte', 'contact-bouton', 'contact-note'];
+    const fields = ['kicker', 'intro', 'video-titre', 'video-texte', 'presentation-titre', 'presentation', 'download-titre', 'download-texte', 'download-bouton', 'contact-titre', 'contact-texte', 'contact-bouton', 'contact-note'];
     const next = { ...state.pressKit };
     for (const field of fields) {
       const text = value('press-kit-' + field);
@@ -1201,21 +1175,13 @@
     if (!youtubeIdFromUrl(videoUrl)) throw new Error('L’adresse de la vidéo best-of doit être une adresse YouTube valide.');
     next.video_url = videoUrl;
     const downloadUrl = value('press-kit-download-url');
-    if (!/^assets\/(?!.*\.\.)[A-Za-z0-9._/-]+\.pdf$/i.test(downloadUrl) && !/^https:\/\/[^\s]+\.pdf(?:[?#].*)?$/i.test(downloadUrl)) throw new Error('L’adresse du fichier Press kit doit être un lien https:// vers un PDF ou un fichier PDF du dossier assets.');
+    if (downloadUrl && !/^https:\/\/drive\.google\.com\/\S+$/i.test(downloadUrl)) throw new Error('Le lien du Press kit doit être une adresse Google Drive commençant par https://drive.google.com/.');
     next.download_url = downloadUrl;
     next.menu = $('#press-kit-menu', form).checked;
     const email = value('press-kit-contact-email');
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('L’adresse email pour les professionnels n’est pas valide. Exemple : adresse@gmail.com.');
     next.contact_email_code = encodeContactEmail(email);
-    next.documents = $$('[data-press-document]', form).map((row) => {
-      const libelleFr = row.querySelector('.presskit-document-fr').value.trim();
-      const libelleEn = row.querySelector('.presskit-document-en').value.trim();
-      const url = row.querySelector('.presskit-document-url').value.trim();
-      if (!libelleFr && !libelleEn && !url) return null;
-      if (!libelleFr || !libelleEn || !url) throw new Error('Chaque document doit avoir un libellé en français, un libellé en anglais et une adresse.');
-      if (!/^https:\/\//i.test(url)) throw new Error('Chaque adresse de document doit commencer par https://.');
-      return { libelle_fr: libelleFr, libelle_en: libelleEn, url };
-    }).filter(Boolean);
+    for (const oldKey of ['documents', 'documents_titre_fr', 'documents_titre_en', 'documents_intro_fr', 'documents_intro_en']) delete next[oldKey];
     await commitFiles([{ path: FILES.pressKit, data: next }], `Administration : modifier le Press kit (${lang === 'fr' ? 'français' : 'English'})`);
     state.pressKit = next;
     dirty = false;
