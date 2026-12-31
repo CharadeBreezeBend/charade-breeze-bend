@@ -4,8 +4,8 @@
    médaillons circulaires, lettres arrondies Dosis, texte Catamaran.
    ========================================================================== */
 
-@import url("../assets/fonts/Dosis.css");
-@import url("../assets/fonts/Catamaran.css");
+@import url("../assets/fonts/Dosis.css?v=20261231-fonts2");
+@import url("../assets/fonts/Catamaran.css?v=20261231-fonts2");
 
 :root {
   --red: #ed1c24;
