@@ -1347,13 +1347,8 @@ html.has-announcement .view-player { padding-top: calc(clamp(93px, 8vw, 110px) +
 .press-video-frame { position: relative; aspect-ratio: 16 / 9; background: #050507; }
 .press-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .press-feature-copy { min-width: 0; padding: 3px 0; }
-.press-index { display: inline-block; margin-bottom: 12px; color: var(--yellow); font: 800 12px/1 var(--display); letter-spacing: .16em; }
 .press-feature-copy h3 { margin: 0 0 15px; font: 700 clamp(31px, 3vw, 47px)/1.03 var(--display); letter-spacing: .035em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
-.press-feature-copy p { margin: 0 0 24px; font-size: clamp(14.5px, 1.05vw, 16.5px); line-height: 1.75; color: rgba(255,255,255,.69); }
-.press-video-link { display: inline-flex; align-items: center; gap: 9px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.29); font-size: 11.5px; font-weight: 700; line-height: 1.5; letter-spacing: .09em; text-transform: uppercase; color: rgba(255,255,255,.85); transition: color .2s, border-color .2s; }
-.press-video-link span { display: inline-block; font-size: 14px; transition: transform .22s ease; }
-.press-video-link:hover { color: #fff; border-color: var(--yellow); }
-.press-video-link:hover span { transform: translateX(4px); }
+.press-feature-copy p { margin: 0; font-size: clamp(14.5px, 1.05vw, 16.5px); line-height: 1.75; color: rgba(255,255,255,.69); }
 
 .press-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: clamp(18px, 2.3vw, 32px); margin-top: clamp(18px, 2.3vw, 32px); }
 .press-panel {
@@ -1362,7 +1357,6 @@ html.has-announcement .view-player { padding-top: calc(clamp(93px, 8vw, 110px) +
   background: linear-gradient(135deg, #131319 0%, #0d0d12 100%);
 }
 .press-panel-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
-.press-panel-head .press-index { flex: none; margin: 6px 0 0; }
 .press-panel h3 { margin: 0; font: 700 clamp(29px, 2.8vw, 42px)/1.04 var(--display); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
 .press-prose { max-width: 740px; }
 .press-prose p { margin: 0 0 14px; font-size: clamp(15px, 1.08vw, 16.5px); line-height: 1.82; color: rgba(255,255,255,.69); }
@@ -1373,6 +1367,14 @@ html.has-announcement .view-player { padding-top: calc(clamp(93px, 8vw, 110px) +
 .press-download-button:hover { border-color: rgba(255,255,255,.42); background: rgba(255,255,255,.11); color: #fff; box-shadow: none; }
 .press-download-icon { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; color: var(--yellow); font-size: 15px; font-weight: 700; line-height: 1; }
 .press-download-button .ext-arrow { margin-left: auto; padding-left: 10px; font-size: 15px; color: rgba(255,255,255,.73); }
+
+.press-kit-card { display: flex; flex-direction: column; align-items: flex-start; border-color: rgba(247,239,24,.24); background: radial-gradient(circle at 92% 0%, rgba(247,239,24,.16), transparent 39%), linear-gradient(140deg, #1d1c17 0%, #111116 58%, #0d0d12 100%); }
+.press-kit-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--spectrum); }
+.press-kit-card .press-panel-intro { max-width: 470px; margin-bottom: 28px; }
+.press-kit-download-button { margin-top: auto; max-width: 100%; min-height: 58px; padding: 8px 25px 8px 16px; gap: 13px; white-space: normal; text-align: left; line-height: 1.3; }
+.press-kit-download-icon { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #0b0b0e; color: #fff; font-size: 17px; font-weight: 800; line-height: 1; transition: transform .22s ease; }
+.press-kit-download-button:hover .press-kit-download-icon { transform: translateY(2px); }
+.press-kit-download-meta { margin: 16px 0 0; padding: 4px 11px; border: 1px solid rgba(255,255,255,.19); border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: .16em; line-height: 1.5; color: rgba(255,255,255,.55); }
 
 .press-contact {
   position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr);
@@ -1414,9 +1416,11 @@ html.has-announcement .view-player { padding-top: calc(clamp(93px, 8vw, 110px) +
   .press-panel { padding: 26px 22px 28px; border-radius: 15px; }
   .press-panel-head { gap: 11px; }
   .press-panel h3 { font-size: clamp(28px, 6.8vw, 36px); }
+  .press-kit-card .press-panel-intro { margin-bottom: 23px; }
   .press-contact { margin-top: 15px; padding: 28px 23px 29px; border-radius: 15px; }
   .press-contact h3 { font-size: clamp(28px, 7.4vw, 38px); }
 }
 @media (max-width: 420px) {
+  .press-kit-download-button { width: 100%; justify-content: flex-start; }
   .press-contact-button { width: 100%; padding-inline: 19px; }
 }

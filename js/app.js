@@ -387,6 +387,8 @@
     setText('press-video-title', content['video_titre_' + langKey]);
     setText('press-video-text', content['video_texte_' + langKey]);
     setText('press-presentation-title', content['presentation_titre_' + langKey]);
+    setText('press-kit-download-title', content['download_titre_' + langKey]);
+    setText('press-kit-download-text', content['download_texte_' + langKey]);
     setText('press-documents-title', content['documents_titre_' + langKey]);
     setText('press-documents-intro', content['documents_intro_' + langKey]);
     setText('press-contact-title', content['contact_titre_' + langKey]);
@@ -397,6 +399,7 @@
       ? content['contact_bouton_' + langKey]
       : tr('Écrire au groupe', 'Email the band');
     setText('press-contact-button-label', pressKitButtonLabel);
+    setText('press-kit-download-button-label', content['download_bouton_' + langKey]);
 
     const presentation = document.getElementById('press-presentation-text');
     if (presentation && typeof content['presentation_' + langKey] === 'string') {
@@ -411,17 +414,30 @@
     const videoId = youtubeIdFromUrl(content.video_url);
     const feature = document.getElementById('press-feature');
     const frame = document.getElementById('press-video-iframe');
-    const videoLink = document.getElementById('press-video-link');
     if (videoId) {
       if (frame) {
         frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0';
         frame.title = content['video_titre_' + langKey] || 'Best-of';
       }
-      if (videoLink) videoLink.href = 'https://www.youtube.com/watch?v=' + videoId;
       if (feature) feature.hidden = false;
     } else if (feature) {
       feature.hidden = true;
     }
+
+    const downloadButton = document.getElementById('press-kit-download-button');
+    const downloadCard = document.getElementById('press-kit-download-card');
+    const downloadUrl = typeof content.download_url === 'string' ? content.download_url.trim() : '';
+    const isLocalPdf = /^assets\/(?!.*\.\.)[A-Za-z0-9._/-]+\.pdf$/i.test(downloadUrl);
+    const isRemotePdf = /^https:\/\/[^\s]+\.pdf(?:[?#].*)?$/i.test(downloadUrl);
+    const downloadHref = isLocalPdf ? assetUrl(downloadUrl) : (isRemotePdf ? downloadUrl : '');
+    if (downloadButton) {
+      if (downloadHref) {
+        downloadButton.href = downloadHref;
+        if (isLocalPdf) downloadButton.setAttribute('download', '');
+        else downloadButton.removeAttribute('download');
+      }
+    }
+    if (downloadCard) downloadCard.hidden = !downloadHref;
 
     const list = document.getElementById('press-document-links');
     const documentsBox = document.getElementById('press-documents');
