@@ -477,7 +477,7 @@
         if (block.type === 'diaporama' && Array.isArray(block.images) && block.images.length) return `<section class="custom-block custom-slideshow-block">${title}<div class="custom-slideshow" data-slideshow><div class="custom-slides">${block.images.map((src, i) => `<img src="${esc(assetUrl(src))}" alt="${esc(block.legende || block.titre || '')} — ${i + 1}" loading="lazy"${i === 0 ? '' : ' hidden'}>`).join('')}</div><button type="button" class="custom-slide-btn prev" data-slide="-1" aria-label="${tr('Image précédente', 'Previous image')}">‹</button><button type="button" class="custom-slide-btn next" data-slide="1" aria-label="${tr('Image suivante', 'Next image')}">›</button><div class="custom-slide-dots">${block.images.map((_, i) => `<button type="button" data-dot="${i}" aria-label="${tr('Image', 'Image')} ${i + 1}"${i === 0 ? ' class="is-active"' : ''}></button>`).join('')}</div></div>${block.legende ? `<p class="custom-slide-caption">${esc(block.legende)}</p>` : ''}</section>`;
         return '';
       }).join('');
-      if (main) main.insertAdjacentHTML('beforeend', `<section class="view view-inner view-custom" data-view="${route}" aria-labelledby="custom-title-${page.slug}" hidden><div class="wrap"><header class="page-head"><div><p class="kicker"><span class="beam" aria-hidden="true"></span>Charade Breeze Bend</p><h2 id="custom-title-${page.slug}">${esc(page.titre)}</h2></div></header><div class="custom-blocks">${blocks}</div></div></section>`);
+      if (main) main.insertAdjacentHTML('beforeend', `<section class="view view-inner view-custom" data-view="${route}" aria-labelledby="custom-title-${page.slug}" hidden><div class="wrap"><header class="page-head"><div><p class="kicker"><span class="beam" aria-hidden="true"></span>Charade Breeze Bend</p><h2 id="custom-title-${page.slug}">${esc(page.titre)}</h2></div></header><div class="custom-blocks">${blocks}</div><div class="after-grid"><a class="after-link" href="${ROOT || './'}">${tr('Retour à l’accueil', 'Back to home')} <span aria-hidden="true">→</span></a></div></div></section>`);
     });
     views = $$('.view');
     navLinks = $$('.primary-nav a[data-route]');
@@ -548,7 +548,7 @@
         '<img src="' + esc(assetUrl(photo)) + '" alt="' + tr('Charade Breeze Bend en concert — photo ', 'Charade Breeze Bend live — photo ') + (index + 1) + '" loading="' + (index < 12 ? 'eager' : 'lazy') + '" decoding="async">' +
       '</button>'
     ).join('');
-    if (portfolioCount) portfolioCount.textContent = tr(portfolioPhotos.length + ' photographies · cliquez pour agrandir', portfolioPhotos.length + ' photographs · click to enlarge');
+    if (portfolioCount) portfolioCount.textContent = tr('Cliquez pour agrandir', 'Click to enlarge');
   }
 
   function showLightboxPhoto(index) {

@@ -42,7 +42,8 @@
         <h1>${title}</h1>
         <p class="legal-updated">${esc(data.mise_a_jour)}</p>
         <div class="legal-box"><p>${inline(data.intro)}</p></div>
-        ${(data.sections || []).map((section) => `<h2>${esc(section.titre)}</h2>\n${blocks(section.texte)}`).join('\n')}`;
+        ${(data.sections || []).map((section) => `<h2>${esc(section.titre)}</h2>\n${blocks(section.texte)}`).join('\n')}
+        <div class="after-grid"><a class="after-link" href="./">${isEn ? 'Back to home' : 'Retour à l’accueil'} <span aria-hidden="true">→</span></a></div>`;
     } catch (error) {
       console.warn('Contenu légal dynamique indisponible, affichage de la version de secours.');
     }
