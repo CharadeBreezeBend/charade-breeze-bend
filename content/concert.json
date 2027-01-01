@@ -40,5 +40,10 @@
     "eclipse": "assets/img/uploads/chapitre-eclipse-1798724202950-2.jpg",
     "the-happiest-days-of-our-lives": "assets/img/uploads/chapitre-the-happiest-days-of-our-lives-1798724202949-1.jpg",
     "intro": "assets/img/uploads/chapitre-intro-1798723661914-1.jpg"
+  },
+  "full_concert": {
+    "image": "assets/img/hero-poster.jpg",
+    "label_fr": "Durée totale",
+    "label_en": "Total length"
   }
 }

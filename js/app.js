@@ -7,6 +7,8 @@
 
   const chapters = data.chapters;
   const duration = data.duration;
+  const fullConcert = { image: 'assets/img/hero-poster.jpg', label_fr: 'Durée totale', label_en: 'Total length' };
+  let ambientStarted = false;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
@@ -187,6 +189,7 @@
             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
           }));
           const dayNumber = String(ev.dateObj.getDate()).padStart(2, '0');
+          const weekday = ev.dateObj.toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '');
           const monthName = ev.dateObj.toLocaleDateString(LOCALE, { month: 'short' }).replace('.', '');
           const year = ev.dateObj.getFullYear();
           const eyebrow = index === 0 ? tr('Prochaine date', 'Next concert') : 'Concert';
@@ -206,6 +209,7 @@
 
           return '<article class="event-card" aria-label="' + esc(longDate + ', ' + ev.salle + ', ' + ev.ville) + '">' +
             '<div class="event-date" aria-hidden="true">' +
+              '<span class="event-weekday">' + esc(weekday) + '</span>' +
               '<span class="event-day">' + dayNumber + '</span>' +
               '<span class="event-month">' + esc(monthName) + '</span>' +
               '<span class="event-year">' + year + '</span>' +
@@ -239,9 +243,10 @@
             '<ul class="archive-list">' +
               list.map((ev) => {
                 const day = String(ev.dateObj.getDate()).padStart(2, '0');
+                const weekday = ev.dateObj.toLocaleDateString(LOCALE, { weekday: 'short' }).replace('.', '');
                 const month = ev.dateObj.toLocaleDateString(LOCALE, { month: 'short' }).replace('.', '');
                 return '<li class="archive-item">' +
-                  '<span class="archive-date">' + day + ' ' + esc(month) + '</span>' +
+                  '<span class="archive-date">' + esc(weekday) + ' ' + day + ' ' + esc(month) + '</span>' +
                   '<span class="archive-place"><b>' + esc(ev.salle) + '</b><span>' + esc(ev.ville) + '</span></span>' +
                 '</li>';
               }).join('') +
@@ -648,7 +653,17 @@
           const image = concertTitles.images && concertTitles.images[chapter.slug];
           if (typeof image === 'string' && image.trim() && image.trim() !== chapter.image) { chapter.image = image.trim(); chaptersChanged = true; }
         });
-        if (chaptersChanged) buildChapterGrid();
+        let fullConcertChanged = false;
+        const full = concertTitles.full_concert && typeof concertTitles.full_concert === 'object' ? concertTitles.full_concert : {};
+        if (typeof full.image === 'string' && full.image.trim() && full.image.trim() !== fullConcert.image) {
+          fullConcert.image = full.image.trim(); fullConcertChanged = true;
+        }
+        for (const key of ['label_fr', 'label_en']) {
+          if (typeof full[key] === 'string' && full[key].trim() !== fullConcert[key]) {
+            fullConcert[key] = full[key].trim(); fullConcertChanged = true;
+          }
+        }
+        if (chaptersChanged || fullConcertChanged) buildChapterGrid();
       }
     }
     if (localTest || results[8].status === 'fulfilled') applyPageIntros(localOr('intros', results[8].value));
@@ -679,6 +694,7 @@
      CONSTRUCTION DU PROGRAMME
      --------------------------------------------------------------------- */
   function buildChapterGrid() {
+    const fullConcertLabel = IS_EN ? fullConcert.label_en : fullConcert.label_fr;
     const cards = chapters.map((ch, i) => {
       const colorClass = `c${(i % 6) + 1}`;
       const shineClass = ch.slug.startsWith('shine-on-you-crazy-diamond') ? ' is-shine-on' : '';
@@ -700,12 +716,12 @@
     const startCard = `
       <a class="chapter-card c6" href="#concert/intro" aria-label="${tr('Lire tout le concert depuis le début', 'Play the full concert from the beginning')}">
         <span class="card-visual">
-          <img src="${ROOT}assets/img/hero-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+          <img src="${esc(assetUrl(fullConcert.image))}" alt="" width="1280" height="720" loading="lazy" decoding="async">
           <span class="card-play" aria-hidden="true"><svg viewBox="0 0 16 18"><path d="M1 1.4 15 9 1 16.6Z" fill="currentColor"/></svg></span>
         </span>
         <span class="card-body">
           <span class="card-title">${tr('Tout le concert', 'The full concert')}</span>
-          <span class="card-meta"><span>${tr('D’une traite', 'In one sitting')}</span><span class="duration">${fmtStart(duration)}</span></span>
+          <span class="card-meta">${fullConcertLabel ? `<span>${esc(fullConcertLabel)}</span>` : ''}<span class="duration">${fmtStart(duration)}</span></span>
         </span>
       </a>`;
 
@@ -775,12 +791,10 @@
   function syncAmbient() {
     if (!ambient) return;
     if (reducedMotion) { ambient.pause(); return; }
-    if (currentRoute === 'accueil') {
-      const attempt = ambient.play();
-      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
-    } else {
-      ambient.pause();
-    }
+    if (currentRoute === 'accueil') ambientStarted = true;
+    if (!ambientStarted) { ambient.pause(); return; }
+    const attempt = ambient.play();
+    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
   }
 
   function applyRoute() {
@@ -789,7 +803,17 @@
     currentRoute = parsed.route;
     body.dataset.view = currentRoute;
 
-    views.forEach((view) => { view.hidden = view.dataset.view !== currentRoute; });
+    views.forEach((view) => {
+      const active = view.dataset.view === currentRoute;
+      // La vidéo d’accueil reste dans un calque rendu et continue de tourner
+      // pendant que le visiteur consulte une autre page du site.
+      const parked = view.dataset.view === 'accueil' && !active && !!ambient && !reducedMotion && ambientStarted;
+      view.hidden = !active && !parked;
+      view.classList.toggle('is-away', parked);
+      view.inert = parked;
+      if (parked) view.setAttribute('aria-hidden', 'true');
+      else view.removeAttribute('aria-hidden');
+    });
     navLinks.forEach((link) => {
       const active = link.dataset.route === currentRoute;
       link.classList.toggle('is-active', active);
@@ -1266,6 +1290,16 @@
   if (reducedMotion && ambient) {
     ambient.removeAttribute('autoplay');
     ambient.pause();
+  }
+  if (ambient && !reducedMotion) {
+    ambient.addEventListener('pause', () => { if (!document.hidden) syncAmbient(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAmbient(); });
+    window.addEventListener('pageshow', (event) => {
+      // Au retour via l’historique mobile, la page peut être restaurée depuis le cache
+      // avec un décodeur vidéo figé : recharger la source puis relancer la lecture.
+      if (event.persisted) ambient.load();
+      syncAmbient();
+    });
   }
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (!redirectLegacyHashIfNeeded()) applyRoute();

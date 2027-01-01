@@ -48,6 +48,7 @@
   let pendingLogos = { accueil: null, entete: null };
   let pendingPortraits = new Map();
   let pendingConcertThumbs = new Map();
+  let pendingFullConcertThumb = null;
   let memberSeq = 0;
   let pageDraft = null;
   let editingPageIndex = null;
@@ -873,11 +874,16 @@
 
   async function renderConcert() {
     pendingConcertThumbs = new Map();
+    pendingFullConcertThumb = null;
     setPage({ eyebrow: 'Contenu · Sur scène', title: 'Sur scène', sub: 'Voir la vidéo et les 19 chapitres. Les horaires et la vidéo sont verrouillés ; les titres, le texte d’introduction et les vignettes sont modifiables.' }, false);
     try { await loadConcertBase(); } catch (error) { viewRoot.innerHTML = '<div class="empty-state"><strong>Données du concert indisponibles</strong>' + esc(error.message) + '</div>'; return; }
     const titles = state.concert && state.concert.titres ? state.concert.titres : {};
     const images = state.concert && state.concert.images ? state.concert.images : {};
     const chapters = concertBase.chapters;
+    const fullDefaults = { image: 'assets/img/hero-poster.jpg', label_fr: 'Durée totale', label_en: 'Total length' };
+    const full = { ...fullDefaults, ...((state.concert && state.concert.full_concert) || {}) };
+    const fullImage = typeof full.image === 'string' && full.image.trim() ? full.image.trim() : fullDefaults.image;
+    const fullPreview = /^(?:[a-z][a-z0-9+.-]*:|\/|\.\.?\/)/i.test(fullImage) ? fullImage : '../' + fullImage;
     const rows = chapters.map((chapter, index) => {
       const title = typeof titles[chapter.slug] === 'string' ? titles[chapter.slug] : chapter.title;
       const image = typeof images[chapter.slug] === 'string' && images[chapter.slug] ? images[chapter.slug] : chapter.image;
@@ -901,6 +907,20 @@
           <div class="field"><div class="info-box">Ce texte est affiché sous « Au programme ». Il peut être modifié ou laissé vide. Les titres des chapitres restent affichés séparément sous chaque vignette.</div></div>
         </div>
       </details>
+      <section class="form-section">
+        <div class="form-section-head"><h2>Vignette « Tout le concert »</h2><p>Cette carte se trouve à la fin des chapitres. Son image et le texte affiché sous son titre sont modifiables ; le texte peut être changé ou laissé vide. La durée est lue automatiquement et n’est pas modifiable ici.</p></div>
+        <div class="concert-full-editor">
+          <div class="concert-full-preview"><img id="concert-full-preview" src="${esc(fullPreview)}" alt="" loading="lazy"></div>
+          <div class="concert-title-edit concert-full-fields">
+            <div class="form-grid">
+              <div class="field span-6"><label for="concert-full-label-fr">Texte sous la carte — français</label><input id="concert-full-label-fr" type="text" value="${esc(full.label_fr || '')}" placeholder="Ex. : Durée totale" maxlength="60"></div>
+              <div class="field span-6"><label for="concert-full-label-en">Text under the card — English</label><input id="concert-full-label-en" type="text" value="${esc(full.label_en || '')}" placeholder="e.g. Total length" maxlength="60"></div>
+            </div>
+            <label class="concert-thumb-upload" for="concert-full-thumb"><span>Changer l’image de la vignette</span><input id="concert-full-thumb" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <small class="concert-thumb-help">Conseillé : 16/9, 640 × 360 px, WebP ou JPG, moins de 150 Ko. Maximum accepté : 500 Ko. Laisser le texte vide pour n’afficher que la durée.</small>
+          </div>
+        </div>
+      </section>
       <section class="form-section concert-locks-panel">
         <div class="form-section-head"><h2>Vidéo et minutage — verrouillés</h2><p>Cette page pilote directement le lecteur YouTube. Les éléments ci-dessous sont donc affichés en lecture seule.</p></div>
         <div class="concert-fixed-grid">
@@ -913,9 +933,15 @@
         <div class="form-section-head"><h2>Les ${chapters.length} chapitres</h2><p>Le <strong>titre affiché</strong> et la <strong>vignette</strong> peuvent être changés ici. Les horaires, la vidéo et l’ordre des chapitres restent verrouillés pour éviter de casser la synchronisation du concert.</p></div>
         <div class="concert-admin-list">${rows}</div>
       </section>
-      <div class="page-save-footer"><div><strong>Enregistrer les titres des chapitres</strong><p>${LOCAL_DRAFT ? 'Mode test : les titres modifiés sont visibles sur le site local après enregistrement.' : 'Les titres modifiés seront publiés sur le site ; les horaires et la vidéo restent inchangés.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="concert-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier les titres modifiés'}</button></div></div>
+      <div class="page-save-footer"><div><strong>Enregistrer les titres et les vignettes</strong><p>${LOCAL_DRAFT ? 'Mode test : les titres et les vignettes modifiés sont visibles sur le site local après enregistrement.' : 'Les titres et les vignettes modifiés seront publiés sur le site ; les horaires et la vidéo restent inchangés.'}</p></div><div class="actions"><button type="button" class="btn btn-secondary" id="concert-reset">Annuler les changements</button><button type="submit" class="btn btn-primary">${LOCAL_DRAFT ? 'Enregistrer et voir en local' : 'Publier les modifications'}</button></div></div>
     </form>`;
     $('#concert-reset').addEventListener('click', () => { if (!dirty || confirm('Abandonner les modifications non enregistrées de la page Sur scène ?')) { dirty = false; render(); } });
+    $('#concert-full-thumb').addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0]; if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('Format non reconnu : utilisez une image PNG, JPG ou WebP.', 'error'); event.target.value = ''; return; }
+      if (file.size > 500 * 1024) { toast('Cette vignette dépasse 500 Ko. Utilisez une version plus légère (640 × 360 px, moins de 150 Ko conseillé).', 'error'); event.target.value = ''; return; }
+      pendingFullConcertThumb = file; $('#concert-full-preview').src = URL.createObjectURL(file); markDirty(true);
+    });
     $$('.concert-thumb-input').forEach((input) => input.addEventListener('change', (event) => {
       const file = event.target.files && event.target.files[0]; if (!file) return;
       const slug = input.dataset.slug; const row = input.closest('.concert-admin-row');
@@ -943,12 +969,24 @@
         updates.push({ path: target, rawBase64: dataUrl.split(',')[1] }); nextImages[slug] = target;
       }
     }
+    const fullFr = $('#concert-full-label-fr').value.trim(); const fullEn = $('#concert-full-label-en').value.trim();
+    const nextFull = { ...((state.concert && state.concert.full_concert) || {}), label_fr: fullFr, label_en: fullEn };
+    if (pendingFullConcertThumb) {
+      const file = pendingFullConcertThumb; const dataUrl = await fileAsDataUrl(file);
+      if (LOCAL_DRAFT) nextFull.image = dataUrl;
+      else {
+        const extension = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[file.type];
+        const target = `assets/img/uploads/concert-tout-${Date.now()}.${extension}`;
+        updates.push({ path: target, rawBase64: dataUrl.split(',')[1] }); nextFull.image = target;
+      }
+    }
+    if (!nextFull.image) nextFull.image = 'assets/img/hero-poster.jpg';
     const introFr = $('#concert-intro-fr').value.trim(); const introEn = $('#concert-intro-en').value.trim();
     const nextIntros = { ...state.intros, concert: { ...(state.intros.concert || {}), fr: introFr, en: introEn } };
-    const next = { ...state.concert, titres: titles, images: nextImages };
+    const next = { ...state.concert, titres: titles, images: nextImages, full_concert: nextFull };
     updates.push({ path: FILES.concert, data: next }, { path: FILES.intros, data: nextIntros });
     await commitFiles(updates, 'Administration : modifier la page Sur scène (chapitres, texte et vignettes)');
-    state.concert = next; state.intros = nextIntros; pendingConcertThumbs = new Map(); dirty = false;
+    state.concert = next; state.intros = nextIntros; pendingConcertThumbs = new Map(); pendingFullConcertThumb = null; dirty = false;
     toast(LOCAL_DRAFT ? 'Page Sur scène enregistrée. Ouvre « Voir le site local » pour voir le résultat.' : 'Page Sur scène enregistrée. Publication en cours sur GitHub Pages.');
   }
 
